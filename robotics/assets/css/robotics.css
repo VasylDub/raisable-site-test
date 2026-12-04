@@ -308,9 +308,10 @@
   max-width: var(--w-content);
   margin: clamp(32px, 4vw, 52px) auto 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: clamp(20px, 2.6vw, 32px);
 }
+@media (max-width: 1024px) { .ev-grid { grid-template-columns: repeat(2, 1fr); } }
 .ev-card { display: flex; flex-direction: column; align-items: flex-start; }
 .ev-cover {
   display: block;
