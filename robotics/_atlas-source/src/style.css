@@ -387,3 +387,15 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 @media(min-width:601px) and (max-width:860px){.lang [aria-pressed=true]{display:none}.bar:has(.lang){gap:6px}.bar:has(.lang) .tabs a{padding:0 6px;font-size:15px}.bar:has(.lang) .tabs [aria-current]{background-position-x:6px;background-size:calc(100% - 12px) 3px}}
 @media(max-width:480px){html[lang=uk] .grasps{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:1179px){.stage:not(.narrow) .tag::before{content:'';position:absolute;inset:-4px -8px}}   /* easier to hit with a finger */
+
+/* the object was brought closer or, on a phone, taken apart: names stand next to their parts, on a card, so they read over any colour */
+.stage{touch-action:pan-y}.tools .fit{display:none}
+.stage.near .tag{max-width:210px;padding:4px 8px;background:var(--card);box-shadow:0 1px 5px rgba(15,48,41,.24);transition:opacity .2s}
+.stage.near .tag b{font-size:14px;line-height:1.2;white-space:nowrap}.stage.near .tag.dim{opacity:1}.stage.near .tag.sel{background:var(--ink)}
+.stage.near .lines path{stroke-width:1.5;opacity:.85}.stage.near .lines .dim{opacity:1}.stage.near .lines .sel path{stroke-width:2}
+.stage.near .lines g{filter:drop-shadow(0 0 1px var(--card))}
+.stage.near.slimv .tag:not(.sel) span{display:none}
+.take .asked{display:none}.stage.close.slimv .take .asked{display:block}
+.stage.close.slimv .head{transform:translateY(calc(-1*var(--up,0px)))}.stage.close.slimv .head h1,.stage.close.slimv .head p{opacity:0}
+.stage.close.slimv .take{background:var(--card);box-shadow:0 0 0 6px var(--card);border-radius:4px}
+@media(max-width:560px){.close .tools .fit{display:block}.close .tools [data-a=quiz]{display:none}}

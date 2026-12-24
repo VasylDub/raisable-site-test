@@ -79,10 +79,16 @@
 .fx-form .field { margin-bottom: 1.2rem; }
 .fx-form .field > label:not(.check), .fx-l { display: block; font: 500 0.95rem/1.35 var(--font-body); text-transform: none; letter-spacing: 0; color: var(--paper); margin-bottom: 7px; }
 .fx-form .field label .optional { color: rgba(248, 249, 246, 0.66); font-weight: 400; }
+.fx-form .req { color: var(--teal); font-weight: 600; }
+.fx-form .fx-req { margin: -0.4rem 0 1.1rem; }
+.fx-form .fx-ok { margin-bottom: 0.55rem; }
+.fx-form .check input:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.fx-form .field-error { font-size: 0.88rem; color: #F09A8E; }
+.fx-form .check.consent a { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
 .fx-form .chip { position: relative; margin: 0; }
 .fx-form .chip span { padding: 10px 15px; font: 500 0.95rem/1.3 var(--font-body); text-transform: none; letter-spacing: 0; }
 .fx-form .chip input { width: 1px; height: 1px; padding: 0; margin: 0; }
-.fx-form .field input::placeholder, .fx-form .field textarea::placeholder { color: rgba(248, 249, 246, 0.5); }
+.fx-form .field input::placeholder, .fx-form .field textarea::placeholder { color: rgba(248, 249, 246, 0.6); }
 .fx-where { margin-bottom: 1.2rem; font-size: 0.95rem; color: rgba(248, 249, 246, 0.75); }
 .fx-where b { font-weight: 600; color: var(--paper); }
 .fx-form .field label.check.consent { font-size: 0.95rem; color: rgba(248, 249, 246, 0.85); }

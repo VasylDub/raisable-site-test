@@ -1340,6 +1340,10 @@ function fitPoints(pts, dir, px, W, H) {
   return { t, d };
 }
 
+/* parts that turn around their own axis: a label point that turned with them would run in circles */
+const SPINS = new Set(['rotor', 'flange', 'wave', 'ball', 'flex', 'screw']);
+/* parts that travel around an axis: the name stays beside the axis, only its line follows the part */
+const ORBITS = new Set(['emit', 'recv']);
 class Stage {
   constructor(canvas, wrap, onPick) {
     this.canvas = canvas; this.wrap = wrap; this.onPick = onPick;
@@ -1355,7 +1359,7 @@ class Stage {
     this.cam = new THREE.PerspectiveCamera(28, 1, .05, 60);
     this.ctl = new THREE.OrbitControls(this.cam, canvas);
     Object.assign(this.ctl, { enablePan: false, enableDamping: true, dampingFactor: .08, rotateSpeed: .8, zoomSpeed: .7, minPolarAngle: .15, maxPolarAngle: 1.72, autoRotateSpeed: .9 });
-    this.ctl.addEventListener('start', () => { this.touched = true; this.ctl.autoRotate = false; this.fly = null; });
+    this.ctl.addEventListener('start', () => this.hand(true)); this.ctl.addEventListener('end', () => this.hand(false)); canvas.addEventListener('pointercancel', () => this.hand(false));   /* the browser took the finger to scroll the page */
     this.ctl.addEventListener('change', () => { this.dirty = 6; });
     this.ex = 0; this.exT = 0; this.sel = null; this.hover = null; this.clock = 0; this.dirty = 5; this.view = [0, 0, 0, 0];
     this.ray = new THREE.Raycaster();
@@ -1363,6 +1367,7 @@ class Stage {
     canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
     canvas.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) this.onPick(this.at(e)); down = null; });
     canvas.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons) return; const k = this.at(e); if (k !== this.hover) { this.hover = k; canvas.style.cursor = k ? 'pointer' : 'grab'; this.onHover && this.onHover(k); } });
+    document.addEventListener('touchstart', e => { if (e.touches.length > 1) down = null; }, { capture: true, passive: true });   /* a finger that rests during a pinch is not a tap */
     canvas.addEventListener('pointerleave', () => { this.hover = null; this.onHover && this.onHover(null); });
     this.sizeWatch = new ResizeObserver(() => this.resize()); this.sizeWatch.observe(wrap);
     this.resize();
@@ -1443,9 +1448,24 @@ class Stage {
     else if (!this.sel || this.hold) { const v = this.cam.position.clone().sub(this.ctl.target).normalize(); this.fly = { t: c, p: c.clone().addScaledVector(v, d) }; }
     this.center = c;
   }
-  setView(l, t, r, b, reset) { this.view = [l, t, r, b]; this.frame(reset); }
-  zoom(k) { const v = this.cam.position.clone().sub(this.ctl.target); const L = clamp(v.length() * k, this.ctl.minDistance, this.ctl.maxDistance); this.fly = { t: this.ctl.target.clone(), p: this.ctl.target.clone().add(v.setLength(L)) }; this.dirty = 30; }
-  explode(t) { this.exT = t; this.dirty = 30; }
+  /* while fingers are on the object the page does not move the camera; what it wanted to do waits until they are lifted */
+  hand(on) { this.held = on; this.mine = on || this.near(); if (on) { this.touched = true; this.ctl.autoRotate = false; this.fly = null; } else if (this.late) { this.late = false; this.setView(...this.view); } }
+  setView(l, t, r, b, reset) { this.view = [l, t, r, b]; if (!reset && this.held) { this.late = true; return; } if (reset || !this.near()) this.frame(reset); }   /* someone who came closer stays there */
+  /* the camera stands, or is about to stand, closer than the place from which the whole object is seen */
+  near() { const f = this.fly; return !!this.bot && this.dist > 0 && (f ? f.p.distanceTo(f.t) : this.cam.position.distanceTo(this.ctl.target)) < this.dist * .86; }
+  /* the places where a part can be pointed at: its own label point first, then every copy of it */
+  spots(k) {
+    const b = this.bot, V = () => new THREE.Vector3(); if (b.mark && b.mark[k]) return b.open[k].map(o => () => o.getWorldPosition(V()));
+    const mid = m => { const g = m.geometry; g.boundingSphere || g.computeBoundingSphere(); return () => g.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); };
+    return [() => this.point(k), ...(this.pts ? [] : b.meshes.filter(m => m.userData.part === k && inSight(m)).map(mid))];
+  }
+  /* the still point a name keeps to while its part goes round */
+  hub(k) { const m = this.pts && ORBITS.has(k) && this.bot.anchor[k]; return m ? () => { const p = m.parent.getWorldPosition(new THREE.Vector3()); p.y = m.getWorldPosition(new THREE.Vector3()).y; return p; } : null; }
+  /* 1: the part itself is the first thing the eye meets at this place, 0: it sits inside the body, -1: a box or another prop is in front */
+  clear(k, v, seen) { const from = this.cam.position, L = v.distanceTo(from); this.ray.set(from, v.clone().sub(from).normalize()); const h = this.ray.intersectObjects(seen, false).find(h => h.object.material.opacity > .3); const u = h && h.object.userData.part; return !h || h.distance > L - .02 || u === k ? 1 : u === 'prop' ? -1 : 0; }
+  zoom(k) { this.mine = true; this.ctl.autoRotate = false; const v = this.cam.position.clone().sub(this.ctl.target); const L = clamp(v.length() * k, this.ctl.minDistance, this.ctl.maxDistance); this.fly = { t: this.ctl.target.clone(), p: this.ctl.target.clone().add(v.setLength(L)) }; this.dirty = 30; }
+  reach(L) { const v = this.cam.position.clone().sub(this.ctl.target); this.cam.position.copy(this.ctl.target).add(v.setLength(clamp(L, this.ctl.minDistance, this.ctl.maxDistance))); this.dirty = 6; }
+  explode(t) { if (t !== this.exT) this.mine = false; this.exT = t; this.dirty = 30; }   /* mine: the visitor came closer while the parts were moving, so the camera stays with them */
   select(k) {
     this.sel = k; this.paint(); this.dirty = 30;
     if (this.hold) return;                                 /* the whole object stays in view, colour alone shows the part */
@@ -1460,8 +1480,9 @@ class Stage {
       const a = i % 2 ? .75 : -.75, u = i % 4 > 1 ? -.6 : .6, d = new THREE.Vector3(Math.sin(az) + Math.cos(az) * a, .16 + u, Math.cos(az) - Math.sin(az) * a);
       m.updateWorldMatrix(true, false); const pos = m.geometry.attributes.position; let best = -1e9; const p0 = new THREE.Vector3();
       for (let j = 0; j < pos.count; j++) { v.fromBufferAttribute(pos, j).applyMatrix4(m.matrixWorld); const s = v.dot(d); if (s > best) { best = s; p0.copy(v); } }
-      const c0 = mid(m); bot.explode(1); const move = mid(m).sub(c0); bot.explode(0); p0.lerp(c0, .12);
-      out[k] = [p0, move];
+      const c0 = mid(m); p0.lerp(c0, .12); let still = null;
+      if (SPINS.has(k)) { bot.explode(1); still = [p0.clone(), mid(m).sub(c0)]; bot.explode(0); m.updateWorldMatrix(true, false); }
+      out[k] = [m, m.worldToLocal(p0.clone()), still];   /* kept in the part's own frame, so the point moves with it; on a part that only spins it stands still */
     });
     return out;
   }
@@ -1476,7 +1497,7 @@ class Stage {
       b.at[k] = ok[0] || null;
     }
   }
-  point(k) { const at = this.bot && this.bot.at; if (at && k in at) return at[k] ? at[k].getWorldPosition(new THREE.Vector3()) : null; if (this.pts && this.pts[k]) return this.pts[k][0].clone().addScaledVector(this.pts[k][1], this.ex); const m = this.bot && this.bot.anchor[k]; if (!m) return null; m.updateWorldMatrix(true, false); if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); return m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); }
+  point(k) { const at = this.bot && this.bot.at; if (at && k in at) return at[k] ? at[k].getWorldPosition(new THREE.Vector3()) : null; if (this.pts && this.pts[k]) { const [m, q, still] = this.pts[k]; if (still) return still[0].clone().addScaledVector(still[1], this.ex); m.updateWorldMatrix(true, false); return q.clone().applyMatrix4(m.matrixWorld); } const m = this.bot && this.bot.anchor[k]; if (!m) return null; m.updateWorldMatrix(true, false); if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); return m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld); }
   /* target look of every mesh for the current selection */
   paint(now) {
     if (!this.bot) return;
@@ -1500,7 +1521,7 @@ class Stage {
     if (this.ctl.autoRotate || animating) this.dirty = Math.max(this.dirty, 2);
     if (this.dirty <= 0) return; this.dirty--;
     const e = 1 - Math.exp(-dt * 9);
-    if (Math.abs(this.ex - this.exT) > .0005) { this.ex += (this.exT - this.ex) * (reduced ? 1 : this.slow ? 1 - Math.exp(-dt * this.slow) : e); this.dirty = 6; this.bot.explode(this.ex); if (!this.sel || this.hold) this.frame(false); }
+    if (Math.abs(this.ex - this.exT) > .0005) { this.ex += (this.exT - this.ex) * (reduced ? 1 : this.slow ? 1 - Math.exp(-dt * this.slow) : e); this.dirty = 6; this.bot.explode(this.ex); if (!this.mine && (!this.sel || this.hold)) this.frame(false); }
     if (this.set) { const o = clamp(1 - this.ex * 5, 0, 1) * (this.sel ? .25 : 1); this.set.visible = o > .02; this.set.traverse(m => { if (m.material) { m.material.opacity = o * m.userData.op; } }); }
     if (this.bot) for (const m of this.bot.meshes) { const u = m.userData; const a = u.tOp - u.cOp, k = u.tK - u.cK; if (Math.abs(a) > .004 || Math.abs(k) > .004) { u.cOp += a * e; u.cK += k * e; this.dirty = 6; this.look(m); } else if (a || k) { u.cOp = u.tOp; u.cK = u.tK; this.look(m); } }
     if (animating) { this.clock += dt * (this.ex > .5 ? .35 : 1); for (const f of this.bot.ticks) f(this.clock, true); }

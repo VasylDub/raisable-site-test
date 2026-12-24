@@ -116,10 +116,27 @@ function insets(reset) {
 if (stage) {
   stage.onHover = k => { for (const t of tags) t.el.classList.toggle('hov', t.k === k); };
   stage.onFrame = () => {
+    closer(); if (isNear) { const c = stage.cam.position, m = Math.hypot(c.x - camWas[0], c.y - camWas[1], c.z - camWas[2], stage.ex - camWas[3]) > 2e-3 * stage.dist; camWas.set([c.x, c.y, c.z, stage.ex]); if (!m && !still) layoutDue = true; still = !m; }   /* the labels take new places once the picture stands still */
     if (layoutDue && Math.abs(stage.ex - stage.exT) < .02 && !stage.fly) { layoutDue = false; placeTags(); }
     drawLines();
     const e = stage.ex.toFixed(3); if (e !== stage.exCss) { stage.exCss = e; $('head').style.setProperty('--ex', e); if (intro && $('ex')) slide(stage.ex); }   /* the headline comes apart together with the robot */
   };
+  /* two fingers bring the object closer, not the page, also when one of them lands on a label */
+  { const el = $('stage'), gap = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); let from = 0, len = 0;
+    const end = () => { if (from) { from = 0; stage.ctl.enabled = true; stage.hand(false); layoutDue = true; stage.dirty = 6; } };
+    el.addEventListener('touchstart', e => { if (e.touches.length !== 2 || ![...e.touches].some(t => t.target !== $('gl'))) return end(); e.preventDefault(); from = gap(e); len = stage.cam.position.distanceTo(stage.ctl.target); stage.ctl.enabled = false; stage.hand(true); }, { passive: false });
+    el.addEventListener('touchmove', e => { if (from && e.touches.length === 2) stage.reach(len * from / Math.max(20, gap(e))); }, { passive: true });
+    for (const n of ['touchend', 'touchcancel']) el.addEventListener(n, end, { passive: true }); }
+  /* a turn or a wheel that begins on a name goes to the object under it; a press that stays in place picks the part */
+  { const box = $('tags'); let from = null;
+    document.addEventListener('touchstart', e => { if (e.touches.length > 1) from = null; }, { capture: true, passive: true });   /* two fingers are a pinch, not a turn */
+    box.addEventListener('pointerdown', e => { from = e.isPrimary ? new PointerEvent('pointerdown', e) : null; });
+    box.addEventListener('pointermove', e => { if (from && e.buttons && e.pointerId === from.pointerId && stage.ctl.enabled && Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) > 6) { const p = from; from = null; $('gl').dispatchEvent(p); } });
+    for (const n of ['pointerup', 'pointercancel']) box.addEventListener(n, () => { from = null; });
+    box.addEventListener('wheel', e => { if (!isNear) return; e.preventDefault(); $('gl').dispatchEvent(new WheelEvent('wheel', e)); }, { passive: false }); }
+  /* the slider does not change its place under the finger */
+  document.addEventListener('pointerdown', e => { if (e.target.id === 'ex') sliding = true; }, true);
+  for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, () => { if (sliding) { sliding = false; stage.dirty = Math.max(stage.dirty, 6); } }, true);
   $('gl').style.touchAction = 'pan-y';   /* a vertical swipe scrolls the page, a sideways one turns the robot */
   stage.ctl.addEventListener('end', () => { layoutDue = true; });
   { const o = new ResizeObserver(() => { insets(); layoutDue = true; stage.dirty = 6; }); for (const i of ['stage', 'tray', 'head', 'shelf', 'panel']) o.observe($(i)); }
@@ -142,13 +159,14 @@ function onPick(k) {
 }
 function pick(k) {
   if (S.tab === 'robots') S.part = k; else if (S.tab === 'hands') S.hp = k; else S.sub = k;
-  if (stage) { stage.select(k); if (slim() && stage.hold) insets(); }
-  layoutDue = true; setHash(); drawPanel(); markTags(); if (stage && slim()) placeTags(); save();
+  if (stage) { stage.select(k); if (slim() && stage.hold) insets(); closer(); }
+  layoutDue = true; setHash(); drawPanel(); markTags(); if (stage && slim() && !isNear) placeTags(); save();
   $('panel').scrollTop = 0;
 }
 
 /* labels with leader lines */
 function drawTags() {
+  closer();
   const quiz = !!S.quiz, bot = stage && stage.bot;
   const list = bot && !quiz ? keysNow().filter(k => bot.anchor[k] && k !== 'beam') : [];   /* lidar beams spin, a label would chase them */
   $('tags').innerHTML = list.map(k => {
@@ -162,15 +180,16 @@ function drawTags() {
   markTags(); placeTags();
 }
 function markTags() {
-  const sel = selNow(), small = stage && slim();
+  const sel = selNow(), small = stage && slim() && !isNear;
   for (const t of tags) {
     const on = t.k === sel;
-    t.el.classList.toggle('sel', on); t.el.classList.toggle('dim', !!sel && !on); t.el.hidden = small && !on;
+    t.el.classList.toggle('sel', on); t.el.classList.toggle('dim', !!sel && !on); t.el.hidden = small && !on; if (small && !on) t.set = 0;
     t.g.setAttribute('class', on ? 'sel' : sel ? 'dim' : ''); t.g.style.display = small && !on ? 'none' : '';
   }
 }
 function placeTags() {
   if (!stage || !stage.bot || !tags.length) return;
+  if (isNear) return placeNear();
   const W = stage.w, H = stage.h, bot = stage.bot, top = free.rt || free.t, low = H - free.b - (S.tab === 'hands' && !beside() ? 2 : 14);
   /* a label whose part is covered by the object in the hand would point at the object, so it goes away */
   stage.aimMarks(); for (const t of tags) { t.off = !!bot.at && bot.at[t.k] === null && t.k !== selNow(); t.el.style.visibility = t.off ? 'hidden' : ''; }
@@ -212,6 +231,55 @@ function placeTags() {
     for (const t of list) { t.side = side; move(t, side ? x : free.l - 8, t.y); }
   }
 }
+/* Someone brought the object closer: the columns at the sides would lie on top of it, so every label moves next to its part and stays with it.
+   A part out of sight has neither a label nor a line. */
+let isNear = false, still = true, sliding = false, parted = 0, solid = []; const camWas = new Float64Array(4);
+function closer() {
+  const c = $('stage').classList, close = !!stage && !S.quiz && (stage.near() || sliding && c.contains('close')), on = close || !!stage && !S.quiz && !intro && slim() && S.ex > .6;   /* on a phone a robot taken apart has room for names too */
+  c.toggle('slimv', free.w < WIDE); if (close !== c.contains('close')) { const k = document.querySelector('#head .take'); if (k && close) $('head').style.setProperty('--up', k.offsetTop - 2 + 'px'); c.toggle('close', close); layoutDue = true; }
+  if (on === isNear) return;
+  isNear = on; c.toggle('near', on);
+  for (const t of tags) { t.off = true; t.set = 0; t.el.style.visibility = t.g.style.visibility = 'hidden'; }
+  markTags(); layoutDue = true; stage.dirty = Math.max(stage.dirty, 6);
+}
+function placeNear() {
+  const W = stage.w, H = stage.h, q = $('stage').getBoundingClientRect(), tight = free.w < WIDE, sel = selNow(), x0 = tight ? 8 : free.l, x1 = W - (tight ? 8 : free.r), y0 = 8, y1 = H - (tight ? 8 : free.b + 6);
+  const box = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left - q.left, y: r.top - q.top, w: r.width, h: r.height } : null; }, taken = [box($('tools')), box(tight ? document.querySelector('#head .take') : $('head'))].filter(Boolean); solid = [...taken];
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, inside = p => p[0] > x0 + 4 && p[0] < x1 - 4 && p[1] > y0 + 4 && p[1] < y1 - 4 && !taken.some(b => hit(b, { x: p[0] - 4, y: p[1] - 4, w: 8, h: 8 }, 0));
+  const hit = (a, b, m) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
+  stage.aimMarks(); stage.bot.g.updateMatrixWorld(true); const seen = stage.bot.meshes.filter(inSight), list = [];
+  /* a big part whose own point is out of the picture is marked where it shows, nearest to the middle */
+  let gr = null; const grid = () => {
+    if (gr) return gr; gr = {}; const best = {};
+    for (let y = y0 + 12; y < y1; y += 24) for (let x = x0 + 12; x < x1; x += 24) {
+      if (!inside([x, y])) continue; stage.ray.setFromCamera({ x: x / W * 2 - 1, y: 1 - y / H * 2 }, stage.cam);
+      const h = stage.ray.intersectObjects(seen, false).find(h => h.object.material.opacity > .3); if (!h) continue;
+      const k = h.object.userData.part, d = Math.hypot(x - cx, y - cy); if (d >= best[k]) continue;
+      best[k] = d; const m = h.object, q = m.worldToLocal(h.point.clone()), still = stage.pts[k] && stage.pts[k][2], w = h.point.clone(), e0 = stage.ex;
+      gr[k] = { at: still ? () => w.clone().addScaledVector(still[1], stage.ex - e0) : () => q.clone().applyMatrix4(m.matrixWorld), p: [x, y], c: 1 };   /* on a part that spins the point stands still */
+    }
+    return gr;
+  };
+  for (const t of tags) {
+    const all = stage.spots(t.k).map((at, i) => { const v = at(); return v && { at, v, i, p: stage.project(v) }; }).filter(s => s && inside(s.p)), far = s => Math.hypot(s.p[0] - cx, s.p[1] - cy);
+    all.sort((a, b) => (a.i ? 1 : 0) - (b.i ? 1 : 0) || far(a) - far(b));
+    for (const s of all.slice(0, 9)) if ((s.c = stage.clear(t.k, s.v, seen)) > 0) break;
+    const s = all.find(s => s.c > 0) || stage.pts && grid()[t.k] || all.find(s => s.c === 0) || null;
+    t.off = !s; if (s) { t.hub = stage.hub(t.k); t.at = s.at; t.p = s.p; t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; list.push(t); }
+  }
+  list.sort((a, b) => (b.k === sel) - (a.k === sel) || Math.hypot(a.p[0] - cx, a.p[1] - cy) - Math.hypot(b.p[0] - cx, b.p[1] - cy));
+  const dots = list.map(t => ({ x: t.p[0] - 4, y: t.p[1] - 4, w: 8, h: 8 }));
+  for (const t of list) {
+    const [x, y] = t.hub ? stage.project(t.hub()) : t.p, w = t.w, h = t.h, tries = []; let got = null;
+    for (const g of t.hub ? [72, 96, 48, 28] : [12, 28, 48, 72]) tries.push([g, -h / 2], [-g - w, -h / 2], [g, -g - h / 2], [-g - w, -g - h / 2], [g, g - h / 2], [-g - w, g - h / 2], [-w / 2, -g - h], [-w / 2, g]);
+    if (t.dx != null) tries.unshift([t.dx, t.dy]);      /* the old place is kept while it is free */
+    for (const [dx, dy] of tries) { const b = { x: x + dx, y: y + dy, w, h }; if (b.x < x0 || b.y < y0 || b.x + w > x1 || b.y + h > y1 || taken.some(o => hit(b, o, 5)) || dots.some(o => hit(b, o, 2))) continue; got = b; t.dx = dx; t.dy = dy; break; }
+    if (!got && t.k === sel) { got = { x: x0, y: y1 - h, w, h }; t.dx = got.x - x; t.dy = got.y - y; }
+    if (got) taken.push(got); else { t.off = true; t.dx = null; }
+  }
+  for (const t of tags) { if (t.off) t.dx = null; t.el.style.visibility = t.off ? 'hidden' : ''; }
+  drawLines();
+}
 const clampN = (v, a, b) => Math.max(Math.min(v, b), Math.min(a, b));
 /* a new label appears in its place, only later moves are animated */
 function move(t, x, y) {
@@ -224,8 +292,22 @@ let settleT = 0;
 function settle() { clearTimeout(settleT); if (!reduced) for (const t of tags) { t.el.style.opacity = t.g.style.opacity = 0; } settleT = setTimeout(() => { layoutDue = true; stage.dirty = 6; for (const t of tags) { t.el.style.opacity = t.g.style.opacity = ''; } }, reduced ? 0 : 1000); }
 function drawLines() {
   if (!stage || !stage.bot) return;
+  if (isNear) {
+    const up = [];
+    for (const t of tags) {
+      const v = t.off ? null : t.at(), [x, y] = v ? stage.project(v) : [-1, -1], on = x > 0 && y > 0 && x < stage.w && y < stage.h;   /* a part that left the picture takes its name along */
+      t.el.style.visibility = t.g.style.visibility = on ? '' : 'hidden'; if (!on) continue;
+      const [hx, hy] = t.hub ? stage.project(t.hub()) : [x, y], a = clampN(hx + t.dx, 4, stage.w - t.w - 4), b = clampN(hy + t.dy, 4, stage.h - t.h - 4); t.el.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`;
+      t.g.firstChild.setAttribute('d', `M${a + t.w / 2} ${b + t.h / 2}L${x} ${y}`); t.g.lastChild.setAttribute('cx', x); t.g.lastChild.setAttribute('cy', y); up.push([a, b, t.w, t.h]);
+    }
+    /* a part that moves can carry its name onto another one or under the slider: then every name looks for a new place, at most four times a second */
+    const now = performance.now(), on = (p, q) => p[0] < q[0] + q[2] && q[0] < p[0] + p[2] && p[1] < q[1] + q[3] && q[1] < p[1] + p[3], fix = solid.map(b => [b.x, b.y, b.w, b.h]);
+    if (now - parted > 250 && up.some((p, i) => fix.some(q => on(p, q)) || up.some((q, j) => j > i && on(p, q)))) { parted = now; layoutDue = true; }
+    return;
+  }
   for (const t of tags) {
     if (t.g.style.display === 'none') continue;
+    if (!t.set) { t.el.style.visibility = t.g.style.visibility = 'hidden'; continue; }   /* the window has just become wide and this label has no place yet */
     const p = t.off ? null : stage.point(t.k); t.g.style.visibility = p ? '' : 'hidden'; if (!p) continue;
     const [x, y] = stage.project(p); let d;
     if (t.side === 2) d = `M${t.x + 24} ${t.y}L${x} ${y}`;
@@ -277,12 +359,12 @@ function headline(n) {
 function drawStage() {
   const rob = S.tab === 'robots', r = R[S.robot], c = C[S.comp], kd = cur()[0], x = kd === 't' && xrob(), mains = p => ORDER.filter(i => R[i].place === p);
   const nm = kd === 's' ? T(stage ? SAY[S.sec] : PLACES[S.sec]) : kd === 'r' ? r.name.replace(' + 2F-85', '') : x ? T(x.n) : kd === 'h' ? T(H[S.hand].name) : T(c.n), asked = rob && nm.length <= 17;
-  const take = stage ? `<label class="take">${asked ? '' : `<span>${('Take it apart')}</span>`}<input type="range" id="ex" min="0" max="100" value="${S.ex * 100}" style="--v:${S.ex * 100}%" aria-label="${('Take it apart')}"></label>` : '';
+  const take = stage ? `<label class="take"><span${asked ? ' class="asked"' : ''}>${('Take it apart')}</span><input type="range" id="ex" min="0" max="100" value="${S.ex * 100}" style="--v:${S.ex * 100}%" aria-label="${('Take it apart')}"></label>` : '';
   const under = kd === 's' ? '' : kd === 'r' ? ('See who makes every part.') : x ? `${('Typical shape')}: ${X(SHAPES[x.shape])}` : '';
   $('head').innerHTML = (rob ? headline(nm.replace(/ (\S{1,3})$/, '\u00a0$1')) : `<h1>${esc(nm)}</h1>`) + take + (under ? `<p${kd === 'r' ? ` class="hint${S.part ? ' wideonly' : ''}"` : ''}>${under}</p>` : '');
   $('head').hidden = !!S.quiz;
   $('gl').setAttribute('aria-label', rob ? ('3D model, drag to rotate, click a part') : ('3D component, drag to rotate'));
-  $('tools').innerHTML = stage ? `${kd === 'r' && !S.quiz ? `<button data-a="quiz">${('Test yourself')}</button>` : ''}<div class="z"><button data-a="zoom" data-v="1.25" aria-label="${('Zoom out')}">−</button><button data-a="zoom" data-v=".8" aria-label="${('Zoom in')}">+</button></div>` : '';
+  $('tools').innerHTML = stage ? `${kd === 'r' && !S.quiz ? `<button data-a="quiz">${('Test yourself')}</button>` : ''}<button class="fit" data-a="fit">${('Zoom out')}</button><div class="z"><button data-a="zoom" data-v="1.25" aria-label="${('Zoom out')}">−</button><button data-a="zoom" data-v=".8" aria-label="${('Zoom in')}">+</button></div>` : '';
   if (!stage && !$('stage').querySelector('.nogl')) $('stage').insertAdjacentHTML('beforeend', '<div class="nogl"></div>');
   if (!stage) $('stage').querySelector('.nogl').textContent = ('3D did not start here: it needs internet and WebGL. Parts and suppliers are still in the list.');
   drawQuiz();
@@ -653,8 +735,9 @@ const ACT = {
     if (small) glide(v ? $('lab') : $('panel'));
   },
   zoom: v => stage.zoom(+v),
+  fit: () => { if (selNow() && !stage.hold) keep(() => pick(null)); else { stage.frame(false); stage.dirty = 30; } },
   rail: (v, b) => { const e = b.parentElement.querySelector('nav'); e.scrollBy({ left: v * e.clientWidth * .7, behavior: reduced ? 'auto' : 'smooth' }); },
-  quiz: () => { S.part = null; S.quiz = { done: [], right: 0, k: null }; S.ex = 1; insets(); stage.explode(1); drawStage(); drawTags(); quizNext(); },
+  quiz: () => { S.part = null; S.quiz = { done: [], right: 0, k: null }; S.ex = 1; insets(); stage.frame(false); stage.explode(1); drawStage(); drawTags(); quizNext(); },
   qnext: () => quizNext(),
   qskip: () => { S.quiz.miss = true; quizPick(S.quiz.k); },
   qend: () => { endQuiz(); drawStage(); drawPanel(); drawTags(); layoutDue = true; },

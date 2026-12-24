@@ -90,7 +90,7 @@
   function showStep(name) {
     steps.forEach(function (s) { s.hidden = s.getAttribute('data-step') !== name; });
     modal.scrollTop = 0;
-    var focusable = modal.querySelector('.modal-step:not([hidden]) input:not(.gotcha), .modal-step:not([hidden]) button.who-option');
+    var focusable = modal.querySelector('.modal-step:not([hidden]) input:not(.gotcha):not([type="hidden"]), .modal-step:not([hidden]) button.who-option');
     if (focusable) focusable.focus({ preventScroll: true });
   }
 
@@ -305,7 +305,7 @@
   function saveForm(form) {
     var data = {};
     new FormData(form).forEach(function (v, k) {
-      if (k === 'company_fax') return;
+      if (k === 'rb_check') return;
       if (data[k]) data[k] = [].concat(data[k], v); else data[k] = v;
     });
     if (form.__startedAt) data.__started = form.__startedAt; // keeps the relay's time check honest after a reload
@@ -368,6 +368,14 @@
   }
 
   /* ---------- Payload + transport ---------- */
+  // The field nobody sees. Browsers used to put the company of a saved address into it, so it is read-only,
+  // has a neutral name, and what a browser filled in does not count.
+  function trapOf(form) {
+    var t = form.elements.rb_check, auto = false;
+    if (!t) return '';
+    [':autofill', ':-webkit-autofill'].forEach(function (s) { try { auto = auto || t.matches(s); } catch (e) {} });
+    return auto ? '' : t.value.trim();
+  }
   function collectPayload(form, leadStatus) {
     var data = {
       type: form.getAttribute('data-form'),
@@ -388,6 +396,7 @@
     };
     var multi = {};
     new FormData(form).forEach(function (v, k) {
+      if (k === 'rb_check') return;
       if (multi[k]) multi[k] = [].concat(multi[k], v); else multi[k] = v;
     });
     Object.keys(multi).forEach(function (k) {
@@ -396,6 +405,8 @@
     if (data.heard_from && fromEvent && eventName) data.heard_from = 'Event / Conference: ' + eventName;
     // operators and partners (Oct 8): the relay already handles corporate leads (card, partner email, SLA)
     if (data.type === 'operator') { data.type = 'corporate'; data.form_variant = 'operator-partner'; }
+    var trap = trapOf(form);
+    if (trap && !form.__restored) data.company_fax = trap; // the relay decides
     data.priority = computePriority(data);
     data.notes = notesSummary(data);
     return data;
@@ -407,16 +418,26 @@
       if (window.console) console.info('[robotics-forms] DEMO — not sent', data);
       return new Promise(function (resolve) { setTimeout(function () { resolve({ ok: true }); }, 450); });
     }
+    // 30 seconds without an answer counts as no answer
+    var stop = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (stop) stop.abort(); }, 30000);
     return fetch(FORM_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // no CORS preflight
-      body: JSON.stringify(data)
+      body: JSON.stringify(data),
+      signal: stop ? stop.signal : undefined
     }).then(function (res) {
       if (!res.ok) throw new Error('relay ' + res.status);
-      return res;
+      return res.json();
+    }).then(function (out) {
+      clearTimeout(timer);
+      // the relay answers 200 even when it could not save the lead, so its own "ok" decides
+      if (!out || out.ok !== true) throw new Error('relay refused');
+      return { ok: true };
     }).catch(function () {
+      clearTimeout(timer);
       var fd = new FormData();
-      Object.keys(data).forEach(function (k) { fd.append(k, data[k]); });
+      Object.keys(data).forEach(function (k) { if (k !== 'company_fax') fd.append(k, data[k]); });
       return fetch(FALLBACK_ENDPOINT, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
     });
   }
@@ -482,13 +503,13 @@
       return;
     }
     var data = collectPayload(form, 'complete');
-    // spam: honeypot filled or submitted too fast → pretend success, send nothing
-    var tooFast = !form.__restored && Date.now() - (form.__startedAt || openedAt) < MIN_FILL_MS;
-    if ((data.company_fax || '').trim() || tooFast) {
+    // A bot answers in a blink, or fills the hidden field: say thanks, send nothing. After 30 seconds the relay
+    // gets the lead even with that field filled, and marks it. A restored draft is a person.
+    var ms = Date.now() - (form.__startedAt || openedAt);
+    if (!form.__restored && (ms < MIN_FILL_MS || (data.company_fax && ms < 31000))) {
       showSuccess(data);
       return;
     }
-    delete data.company_fax;
     var btn = form.querySelector('.btn-submit');
     btn.disabled = true;
     status.textContent = 'Sending…';
@@ -516,7 +537,10 @@
       status.textContent = 'Something went wrong — please try again in a moment.';
       status.className = 'form-status err';
       track('form_error', { type: type, reason: 'network' });
-    }).then(function () { btn.disabled = false; });
+    }).then(function () {
+      btn.disabled = false;
+      if (modal.open && document.activeElement === document.body) btn.focus({ preventScroll: true }); // a disabled button drops the focus
+    });
   }
 
   modal.querySelectorAll('form[data-form]').forEach(function (form) {
@@ -555,11 +579,8 @@
       if (current === 1 && !partialSent) {
         partialSent = true;
         var partial = collectPayload(founderForm, 'partial');
-        if (!(partial.company_fax || '').trim()) {
-          delete partial.company_fax;
-          post(partial).catch(function () {}); // fire-and-forget
-          track('form_partial', { type: 'founder' });
-        }
+        post(partial).catch(function () {}); // fire-and-forget
+        track('form_partial', { type: 'founder' });
       }
       current = Math.min(total, current + 1);
       renderStep();
@@ -568,6 +589,8 @@
       current = Math.max(1, current - 1);
       renderStep();
     });
+    // the next application in the same visit starts at step 1
+    founderForm.addEventListener('reset', function () { current = 1; partialSent = false; renderStep(true); });
     renderStep(true);
   }
 })();

@@ -27,11 +27,11 @@
   }
 
   /* ---------- Where the visitor is in the atlas ----------
-     The closing card speaks to whoever reads this kind of page. */
+     The closing card keeps its title and speaks to whoever reads this kind of page. */
   var CARD = {
-    founder: ['Building a robotics startup?', 'We invite founders to small events with the corporate teams and investors who back this field. Tell us what you build.'],
-    investor: ['Investing in robotics?', 'We invite investors to small events where they meet robotics founders and corporate teams. Tell us your stage and focus.'],
-    '': ['Meet the people behind the robots', 'We run small robotics events in Silicon Valley, where founders, investors and corporate teams meet. Tell us what you work on, and we will invite you when one fits.']
+    founder: 'We invite robotics founders to small events in Silicon Valley with corporate teams and investors. Tell us who you want to meet, and we will invite you when one fits.',
+    investor: 'We invite investors to small events in Silicon Valley with robotics founders and corporate teams. Tell us who you want to meet, and we will invite you when one fits.',
+    '': 'We run small robotics events in Silicon Valley, where founders, investors and corporate teams meet. Tell us who you want to meet, and we will invite you when one fits.'
   };
   var ROLE = { startup: 'founder', lean: 'founder', investors: 'investor' };
   var place = { tab: 'robots', hash: '', label: 'Robots' }, lastTab = '', lastItem = null, waiting = null;
@@ -39,8 +39,7 @@
     place = { tab: tab, hash: hash, label: label };
     if (tab !== lastTab) {
       lastTab = tab;
-      var c = CARD[ROLE[tab] || ''];
-      $('ask-h').textContent = c[0]; $('ask-p').textContent = c[1];
+      $('ask-p').textContent = CARD[ROLE[tab] || ''];
       track('atlas_view', { atlas_tab: tab });
     }
     // what people open: a robot, a hand, a part, a layer, a company. An item counts when the address names it,
@@ -66,7 +65,8 @@
     var e = box.querySelector('.field-error'); if (e) e.remove();
     if (msg) { e = document.createElement('p'); e.className = 'field-error'; e.setAttribute('role', 'alert'); e.textContent = msg; box.appendChild(e); }
   }
-  var EMPTY = { email: 'Add your email, so we can reply.', linkedin: 'Add your LinkedIn profile, so we know who is writing.', name: 'Add your name.', company: 'Add your company, fund or university.', need: 'One sentence is enough.' };
+  var EMPTY = { email: 'Add your email, so we can reply.', linkedin: 'Add your LinkedIn profile, so we know who is writing.', name: 'Add your name.', company: 'Add your company.', need: 'Tell us who you want to meet. One sentence is enough.' };
+  var AGREE = 'Tick this box, so we can use your details to reply.';
   function check(input) {
     var v = input.value.trim(), how = input.getAttribute('data-validate');
     if (input.required && !v) { setError(input, EMPTY[input.name] || 'Fill this in, please.'); return false; }
@@ -84,13 +84,27 @@
     }
     clearError(input); return true;
   }
+  function agree(box, off) {
+    groupError(wrap(box), off ? AGREE : '');
+    if (off) { var e = wrap(box).querySelector('.field-error'); e.id = box.id + '-err'; box.setAttribute('aria-invalid', 'true'); box.setAttribute('aria-describedby', e.id); }
+    else { box.setAttribute('aria-invalid', 'false'); box.removeAttribute('aria-describedby'); }
+  }
   function checkAll(root) {
     var bad = null;
     root.querySelectorAll('input[type="text"]:not(.gotcha), input[type="email"], textarea').forEach(function (i) { if (!i.closest('[hidden]') && !check(i) && !bad) bad = i; });
+    root.querySelectorAll('input[type="checkbox"][required]').forEach(function (i) { agree(i, !i.checked); if (!i.checked && !bad) bad = i; });
     return bad;
   }
 
   /* ---------- Sending ---------- */
+  // The field nobody sees. Browsers used to put the company of a saved address into it, so it is read-only,
+  // has a neutral name, and what a browser filled in does not count.
+  function trapOf(form) {
+    var t = form.elements.rb_check, auto = false;
+    if (!t) return '';
+    [':autofill', ':-webkit-autofill'].forEach(function (s) { try { auto = auto || t.matches(s); } catch (e) {} });
+    return auto ? '' : t.value.trim();
+  }
   function uuid() { return window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'a-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); }
   function utm() {
     var u = {}; ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { u[k] = params.get(k) || ''; });
@@ -103,8 +117,11 @@
   }
   function send(d) {
     if (DEMO) { window.__atlasLast = d; if (window.console) console.info('[atlas] preview, not sent', d); return new Promise(function (r) { setTimeout(r, 400); }); }
-    return fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })
-      .then(function (r) { return r.json(); }).then(function (r) { if (!r.ok) throw new Error('relay'); }).catch(function () { return inbox(d); });
+    // 30 seconds without an answer counts as no answer
+    var stop = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (stop) stop.abort(); }, 30000);
+    return fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d), signal: stop ? stop.signal : undefined })
+      .then(function (r) { return r.json(); }).then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error('relay'); }).catch(function () { clearTimeout(timer); return inbox(d); });
   }
   /* who they are stays for the next form in this visit, so nobody types it twice */
   var me = {}, KEEP = ['name', 'email', 'linkedin', 'x_handle', 'company'];
@@ -112,12 +129,14 @@
 
   /* ---------- One dialog: opening, closing, sending ---------- */
   function dialog(o) {
-    var self = { modal: $(o.id + '-modal'), form: $(o.id + '-form'), done: $(o.id + '-done'), spot: place, openedAt: 0, startedAt: 0, sid: '' };
+    var self = { modal: $(o.id + '-modal'), form: $(o.id + '-form'), done: $(o.id + '-done'), spot: place, openedAt: 0, startedAt: 0, sid: '', refilled: false };
     var modal = self.modal, form = self.form, done = self.done, trigger = null;
     self.close = function () { modal.close(); };
     self.show = function (btn, focus) {
       trigger = btn || document.activeElement; self.spot = place;
-      form.hidden = false; done.hidden = true; fill(form);
+      // text that is already here before anyone typed: the browser put it back when the person returned to the page
+      if (!self.startedAt && ['need', 'name', 'email'].some(function (k) { return form.elements[k] && form.elements[k].value; })) self.refilled = true;
+      form.hidden = false; done.hidden = true; fill(form); if (!form.querySelector('[type="submit"]').disabled) form.querySelector('.form-status').textContent = '';
       if (!modal.open) modal.showModal();
       self.openedAt = Date.now(); modal.scrollTop = 0;
       if (focus) focus.focus({ preventScroll: true });
@@ -127,17 +146,18 @@
     modal.addEventListener('pointerdown', function (e) { pressed = e.target; });
     modal.addEventListener('click', function (e) { if ((e.target === modal && pressed === modal) || e.target.closest('[data-close]')) modal.close(); });
     modal.addEventListener('close', function () { if (trigger && trigger.isConnected) trigger.focus({ preventScroll: true }); trigger = null; });
+    form.addEventListener('change', function (e) { if (e.target.name === 'consent' && e.target.checked) agree(e.target, false); });
     form.addEventListener('input', function (e) { self.sid = ''; if (e.isTrusted && !self.startedAt) self.startedAt = Date.now(); if (e.target.classList.contains('is-invalid')) clearError(e.target); });
     self.base = function () {
       return Object.assign({
-        track: 'robotics', submission_id: self.sid = self.sid || uuid(), lead_status: 'complete', restored: me.email ? 'yes' : '',
+        track: 'robotics', submission_id: self.sid = self.sid || uuid(), lead_status: 'complete', restored: me.email || self.refilled ? 'yes' : '',
         submitted_at: new Date().toISOString(), form_opened_at: new Date(self.startedAt || self.openedAt).toISOString(),
         page_url: location.href.split('#')[0].split('?')[0] + '#' + self.spot.hash, atlas_place: self.spot.label, referrer: document.referrer || ''
       }, utm());
     };
     function success(d) {
       form.hidden = true; done.hidden = false;
-      done.querySelector('[data-to]').textContent = d.email; done.querySelector('[data-opted]').hidden = d.events_optin !== 'yes';
+      done.querySelector('[data-to]').textContent = d.email; done.querySelector('[data-opted]').hidden = d.newsletter !== 'yes';
       done.querySelectorAll('[data-kinds]').forEach(function (p) { p.hidden = (p.getAttribute('data-kinds') === 'message') !== (d.kind === 'other'); });
       modal.scrollTop = 0; done.focus({ preventScroll: true });
     }
@@ -146,45 +166,66 @@
       if (!o.ready()) return;
       var status = form.querySelector('.form-status'), btn = form.querySelector('[type="submit"]'), d = o.payload(self);
       status.textContent = ''; status.className = 'form-status';
-      // A bot answers in a blink, or fills the hidden field: say thanks, send nothing. A browser can fill that field
-      // for a real person too, so after 30 seconds the relay decides. Someone who already sent a form is not a bot.
+      // A bot answers in a blink, or fills the hidden field: say thanks, send nothing. After 30 seconds the relay
+      // decides. Someone who already sent a form is not a bot.
       var ms = Date.now() - (self.startedAt || self.openedAt);
       if (me.email) delete d.company_fax;
-      else if (ms < MIN_FILL_MS || (d.company_fax && ms < 31000)) { success(d); return; }
+      else if ((ms < MIN_FILL_MS && !self.refilled) || (d.company_fax && ms < 31000)) { success(d); return; }
       btn.disabled = true; status.textContent = 'Sending…';
       send(d).then(function () {
         o.sent.forEach(function (n) { track(n, o.stats(d, self)); });
         KEEP.forEach(function (k) { if (d[k]) me[k] = d[k]; });
-        form.reset(); self.startedAt = 0; self.sid = ''; status.textContent = ''; o.after(d); success(d);
+        form.reset(); self.startedAt = 0; self.sid = ''; self.refilled = false; status.textContent = ''; o.after(d); success(d);
       }).catch(function () {
         status.className = 'form-status err'; status.textContent = 'It did not go through. Your text is still here, so try again, or write to og@raisable.vc.';
         track('form_error', { type: o.stats(d, self).type, reason: 'network' });
-      }).then(function () { btn.disabled = false; });
+      }).then(function () { btn.disabled = false; if (modal.open && !form.hidden && document.activeElement === document.body) btn.focus({ preventScroll: true }); });
     });
     if (DEMO) form.querySelector('.fx-fine').insertAdjacentText('afterbegin', 'Preview: nothing is sent. ');
     return self;
   }
   function read(form, d) {
+    var trap = trapOf(form); if (trap) d.company_fax = trap;
     new FormData(form).forEach(function (v, k) {
+      if (k === 'rb_check') return;
       var el = form.elements[k], node = el.nodeType ? el : el[0]; if (node.closest('[hidden]')) return;
       v = typeof v === 'string' ? v.trim() : v; d[k] = d[k] && node.type === 'checkbox' ? d[k] + '; ' + v : v;
     });
-    d.events_optin = d.events_optin === 'yes' ? 'yes' : 'no'; return d;
+    d.newsletter = d.newsletter === 'yes' ? 'yes' : 'no'; return d;
   }
 
   /* ---------- 1. Get in touch ---------- */
-  var NEED = {
-    corporate: ['What does your team work on in robotics?', 'Automating two warehouses in Ohio', 'Company'],
-    founder: ['What do you build?', 'Hands for humanoids, first pilot this spring', 'Company'],
-    investor: ['What do you invest in?', 'Robot hands and data, first checks up to $2M', 'Fund'],
-    other: ['What do you work on?', '', 'Company or university']
+  // sample answers to "Who do you want to meet?", short enough for two lines on a phone
+  var MEET = {
+    corporate: ['Startups that automate truck unloading, for our logistics unit', 'Seed to Series B vision startups, for our venture arm', 'Humanoid makers ready for a paid pilot in our plant'],
+    founder: ['We are looking for automotive CVCs to discuss a POC', 'We are ready to scale and want to talk with corporates', 'Seed investors who know robot hands'],
+    investor: ['Seed-stage companies working on dexterous hands', 'Series A founders with paid warehouse deployments', 'Corporate teams that already run humanoid pilots'],
+    other: ['Engineers who build robot hands', 'Founders who deploy robots in hospitals', 'Teams that open their robot data to researchers'],
+    '': ['Seed-stage companies working on dexterous hands', 'We are looking for automotive CVCs to discuss a POC', 'Startups that automate truck unloading, for our logistics unit']
   };
+  /* The empty field types the samples one after another, once, and rests on the last one.
+     It stops when someone writes, and stands still for people who asked for less motion. */
+  var typing = 0;
+  function samples(el, list) {
+    var i = 0, n = 0, back = false;
+    clearTimeout(typing); el.placeholder = list[0];
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    typing = setTimeout(function tick() {
+      if (el.value || !el.closest('dialog').open) { el.placeholder = list[i]; return; }
+      n += back ? -1 : 1; el.placeholder = list[i].slice(0, n);
+      var wait = back ? 16 : 42;
+      if (!back && n >= list[i].length) { if (i === list.length - 1) return; back = true; wait = 1900; }
+      else if (back && n <= 0) { back = false; i++; wait = 260; }
+      typing = setTimeout(tick, wait);
+    }, 300);
+  }
+  var ROLES = { corporate: 1, founder: 1, investor: 1, other: 1 };
   var askForm = $('ask-form');
   function role() { return askForm.elements.role.value; }
   function syncRole() {
-    var r = role(), t = NEED[r || 'other'];
+    var r = role();
     askForm.querySelectorAll('[data-role]').forEach(function (b) { b.hidden = b.getAttribute('data-role') !== r; });
-    $('ak-need-l').textContent = t[0]; $('ak-need').placeholder = t[1]; $('ak-co-l').textContent = t[2];
+    samples($('ak-need'), MEET[r || '']);
   }
   var PICK = { founder: ['ak-stage', 'deployment_stage'], investor: ['ak-check', 'stage_focus'] };
   var ask = dialog({
@@ -192,7 +233,7 @@
     ready: function () {
       var r = role(), bad = null, p = PICK[r];
       groupError($('ak-role'), r ? '' : 'Choose one.'); if (!r) bad = askForm.querySelector('[name="role"]');
-      if (p) { var none = !askForm.querySelector('[name="' + p[1] + '"]:checked'); groupError($(p[0]), none ? 'Choose one.' : ''); if (none && !bad) bad = askForm.querySelector('[name="' + p[1] + '"]'); }
+      if (p) { var none = !askForm.querySelector('[name="' + p[1] + '"]:checked'); groupError($(p[0]), none ? (p[1] === 'stage_focus' ? 'Choose at least one.' : 'Choose one.') : ''); if (none && !bad) bad = askForm.querySelector('[name="' + p[1] + '"]'); }
       var field = checkAll(askForm);
       if (!bad || (field && field.compareDocumentPosition(bad) & 4)) bad = field || bad; // the first one on the page
       if (bad) { bad.focus(); track('form_error', { type: 'atlas_ask' }); }
@@ -200,12 +241,10 @@
     },
     payload: function (self) {
       var d = read(askForm, self.base()), r = d.role, need = d.need; delete d.role; delete d.need;
-      d.type = r === 'other' ? 'corporate' : r; d.form_version = 'atlas-ask-v2'; d.form_variant = r === 'other' ? 'atlas-other' : 'atlas';
+      d.type = r === 'other' ? 'corporate' : r; d.form_version = 'atlas-ask-v3'; d.wants_to_meet = need; d.form_variant = r === 'other' ? 'atlas-other' : 'atlas';
       d.heard_from = 'Robotics Industry Atlas';
-      if (d.type === 'corporate') d.partner_goal = need;
-      if (r === 'founder') { d.product_one_liner = need; d.format_interest = d.events_optin === 'yes' ? 'Invitations to our events' : ''; }
-      if (r === 'investor') { d.fund_name = d.company; d.thesis = need; d.engagement = d.events_optin === 'yes' ? 'Invitations to curated events' : ''; }
-      d.notes = '[Robotics Atlas] ' + (r === 'founder' ? 'startup' : r) + ' | works on: ' + need + (d.deployment_stage ? ' | robots today: ' + d.deployment_stage : '') + ' | was reading: ' + d.atlas_place + ' | events opt-in: ' + d.events_optin;
+      if (r === 'investor') d.fund_name = d.company;
+      d.notes = '[Robotics Atlas] ' + (r === 'founder' ? 'startup' : r) + ' | wants to meet: ' + need + (d.deployment_stage ? ' | robots today: ' + d.deployment_stage : '') + ' | was reading: ' + d.atlas_place + ' | newsletter: ' + d.newsletter;
       return d;
     },
     stats: function (d, self) { return { type: 'atlas_ask_' + (d.form_variant === 'atlas-other' ? 'other' : d.type), atlas_tab: self.spot.tab }; },
@@ -215,7 +254,7 @@
     var r = as || ROLE[place.tab] || '';
     if (r && !role()) askForm.elements.role.value = r;
     syncRole();
-    ask.show(btn, r ? $('ak-need') : askForm.querySelector('[name="role"]'));
+    ask.show(btn, r ? $('ak-need') : askForm.querySelector('[name="role"]:checked') || askForm.querySelector('[name="role"]'));
     track('atlas_ask_open', { cta: from, atlas_tab: ask.spot.tab });
   }
   askForm.addEventListener('change', function (e) {
@@ -235,7 +274,7 @@
   function syncKind() {
     var k = kind(), t = TEXT[k];
     fixForm.querySelectorAll('[data-for]').forEach(function (b) { b.hidden = b.getAttribute('data-for') !== k; });
-    $('fx-text-l').textContent = t[0]; $('fx-text').placeholder = t[1]; $('fx-text').required = t[2]; $('fx-text-o').hidden = t[2];
+    $('fx-text-l').textContent = t[0]; $('fx-text').placeholder = t[1]; $('fx-text').required = t[2]; $('fx-text-o').hidden = t[2]; $('fx-text-r').hidden = !t[2];
     fixForm.querySelectorAll('.is-invalid').forEach(clearError);
   }
   function go(n, focus) {
@@ -255,12 +294,12 @@
       return !bad;
     },
     payload: function (self) {
-      steps[0].hidden = false; var d = read(fixForm, Object.assign(self.base(), { type: 'atlas', form_version: 'atlas-v3', review_status: 'needs review' })); steps[0].hidden = true;
+      steps[0].hidden = false; var d = read(fixForm, Object.assign(self.base(), { type: 'atlas', form_version: 'atlas-v4', review_status: 'needs review' })); steps[0].hidden = true;
       var name = { error: d.atlas_place, company: d.suggested_company, contract: d.seller + ' → ' + d.buyer, other: d.atlas_place }[d.kind];
       d.subject_name = name;
       if (d.suggested_company && d.suggested_company.toLowerCase() === d.company.toLowerCase()) d.website = d.suggested_website;
       d._subject = 'Atlas, ' + { error: 'fix a mistake', company: 'add a company', contract: 'add a project or contract', other: 'message' }[d.kind] + ': ' + name + ' (from ' + d.name + ', ' + d.company + ')';
-      d.notes = '[Robotics Atlas] ' + d.kind + ' | ' + name + ' | ' + d.company + (d.org_type ? ' (' + d.org_type + ')' : '') + ' | ' + d.linkedin + (d.source_url ? ' | source: ' + d.source_url : '') + ' | events opt-in: ' + d.events_optin;
+      d.notes = '[Robotics Atlas] ' + d.kind + ' | ' + name + ' | ' + d.company + (d.org_type ? ' (' + d.org_type + ')' : '') + ' | ' + d.linkedin + (d.source_url ? ' | source: ' + d.source_url : '') + ' | newsletter: ' + d.newsletter;
       return d;
     },
     stats: function (d, self) { return { type: 'atlas_' + d.kind, atlas_tab: self.spot.tab, org_type: d.org_type || undefined }; },
@@ -315,7 +354,7 @@
   syncKind(); syncRole();
   // "List your company" on the Robotics page leads here with ?add=company, other pages can use ?ask=corporate
   var add = params.get('add'), want = params.get('ask');
-  if (Object.prototype.hasOwnProperty.call(TEXT, add || '') || Object.prototype.hasOwnProperty.call(NEED, want || '')) {
+  if (Object.prototype.hasOwnProperty.call(TEXT, add || '') || Object.prototype.hasOwnProperty.call(ROLES, want || '')) {
     params.delete('add'); params.delete('ask');
     history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash);
     // the form opens once the atlas knows which page this is, or without it if the atlas did not start

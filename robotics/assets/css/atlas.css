@@ -79,10 +79,16 @@
 .fx-form .field { margin-bottom: 1.2rem; }
 .fx-form .field > label:not(.check), .fx-l { display: block; font: 500 0.95rem/1.35 var(--font-body); text-transform: none; letter-spacing: 0; color: var(--paper); margin-bottom: 7px; }
 .fx-form .field label .optional { color: rgba(248, 249, 246, 0.66); font-weight: 400; }
+.fx-form .req { color: var(--teal); font-weight: 600; }
+.fx-form .fx-req { margin: -0.4rem 0 1.1rem; }
+.fx-form .fx-ok { margin-bottom: 0.55rem; }
+.fx-form .check input:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.fx-form .field-error { font-size: 0.88rem; color: #F09A8E; }
+.fx-form .check.consent a { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
 .fx-form .chip { position: relative; margin: 0; }
 .fx-form .chip span { padding: 10px 15px; font: 500 0.95rem/1.3 var(--font-body); text-transform: none; letter-spacing: 0; }
 .fx-form .chip input { width: 1px; height: 1px; padding: 0; margin: 0; }
-.fx-form .field input::placeholder, .fx-form .field textarea::placeholder { color: rgba(248, 249, 246, 0.5); }
+.fx-form .field input::placeholder, .fx-form .field textarea::placeholder { color: rgba(248, 249, 246, 0.6); }
 .fx-where { margin-bottom: 1.2rem; font-size: 0.95rem; color: rgba(248, 249, 246, 0.75); }
 .fx-where b { font-weight: 600; color: var(--paper); }
 .fx-form .field label.check.consent { font-size: 0.95rem; color: rgba(248, 249, 246, 0.85); }
@@ -495,6 +501,18 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 @media(min-width:601px) and (max-width:860px){.lang [aria-pressed=true]{display:none}.bar:has(.lang){gap:6px}.bar:has(.lang) .tabs a{padding:0 6px;font-size:15px}.bar:has(.lang) .tabs [aria-current]{background-position-x:6px;background-size:calc(100% - 12px) 3px}}
 @media(max-width:480px){html[lang=uk] .grasps{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:1179px){.stage:not(.narrow) .tag::before{content:'';position:absolute;inset:-4px -8px}}   /* easier to hit with a finger */
+
+/* the object was brought closer or, on a phone, taken apart: names stand next to their parts, on a card, so they read over any colour */
+.stage{touch-action:pan-y}.tools .fit{display:none}
+.stage.near .tag{max-width:210px;padding:4px 8px;background:var(--card);box-shadow:0 1px 5px rgba(15,48,41,.24);transition:opacity .2s}
+.stage.near .tag b{font-size:14px;line-height:1.2;white-space:nowrap}.stage.near .tag.dim{opacity:1}.stage.near .tag.sel{background:var(--ink)}
+.stage.near .lines path{stroke-width:1.5;opacity:.85}.stage.near .lines .dim{opacity:1}.stage.near .lines .sel path{stroke-width:2}
+.stage.near .lines g{filter:drop-shadow(0 0 1px var(--card))}
+.stage.near.slimv .tag:not(.sel) span{display:none}
+.take .asked{display:none}.stage.close.slimv .take .asked{display:block}
+.stage.close.slimv .head{transform:translateY(calc(-1*var(--up,0px)))}.stage.close.slimv .head h1,.stage.close.slimv .head p{opacity:0}
+.stage.close.slimv .take{background:var(--card);box-shadow:0 0 0 6px var(--card);border-radius:4px}
+@media(max-width:560px){.close .tools .fit{display:block}.close .tools [data-a=quiz]{display:none}}
 h1,h2,h3,.h1{font-weight:500;font-variation-settings:normal;letter-spacing:-.02em;line-height:1.12;color:inherit}
 .h1{font-size:clamp(28px,3.6vw,42px);margin:0}
 a{text-decoration:underline}a.btn,.tabs a,.brand,.rows a.r,.mx a,.subs a,.ped,.wide1,.dep a,.stk a,a.btn:hover,.tabs a:hover,.brand:hover,.subs a:hover,.ped:hover,.wide1:hover,.stk a:hover{text-decoration:none}

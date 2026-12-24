@@ -45,7 +45,7 @@
   function showStep(name) {
     steps.forEach(function (s) { s.hidden = s.getAttribute('data-step') !== name; });
     modal.scrollTop = 0;
-    var focusable = modal.querySelector('.modal-step:not([hidden]) input, .modal-step:not([hidden]) button.who-option');
+    var focusable = modal.querySelector('.modal-step:not([hidden]) input:not(.gotcha):not([type="hidden"]), .modal-step:not([hidden]) button.who-option');
     if (focusable) focusable.focus({ preventScroll: true });
   }
 
@@ -307,7 +307,7 @@
   function saveForm(form) {
     var data = {};
     new FormData(form).forEach(function (v, k) {
-      if (k === 'company_fax') return;
+      if (k === 'rb_check') return;
       if (data[k]) { data[k] = [].concat(data[k], v); } else { data[k] = v; }
     });
     try { sessionStorage.setItem(storageKey(form), JSON.stringify(data)); } catch (e) {}
@@ -319,6 +319,7 @@
     if (!raw) return;
     var data;
     try { data = JSON.parse(raw); } catch (e) { return; }
+    if (Object.keys(data).length) form.__restored = true; // a returning visitor: the relay skips its time check
     Object.keys(data).forEach(function (k) {
       var values = [].concat(data[k]);
       form.querySelectorAll('[name="' + k + '"]').forEach(function (input) {
@@ -335,11 +336,22 @@
 
   modal.querySelectorAll('form[data-form]').forEach(function (form) {
     restoreForm(form);
-    form.addEventListener('input', function () { saveForm(form); });
+    form.addEventListener('input', function (e) {
+      if (e.isTrusted && !form.__startedAt) form.__startedAt = Date.now(); // closing and reopening the form does not restart the clock
+      saveForm(form);
+    });
     form.addEventListener('change', function () { saveForm(form); });
   });
 
   /* ---------- Payload + submit ---------- */
+  // The field nobody sees. Browsers used to put the company of a saved address into it, so it is read-only,
+  // has a neutral name, and what a browser filled in does not count.
+  function trapOf(form) {
+    var t = form.elements.rb_check, auto = false;
+    if (!t) return '';
+    [':autofill', ':-webkit-autofill'].forEach(function (s) { try { auto = auto || t.matches(s); } catch (e) {} });
+    return auto ? '' : t.value.trim();
+  }
   function collectPayload(form, leadStatus) {
     var data = {
       type: form.getAttribute('data-form'),
@@ -348,7 +360,8 @@
       submitted_at: new Date().toISOString(),
       page_url: location.href.split('#')[0],
       referrer: document.referrer || '',
-      form_opened_at: new Date(openedAt || Date.now()).toISOString()
+      form_opened_at: new Date(Math.min(form.__startedAt || Infinity, openedAt || Date.now())).toISOString(),
+      restored: form.__restored ? 'yes' : ''
     };
     var params = new URLSearchParams(location.search);
     ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
@@ -356,7 +369,7 @@
     });
     var multi = {};
     new FormData(form).forEach(function (v, k) {
-      if (k === 'company_fax') { data[k] = v; return; }
+      if (k === 'rb_check') return;
       if (multi[k]) { multi[k] = [].concat(multi[k], v); } else { multi[k] = v; }
     });
     Object.keys(multi).forEach(function (k) {
@@ -366,24 +379,39 @@
       data.industries = data.industries.replace('Other', 'Other: ' + data.industries_other);
     }
     delete data.industries_other;
+    var trap = trapOf(form);
+    if (trap && !form.__restored) data.company_fax = trap; // the relay decides
     return data;
   }
 
   function post(data) {
-    if (FORM_ENDPOINT) {
-      // Apps Script relay: text/plain JSON avoids a CORS preflight
-      return fetch(FORM_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(data)
-      });
-    }
-    var fd = new FormData();
-    Object.keys(data).forEach(function (k) { fd.append(k, data[k]); });
-    return fetch(FALLBACK_ENDPOINT, {
+    // Apps Script relay: text/plain JSON avoids a CORS preflight.
+    // It answers 200 even when it could not save the lead, so its own "ok" decides.
+    // If it refuses or does not answer, the lead goes to the backup inbox.
+    // 30 seconds without an answer counts as no answer
+    var stop = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (stop) stop.abort(); }, 30000);
+    return fetch(FORM_ENDPOINT, {
       method: 'POST',
-      body: fd,
-      headers: { Accept: 'application/json' }
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(data),
+      signal: stop ? stop.signal : undefined
+    }).then(function (res) {
+      if (!res.ok) throw new Error('relay ' + res.status);
+      return res.json();
+    }).then(function (out) {
+      clearTimeout(timer);
+      if (!out || out.ok !== true) throw new Error('relay refused');
+      return { ok: true };
+    }).catch(function () {
+      clearTimeout(timer);
+      var fd = new FormData();
+      Object.keys(data).forEach(function (k) { if (k !== 'company_fax') fd.append(k, data[k]); });
+      return fetch(FALLBACK_ENDPOINT, {
+        method: 'POST',
+        body: fd,
+        headers: { Accept: 'application/json' }
+      });
     });
   }
 
@@ -517,6 +545,14 @@
       if (current < 4) { e.preventDefault(); goNext(); }
     });
 
+    // the next application in the same visit starts at step 1, with every choice open again
+    founderForm.addEventListener('reset', function () {
+      current = 1;
+      partialSent = false;
+      founderForm.querySelectorAll('[data-max] input').forEach(function (i) { i.disabled = false; });
+      founderForm.querySelectorAll('[data-max-help]').forEach(function (h) { h.hidden = true; });
+      renderStep(true);
+    });
     renderStep(true);
   }
 
@@ -559,7 +595,10 @@
           sessionStorage.removeItem(storageKey(form));
           sessionStorage.removeItem('rsbl_submission_id');
         } catch (err) {}
+        form.__restored = false;
+        form.__startedAt = 0;
         form.reset();
+        status.textContent = '';
         showSuccess(type, tags, data);
       }).catch(function () {
         status.textContent = 'Something went wrong — please try again or email og@raisable.vc';
@@ -567,6 +606,7 @@
         track('form_error', { type: type, reason: 'network' });
       }).finally(function () {
         submitBtn.disabled = false;
+        if (modal.open && document.activeElement === document.body) submitBtn.focus({ preventScroll: true }); // a disabled button drops the focus
       });
     });
   });

@@ -849,7 +849,7 @@ p { text-wrap: pretty; }
 
 .form-status { margin-top: 12px; font-size: 0.92rem; min-height: 1.4em; }
 .form-status.ok { color: var(--teal); }
-.form-status.err { color: #E0685A; }
+.form-status.err { color: #F09A8E; }
 
 /* ---------- Apply modal ---------- */
 
@@ -1356,8 +1356,8 @@ p { text-wrap: pretty; }
   margin-top: 6px;
 }
 .field-error {
-  font-size: 0.8rem;
-  color: #E0685A;
+  font-size: 0.88rem;
+  color: #F09A8E;
   margin-top: 6px;
 }
 
@@ -1391,6 +1391,7 @@ p { text-wrap: pretty; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { cursor: pointer; }
 .chip input { position: absolute; opacity: 0; pointer-events: none; }
+.field .chip input { width: 1px; height: 1px; padding: 0; margin: 0; } /* at full width it made the dialog slide sideways on a phone */
 .chip span {
   display: inline-block;
   font-size: 0.85rem;
@@ -1442,6 +1443,7 @@ p { text-wrap: pretty; }
   accent-color: var(--teal);
   cursor: pointer;
 }
+.field .radio input:focus-visible, .field .check input:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 .radio span, .check span { line-height: 1.45; }
 .field label.check.consent { font-size: 0.85rem; color: rgba(248, 249, 246, 0.65); }
 .check.consent a { color: var(--teal); }

@@ -38,7 +38,7 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="../assets/css/style.css?v=r3">
+  <link rel="stylesheet" href="../assets/css/style.css?v=r4">
   <link rel="stylesheet" href="../assets/css/robotics.css?v=r5">
   <link rel="stylesheet" href="../assets/css/atlas.css?v=a14">
 </head>
@@ -94,8 +94,8 @@
 
     <section class="at-join" id="suggest" aria-label="Work with us">
       <div class="at-ask">
-        <h2 id="ask-h">Meet the people behind the robots</h2>
-        <p id="ask-p">We run small robotics events in Silicon Valley, where founders, investors and corporate teams meet. Tell us what you work on, and we will invite you when one fits.</p>
+        <h2 id="ask-h">Meet the right people in robotics</h2>
+        <p id="ask-p">We run small robotics events in Silicon Valley, where founders, investors and corporate teams meet. Tell us who you want to meet, and we will invite you when one fits.</p>
         <button class="btn btn-primary" type="button" id="ask-b" data-lead="card">Get in touch</button>
         <dl class="at-net" aria-label="People in the Raisable network">
           <div><dt>300+</dt><dd>Physical AI founders</dd></div>
@@ -165,12 +165,13 @@
   <dialog class="form-modal" id="ask-modal" aria-labelledby="ak-title">
     <button class="modal-close" type="button" data-close aria-label="Close">✕</button>
     <form class="lead-form fx-form" id="ask-form" novalidate>
-      <input type="text" name="company_fax" class="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="text" name="rb_check" class="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" readonly>
       <h3 class="form-title" id="ak-title">Get in touch</h3>
       <p class="form-sub">A person on our team reads every request and replies by email.</p>
+      <p class="fx-fine fx-req">Fields marked * are required.</p>
       <div class="field" id="ak-role">
-        <span class="fx-l" id="ak-role-l">Who are you?</span>
-        <div class="chips" role="radiogroup" aria-labelledby="ak-role-l">
+        <span class="fx-l" id="ak-role-l">Who are you? <span class="req" aria-hidden="true">*</span></span>
+        <div class="chips" role="radiogroup" aria-required="true" aria-labelledby="ak-role-l">
           <label class="chip"><input type="radio" name="role" value="corporate"><span>Corporate team</span></label>
           <label class="chip"><input type="radio" name="role" value="founder"><span>Startup</span></label>
           <label class="chip"><input type="radio" name="role" value="investor"><span>Investor</span></label>
@@ -178,19 +179,19 @@
         </div>
       </div>
       <div class="field">
-        <label for="ak-need" id="ak-need-l">What do you work on?</label>
+        <label for="ak-need">Who do you want to meet? <span class="req" aria-hidden="true">*</span></label>
         <textarea id="ak-need" name="need" rows="2" maxlength="1000" required></textarea>
       </div>
       <div class="field" data-role="founder" id="ak-stage">
-        <span class="fx-l" id="ak-stage-l">Where are your robots today?</span>
-        <div class="chips" role="radiogroup" aria-labelledby="ak-stage-l">
+        <span class="fx-l" id="ak-stage-l">Where are your robots today? <span class="req" aria-hidden="true">*</span></span>
+        <div class="chips" role="radiogroup" aria-required="true" aria-labelledby="ak-stage-l">
           <label class="chip"><input type="radio" name="deployment_stage" value="Lab prototype or demo"><span>In the lab</span></label>
           <label class="chip"><input type="radio" name="deployment_stage" value="Pilot with a customer"><span>In a pilot</span></label>
           <label class="chip"><input type="radio" name="deployment_stage" value="Paid deployments"><span>With paying customers</span></label>
         </div>
       </div>
       <div class="field" data-role="investor" id="ak-check">
-        <span class="fx-l" id="ak-check-l">What stage do you invest in?</span>
+        <span class="fx-l" id="ak-check-l">What stages do you invest in? <span class="req">*</span></span>
         <div class="chips" role="group" aria-labelledby="ak-check-l">
           <label class="chip"><input type="checkbox" name="stage_focus" value="Pre-seed"><span>Pre-seed</span></label>
           <label class="chip"><input type="checkbox" name="stage_focus" value="Seed"><span>Seed</span></label>
@@ -199,21 +200,19 @@
         </div>
       </div>
       <div class="fx-two">
-        <div class="field"><label for="ak-name">Your name</label><input id="ak-name" name="name" type="text" autocomplete="name" maxlength="120" required></div>
-        <div class="field"><label for="ak-email">Work email</label><input id="ak-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
-        <div class="field"><label for="ak-co" id="ak-co-l">Company</label><input id="ak-co" name="company" type="text" autocomplete="organization" maxlength="120" required></div>
-        <div class="field"><label for="ak-li">LinkedIn profile</label><input id="ak-li" name="linkedin" type="text" inputmode="url" data-validate="linkedin" maxlength="300" placeholder="linkedin.com/in/your-name" required></div>
+        <div class="field"><label for="ak-name">Your name <span class="req" aria-hidden="true">*</span></label><input id="ak-name" name="name" type="text" autocomplete="name" maxlength="120" required></div>
+        <div class="field"><label for="ak-email">Work email <span class="req" aria-hidden="true">*</span></label><input id="ak-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+        <div class="field"><label for="ak-co">Company <span class="req" aria-hidden="true">*</span></label><input id="ak-co" name="company" type="text" autocomplete="organization" maxlength="120" required></div>
+        <div class="field"><label for="ak-li">LinkedIn profile <span class="req" aria-hidden="true">*</span></label><input id="ak-li" name="linkedin" type="text" inputmode="url" data-validate="linkedin" maxlength="300" placeholder="linkedin.com/in/your-name" required></div>
       </div>
-      <div class="field">
-        <label class="check consent"><input type="checkbox" name="events_optin" value="yes"><span>Email me about new Raisable robotics events. I can unsubscribe at any time.</span></label>
-      </div>
+      <div class="field fx-ok"><label class="check consent"><input type="checkbox" name="consent" value="yes" id="ak-ok" required aria-invalid="false"><span>I agree that Raisable can use my details to answer this request and invite me to events that fit, as described in the <a href="https://raisable.vc/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. <span class="req" aria-hidden="true">*</span></span></label></div>
+      <div class="field"><label class="check consent"><input type="checkbox" name="newsletter" value="yes"><span>Send me the Raisable newsletter: robotics events, deployments, funding rounds and M&amp;A. I can unsubscribe at any time. <span class="optional">(optional)</span></span></label></div>
       <button class="btn btn-primary btn-submit" type="submit">Send request</button>
       <p class="form-status" role="status" aria-live="polite"></p>
-      <p class="fx-fine">We use these details to answer your request. <a href="https://raisable.vc/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
     </form>
     <div class="lead-form fx-done" id="ask-done" tabindex="-1" hidden>
       <h3 class="success-h">Thank you. <em>We have your request.</em></h3>
-      <div class="success-body"><p>A person on our team reads it and writes to <b data-to></b>.</p><p data-opted hidden>We will also email you about new robotics events.</p></div>
+      <div class="success-body"><p>A person on our team reads it and writes to <b data-to></b>.</p><p data-opted hidden>You will also get our newsletter.</p></div>
       <p class="fx-luma">Our next events are on Luma. Follow the calendar to hear about them first.</p>
       <div class="form-nav">
         <a class="btn btn-primary" href="https://luma.com/raisable" target="_blank" rel="noopener" data-luma="success">Subscribe to events</a>
@@ -226,11 +225,12 @@
     <button class="modal-close" type="button" data-close aria-label="Close">✕</button>
     <form class="lead-form fx-form" id="fix-form" novalidate>
       <p class="fx-count"><span id="fx-n">Step 1 of 2</span><i aria-hidden="true"></i></p>
-      <input type="text" name="company_fax" class="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="text" name="rb_check" class="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" readonly>
 
       <div data-step="1">
         <h3 class="form-title" id="fx-title">What should we add or change?</h3>
         <p class="form-sub">The atlas is made for founders looking for suppliers, buyers comparing robots, and investors studying the field. Listing is free.</p>
+        <p class="fx-fine fx-req">Fields marked * are required.</p>
         <div class="field">
           <div class="chips" role="radiogroup" aria-label="What should we add or change?">
             <label class="chip"><input type="radio" name="kind" value="company" checked><span>Add a company</span></label>
@@ -242,21 +242,21 @@
 
         <div data-for="company">
           <div class="fx-two">
-            <div class="field"><label for="fx-company">Company</label><input id="fx-company" name="suggested_company" type="text" autocomplete="off" maxlength="120" required></div>
-            <div class="field"><label for="fx-site">Website</label><input id="fx-site" name="suggested_website" type="text" autocomplete="off" inputmode="url" data-validate="url" maxlength="300" placeholder="company.com" required></div>
+            <div class="field"><label for="fx-company">Company <span class="req" aria-hidden="true">*</span></label><input id="fx-company" name="suggested_company" type="text" autocomplete="off" maxlength="120" required></div>
+            <div class="field"><label for="fx-site">Website <span class="req" aria-hidden="true">*</span></label><input id="fx-site" name="suggested_website" type="text" autocomplete="off" inputmode="url" data-validate="url" maxlength="300" placeholder="company.com" required></div>
           </div>
-          <div class="field"><label for="fx-makes">What does it make?</label><input id="fx-makes" name="makes" type="text" maxlength="240" placeholder="Battery packs for mobile robots" required></div>
+          <div class="field"><label for="fx-makes">What does it make? <span class="req" aria-hidden="true">*</span></label><input id="fx-makes" name="makes" type="text" maxlength="240" placeholder="Battery packs for mobile robots" required></div>
           <div class="field"><label for="fx-layer">Where does it belong? <span class="optional">(optional)</span></label><select id="fx-layer" name="layer"><option value="">Not sure</option>%LAYERS%</select></div>
         </div>
 
         <div data-for="contract" class="fx-two">
-          <div class="field"><label for="fx-seller">Who supplies the robots or parts</label><input id="fx-seller" name="seller" type="text" maxlength="120" required></div>
-          <div class="field"><label for="fx-buyer">Who uses or buys them</label><input id="fx-buyer" name="buyer" type="text" maxlength="120" required></div>
+          <div class="field"><label for="fx-seller">Who is the supplier? <span class="req" aria-hidden="true">*</span></label><input id="fx-seller" name="seller" type="text" maxlength="120" required></div>
+          <div class="field"><label for="fx-buyer">Who uses or buys them? <span class="req" aria-hidden="true">*</span></label><input id="fx-buyer" name="buyer" type="text" maxlength="120" required></div>
         </div>
 
         <p class="fx-where" data-for="error">You are looking at <b id="fx-where"></b></p>
         <div class="field">
-          <label for="fx-text"><span id="fx-text-l"></span> <span class="optional" id="fx-text-o">(optional)</span></label>
+          <label for="fx-text"><span id="fx-text-l"></span> <span class="optional" id="fx-text-o">(optional)</span><span class="req" id="fx-text-r" aria-hidden="true" hidden>*</span></label>
           <textarea id="fx-text" name="message" rows="3" maxlength="2000"></textarea>
         </div>
         <div class="field">
@@ -269,32 +269,31 @@
       <div data-step="2" hidden>
         <h3 class="form-title" tabindex="-1">Who is suggesting it?</h3>
         <p class="form-sub">We check who stands behind each suggestion and may write to you with a question. Your name and contacts never appear in the atlas.</p>
+        <p class="fx-fine fx-req">Fields marked * are required.</p>
         <div class="fx-two">
-          <div class="field"><label for="fx-name">Your name</label><input id="fx-name" name="name" type="text" autocomplete="name" maxlength="120" required></div>
-          <div class="field"><label for="fx-email">Work email</label><input id="fx-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+          <div class="field"><label for="fx-name">Your name <span class="req" aria-hidden="true">*</span></label><input id="fx-name" name="name" type="text" autocomplete="name" maxlength="120" required></div>
+          <div class="field"><label for="fx-email">Work email <span class="req" aria-hidden="true">*</span></label><input id="fx-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
         </div>
         <div class="fx-two">
-          <div class="field"><label for="fx-co">Your company</label><input id="fx-co" name="company" type="text" autocomplete="organization" maxlength="120" required></div>
+          <div class="field"><label for="fx-co">Your company <span class="req" aria-hidden="true">*</span></label><input id="fx-co" name="company" type="text" autocomplete="organization" maxlength="120" required></div>
           <div class="field"><label for="fx-org">What kind of company? <span class="optional">(optional)</span></label><select id="fx-org" name="org_type"><option value="">Choose</option><option>Startup</option><option>Corporate</option><option value="Investor">Fund or investor</option><option>University or lab</option><option>Other</option></select></div>
         </div>
         <div class="fx-two">
-          <div class="field"><label for="fx-li">LinkedIn profile</label><input id="fx-li" name="linkedin" type="text" inputmode="url" data-validate="linkedin" maxlength="300" placeholder="linkedin.com/in/your-name" required></div>
+          <div class="field"><label for="fx-li">LinkedIn profile <span class="req" aria-hidden="true">*</span></label><input id="fx-li" name="linkedin" type="text" inputmode="url" data-validate="linkedin" maxlength="300" placeholder="linkedin.com/in/your-name" required></div>
           <div class="field"><label for="fx-x">X (Twitter) <span class="optional">(optional)</span></label><input id="fx-x" name="x_handle" type="text" data-validate="x" maxlength="120" placeholder="@handle"></div>
         </div>
-        <div class="field">
-          <label class="check consent"><input type="checkbox" name="events_optin" value="yes" id="fx-events"><span>Email me about new Raisable robotics events. I can unsubscribe at any time.</span></label>
-        </div>
+        <div class="field fx-ok"><label class="check consent"><input type="checkbox" name="consent" value="yes" id="fx-ok" required aria-invalid="false"><span>I agree that Raisable can use my details to check this suggestion and write to me about it, as described in the <a href="https://raisable.vc/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. <span class="req" aria-hidden="true">*</span></span></label></div>
+        <div class="field"><label class="check consent"><input type="checkbox" name="newsletter" value="yes"><span>Send me the Raisable newsletter: robotics events, deployments, funding rounds and M&amp;A. I can unsubscribe at any time. <span class="optional">(optional)</span></span></label></div>
         <div class="form-nav">
           <button class="btn btn-outline" type="button" data-back>Back</button>
           <button class="btn btn-primary btn-submit" type="submit">Send for review</button>
         </div>
         <p class="form-status" role="status" aria-live="polite"></p>
-        <p class="fx-fine">We use these details to check your suggestion and to reply. <a href="https://raisable.vc/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
       </div>
     </form>
     <div class="lead-form fx-done" id="fix-done" tabindex="-1" hidden>
       <h3 class="success-h">Thank you. <em data-kinds="edit">It is in the review queue.</em><em data-kinds="message" hidden>We have your message.</em></h3>
-      <div class="success-body"><p data-kinds="edit">A person on our team checks it against public sources. If it holds up, it goes live in the weekly update. If something is unclear, we will write to you.</p><p data-kinds="message" hidden>A person on our team reads it and replies by email.</p><p>Your address: <b data-to></b></p><p data-opted hidden>We will also email you about new robotics events.</p></div>
+      <div class="success-body"><p data-kinds="edit">A person on our team checks it against public sources. If it holds up, it goes live in the weekly update. If something is unclear, we will write to you.</p><p data-kinds="message" hidden>A person on our team reads it and replies by email.</p><p>Your address: <b data-to></b></p><p data-opted hidden>You will also get our newsletter.</p></div>
       <p class="fx-luma">Our next events are on Luma. Follow the calendar to hear about them first.</p>
       <div class="form-nav">
         <a class="btn btn-primary" href="https://luma.com/raisable" target="_blank" rel="noopener" data-luma="success">Subscribe to events</a>
