@@ -126,15 +126,15 @@
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
-      { "@type": "Question", "name": "What is Raisable Robotics?", "acceptedAnswer": { "@type": "Answer", "text": "Raisable's home for robotics and Physical AI in Silicon Valley. We host small, curated events — breakfasts, dinners, and pitch nights — and, starting in 2027, the Raisable Robotics Track: an equity-free, six-week program in San Francisco for Series A robotics companies." } },
-      { "@type": "Question", "name": "How do corporates and CVCs work with Raisable?", "acceptedAnswer": { "@type": "Answer", "text": "Corporate teams join our events as guests, run a thematic roundtable around their brief, co-host an event, or help choose the verticals of the 2027 Raisable Robotics Track. We reply to every request." } },
-      { "@type": "Question", "name": "Who can apply to the Raisable Robotics Track?", "acceptedAnswer": { "@type": "Answer", "text": "Series A robotics and Physical AI companies with robots working in real environments — pilots, deployments, or paying customers. Earlier-stage founders can apply for invitations to our events." } },
-      { "@type": "Question", "name": "How are guests selected?", "acceptedAnswer": { "@type": "Answer", "text": "Our team reviews every application personally. We know what founders, corporates, and investors are each looking for, and for every event and program, we invite the people most likely to work together." } }
+      { "@type": "Question", "name": "What is Raisable Robotics?", "acceptedAnswer": { "@type": "Answer", "text": "Raisable's home for robotics and Physical AI in Silicon Valley. We host small, curated events — breakfasts, dinners, and pitch nights — for founders, corporate teams, and investors, scout robotics startups for corporate teams, and publish the Robotics Industry Atlas, a free guide to who makes what in the industry." } },
+      { "@type": "Question", "name": "How do corporates and CVCs work with Raisable?", "acceptedAnswer": { "@type": "Answer", "text": "Corporate teams join our events as guests, run a thematic roundtable around their brief, co-host an event, or ask us to scout robotics startups for a specific need. We reply to every request." } },
+      { "@type": "Question", "name": "Who can come to your events?", "acceptedAnswer": { "@type": "Answer", "text": "Founders of robotics and Physical AI companies with robots working in real environments, corporate teams that deploy robots, and investors in the field. Tell us about yourself in the form, and we'll invite you when an event fits." } },
+      { "@type": "Question", "name": "How are guests selected?", "acceptedAnswer": { "@type": "Answer", "text": "Our team reviews every application personally. We know what founders, corporates, and investors are each looking for, and for every event, we invite the people most likely to work together." } }
     ]
   }
   </script>
   <link rel="stylesheet" href="assets/css/style.css?v=r3">
-  <link rel="stylesheet" href="assets/css/robotics.css?v=r3">
+  <link rel="stylesheet" href="assets/css/robotics.css?v=r5">
   <noscript><style>
     .load { animation: none; opacity: 1; transform: none; }
     .reveal { opacity: 1; transform: none; visibility: visible; transition: none; }
@@ -152,9 +152,9 @@
       </a>
       <nav class="nav-links" id="nav-menu" aria-label="Page sections">
         <a href="#corporates">Corporates</a>
-        <a href="#founders">Founders</a>
-        <a href="#investors">Investors</a>
         <a href="#events">Events</a>
+        <a href="#investors">Investors</a>
+        <a href="atlas/">Industry Atlas</a>
         <a href="#about">About</a>
       </nav>
       <button class="btn btn-nav" type="button" data-open-apply data-cta="nav">Get in touch&nbsp;<span class="arr">→</span></button>
@@ -248,10 +248,10 @@
             <span class="who-more">Learn more →</span>
           </div>
         </a>
-        <a class="who-card reveal" style="--reveal-delay:0.08s" href="#founders">
+        <a class="who-card reveal" style="--reveal-delay:0.08s" href="#events">
           <img src="assets/img/rb-founders.jpg" alt="" loading="lazy">
           <div class="who-body">
-            <span class="who-kicker">Track &amp; events</span>
+            <span class="who-kicker">Events</span>
             <h3>Founders</h3>
             <p>Robotics and Physical AI teams with robots working in the real world — in pilots, deployments, or with paying customers.</p>
             <span class="who-more">Learn more →</span>
@@ -306,10 +306,11 @@
             Physical AI.</p>
         </article>
         <article class="svc reveal" style="--reveal-delay:0.18s">
-          <span class="svc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></span>
-          <p class="svc-kicker">2027 track</p>
-          <h3>The 2027 Track</h3>
-          <p>Help choose its verticals. Tell us where you need depth.</p>
+          <span class="svc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L21 21M7.8 10.6l2 2 3.4-3.6"/></svg></span>
+          <p class="svc-kicker">On request</p>
+          <h3>Startup scouting</h3>
+          <p>Tell us what you need to automate. We find the robotics companies that fit, vet them, and introduce
+            you.</p>
         </article>
       </div>
 
@@ -318,37 +319,54 @@
       </div>
     </section>
 
-    <!-- ============ 5 · FOUNDERS (PnP: For Startups) ============ -->
-    <section class="section section-dark" id="founders">
+    <!-- ============ 5 · EVENTS (PnP: Events) ============ -->
+    <section class="section section-dark" id="events">
       <div class="section-grid">
         <div class="section-label">
-          <p class="eyebrow reveal">For founders</p>
+          <p class="eyebrow reveal">Events</p>
         </div>
         <div class="section-body">
-          <h2 class="reveal">The Raisable <em>Robotics Track.</em></h2>
-          <p class="lede reveal">Our 2027 program: a small, hand-picked cohort and hands-on help with pilots
-            and go-to-market.</p>
+          <h2 class="reveal">The Raisable <em>Robotics Series.</em></h2>
+          <p class="lede reveal">Small breakfasts, dinners, and pitch nights. Founders whose robots already work in the
+            real world meet the corporate teams and investors looking for them.</p>
         </div>
       </div>
 
-      <article class="prog-feature reveal">
-        <div class="prog-media">
-          <img src="assets/img/rb-track.jpg" alt="An industrial robot arm at work in a lab" width="900" height="720" loading="lazy">
-        </div>
-        <div class="prog-body">
-          <div class="prog-meta"><span class="is-key">Equity-free</span><span>Series A</span></div>
-          <h3>Six weeks in San Francisco</h3>
-          <p>For robotics companies with robots already working in real environments.</p>
-          <ul class="prog-list">
-            <li hidden>Pre-matched meetings with corporate venture teams</li>
-            <li>Sessions with robotics investors and corporate teams</li>
-            <li>Mastermind sessions with industry leaders</li>
-            <li>Two flagship events</li>
-            <li>Media support</li>
-          </ul>
-          <button class="btn btn-primary" type="button" data-open-apply data-cta="track">Get in touch&nbsp;<span class="arr">→</span></button>
-        </div>
-      </article>
+      <div class="ev-grid">
+        <article class="ev-card is-past reveal">
+          <a class="ev-cover" href="https://luma.com/mb5wmp9w" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/img/ev-deployers-night.jpg" alt="" width="700" height="700" loading="lazy"></a>
+          <p class="ev-when"><span>Past</span> · Tue, Dec 15</p>
+          <h3>Physical AI Deployers Night: How CVCs Invest and Partner in 2027</h3>
+          <p class="ev-where">San Francisco · with TDK Ventures and First Citizens Innovation Banking</p>
+          <a class="link-ink" href="https://luma.com/mb5wmp9w" target="_blank" rel="noopener">Event page ↗</a>
+        </article>
+        <article class="ev-card is-past reveal" style="--reveal-delay:0.06s">
+          <a class="ev-cover" href="https://partiful.com/e/J83OkLfSCZsmT6DXJiKy" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/img/ev-pitchnight.jpg" alt="" width="700" height="700" loading="lazy"></a>
+          <p class="ev-when"><span>Past</span> · Thu, Oct 8</p>
+          <h3>Physical AI VC &lt;&gt; Founders Pitch Night</h3>
+          <p class="ev-where">Mission Robotics, San Francisco</p>
+          <a class="link-ink" href="https://partiful.com/e/J83OkLfSCZsmT6DXJiKy" target="_blank" rel="noopener">Event page ↗</a>
+        </article>
+        <article class="ev-card is-past reveal" style="--reveal-delay:0.12s">
+          <a class="ev-cover" href="https://partiful.com/e/e116G5oDSjhCjQjBVVxi" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/img/ev-breakfast.jpg" alt="" width="700" height="700" loading="lazy"></a>
+          <p class="ev-when"><span>Past</span> · Mon, Oct 5</p>
+          <h3>Physical AI Series A Founders &amp; CVCs Breakfast</h3>
+          <p class="ev-where">San Francisco · Invite-only</p>
+          <a class="link-ink" href="https://partiful.com/e/e116G5oDSjhCjQjBVVxi" target="_blank" rel="noopener">Event page ↗</a>
+        </article>
+        <article class="ev-card is-past reveal" style="--reveal-delay:0.18s">
+          <a class="ev-cover" href="https://youtu.be/hMgJVmkXEwo" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/img/ev-dinner.jpg" alt="" width="700" height="700" loading="lazy"></a>
+          <p class="ev-when"><span>Past</span> · Tue, Jul 28</p>
+          <h3>Robotics Founders &amp; VCs Private Dinner</h3>
+          <p class="ev-where">Palo Alto · with Silicon Valley Bank and Pillsbury</p>
+          <a class="link-ink" href="https://youtu.be/hMgJVmkXEwo" target="_blank" rel="noopener">Watch the episode ↗</a>
+        </article>
+      </div>
+
+      <div class="ev-more reveal">
+        <button class="btn btn-primary" type="button" data-open-apply data-cta="events">Get in touch&nbsp;<span class="arr">→</span></button>
+        <a class="btn btn-ghost-dark" href="https://luma.com/raisable" target="_blank" rel="noopener" data-luma="home-events">Subscribe to events</a>
+      </div>
     </section>
 
     <!-- ============ 6 · INVESTORS (PnP: Investors) ============ -->
@@ -367,7 +385,7 @@
           <span class="svc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 9h16M9 13h6"/></svg></span>
           <p class="svc-kicker">Curated deal flow</p>
           <h3>A first look</h3>
-          <p>Hand-picked robotics and Physical AI founders from our events and 2027 pipeline, matched to your thesis.</p>
+          <p>Hand-picked robotics and Physical AI founders from our events, matched to your thesis.</p>
         </article>
         <article class="svc reveal" style="--reveal-delay:0.06s">
           <span class="svc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="4"/><circle cx="16" cy="15" r="4"/></svg></span>
@@ -407,74 +425,46 @@
       </div>
     </section>
 
-    <!-- ============ 8 · EVENTS (PnP: Events) ============ -->
-    <section class="section" id="events">
+    <!-- ============ 8 · ROBOTICS INDUSTRY ATLAS ============ -->
+    <section class="section" id="atlas" aria-labelledby="atlas-title">
       <div class="section-grid">
         <div class="section-label">
-          <p class="eyebrow reveal">Events</p>
+          <p class="eyebrow reveal">Industry deep dive</p>
         </div>
         <div class="section-body">
-          <h2 class="reveal">The Raisable <em>Robotics Series.</em></h2>
+          <h2 class="reveal" id="atlas-title">The robotics industry, <em>taken apart.</em></h2>
+          <p class="lede reveal">Our deep dive into the companies behind the robots: 103 robots in 3D, 512 companies, 238
+            deployments and contracts. See who makes each part, what it costs, who buys, and who funds it.</p>
         </div>
       </div>
-
-      <div class="ev-grid">
-        <article class="ev-card reveal">
-          <a class="ev-cover" href="https://luma.com/mb5wmp9w" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/img/ev-deployers-night.jpg" alt="" width="700" height="700" loading="lazy"></a>
-          <p class="ev-when">Tue, Dec 15 · 5:30 PM</p>
-          <h3>Physical AI Deployers Night: How CVCs Invest and Partner in 2027</h3>
-          <p class="ev-where">San Francisco · with TDK Ventures and First Citizens Innovation Banking</p>
-          <a class="link-ink" href="https://luma.com/mb5wmp9w" target="_blank" rel="noopener">Request an invite ↗</a>
-        </article>
-        <article class="ev-card is-past reveal" style="--reveal-delay:0.06s">
-          <a class="ev-cover" href="https://partiful.com/e/J83OkLfSCZsmT6DXJiKy" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/img/ev-pitchnight.jpg" alt="" width="700" height="700" loading="lazy"></a>
-          <p class="ev-when"><span>Past</span> · Thu, Oct 8</p>
-          <h3>Physical AI VC &lt;&gt; Founders Pitch Night</h3>
-          <p class="ev-where">Mission Robotics, San Francisco</p>
-          <a class="link-ink" href="https://partiful.com/e/J83OkLfSCZsmT6DXJiKy" target="_blank" rel="noopener">Event page ↗</a>
-        </article>
-        <article class="ev-card is-past reveal" style="--reveal-delay:0.12s">
-          <a class="ev-cover" href="https://partiful.com/e/e116G5oDSjhCjQjBVVxi" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/img/ev-breakfast.jpg" alt="" width="700" height="700" loading="lazy"></a>
-          <p class="ev-when"><span>Past</span> · Mon, Oct 5</p>
-          <h3>Physical AI Series A Founders &amp; CVCs Breakfast</h3>
-          <p class="ev-where">San Francisco · Invite-only</p>
-          <a class="link-ink" href="https://partiful.com/e/e116G5oDSjhCjQjBVVxi" target="_blank" rel="noopener">Event page ↗</a>
-        </article>
-        <article class="ev-card is-past reveal" style="--reveal-delay:0.18s">
-          <a class="ev-cover" href="https://youtu.be/hMgJVmkXEwo" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="assets/img/ev-dinner.jpg" alt="" width="700" height="700" loading="lazy"></a>
-          <p class="ev-when"><span>Past</span> · Tue, Jul 28</p>
-          <h3>Robotics Founders &amp; VCs Private Dinner</h3>
-          <p class="ev-where">Palo Alto · with Silicon Valley Bank and Pillsbury</p>
-          <a class="link-ink" href="https://youtu.be/hMgJVmkXEwo" target="_blank" rel="noopener">Watch the episode ↗</a>
-        </article>
-      </div>
-
-      <div class="ev-more reveal">
-        <button class="btn btn-primary" type="button" data-open-apply data-cta="events">Get in touch&nbsp;<span class="arr">→</span></button>
+      <div class="atlas-block">
+        <a class="atlas-shot reveal" href="atlas/" tabindex="-1" aria-hidden="true">
+          <picture><source media="(max-width: 700px)" srcset="assets/img/atlas-m.jpg" width="800" height="500"><img src="assets/img/atlas.jpg" alt="" width="1600" height="720" loading="lazy"></picture>
+        </a>
+        <div class="atlas-for">
+          <div class="reveal">
+            <h3>Founders</h3>
+            <p>Find who sells the part you need and what it costs. See which buyers already pay for robots like yours.</p>
+            <a class="link-ink" href="atlas/#startup" data-cta="atlas-founders">Plan your startup →</a>
+          </div>
+          <div class="reveal" style="--reveal-delay:0.06s">
+            <h3>Investors</h3>
+            <p>See which layers are crowded, which are still open, who led the rounds, and who has signed contracts.</p>
+            <a class="link-ink" href="atlas/#investors" data-cta="atlas-investors">See who funds what →</a>
+          </div>
+          <div class="reveal" style="--reveal-delay:0.12s">
+            <h3>Robotics companies</h3>
+            <p>Show founders, buyers, and investors what you make. We check every entry, and listing is free.</p>
+            <a class="link-ink" href="atlas/?add=company" data-cta="atlas-list">List your company →</a>
+          </div>
+        </div>
+        <div class="atlas-cta reveal">
+          <a class="btn btn-primary" href="atlas/" data-cta="atlas-open">Open the atlas&nbsp;<span class="arr">→</span></a>
+        </div>
       </div>
     </section>
 
-    <!-- ============ 9 · FOCUS (PnP: Vertical Industries) ============ -->
-    <div class="focus-wrap">
-      <section class="focus-band reveal" aria-labelledby="focus-title">
-        <p class="eyebrow">Focus</p>
-        <h2 id="focus-title">One or two verticals per program&nbsp;— <em>chosen with our partners.</em></h2>
-        <p>We go deep, not wide. Each program is built around one or two verticals, so every founder in a cohort is
-          relevant to the corporate teams in the room.</p>
-        <p class="focus-label">Verticals we work across</p>
-        <div class="focus-chips">
-          <span>Humanoids</span>
-          <span>Manufacturing</span>
-          <span>Warehouse &amp; logistics</span>
-          <span>Construction</span>
-          <span>Agriculture</span>
-          <span>Energy &amp; mining</span>
-          <span>Healthcare &amp; labs</span>
-        </div>
-      </section>
-    </div>
-
-    <!-- ============ 10 · MEDIA ============ -->
+    <!-- ============ 9 · MEDIA ============ -->
     <section class="section section-tint" id="media">
       <div class="section-grid">
         <div class="section-label">
@@ -504,7 +494,7 @@
       </div>
     </section>
 
-    <!-- ============ 11 · ABOUT, TEAM & ADVISORS (from raisable.vc) ============ -->
+    <!-- ============ 10 · ABOUT, TEAM & ADVISORS (from raisable.vc) ============ -->
     <section class="section" id="about">
       <div class="section-grid">
         <div class="section-label">
@@ -579,7 +569,7 @@
       </div>
     </section>
 
-    <!-- ============ 12 · FAQ ============ -->
+    <!-- ============ 11 · FAQ ============ -->
     <section class="section section-tint" id="faq">
       <div class="section-grid">
         <div class="section-label">
@@ -592,20 +582,20 @@
       <div class="faq-list reveal">
         <details class="faq-item">
           <summary><span class="faq-q">What is Raisable Robotics?</span><span class="faq-mark" aria-hidden="true"></span></summary>
-          <div class="faq-a"><p>Raisable's home for robotics and Physical AI in Silicon Valley. We host small, curated events —
-            breakfasts, dinners, and pitch nights — and, starting in 2027, the Raisable Robotics Track:
-            an equity-free, six-week program in San Francisco for Series A robotics companies.</p></div>
+          <div class="faq-a"><p>Raisable's home for robotics and Physical AI in Silicon Valley. We host small, curated events — breakfasts,
+            dinners, and pitch nights — for founders, corporate teams, and investors, scout robotics startups for
+            corporate teams, and publish the Robotics Industry Atlas, a free guide to who makes what in the industry.</p></div>
         </details>
         <details class="faq-item">
           <summary><span class="faq-q">How do corporates and CVCs work with Raisable?</span><span class="faq-mark" aria-hidden="true"></span></summary>
-          <div class="faq-a"><p>Corporate teams join our events as guests, run a thematic roundtable around their brief,
-            co-host an event, or help choose the verticals of the 2027 Raisable Robotics Track. We reply to every request.</p></div>
+          <div class="faq-a"><p>Corporate teams join our events as guests, run a thematic roundtable around their brief, co-host an event,
+            or ask us to scout robotics startups for a specific need. We reply to every request.</p></div>
         </details>
         <details class="faq-item">
-          <summary><span class="faq-q">Who can apply to the Raisable Robotics Track?</span><span class="faq-mark" aria-hidden="true"></span></summary>
-          <div class="faq-a"><p>Series A robotics and Physical AI companies with robots working in real environments — pilots,
-            deployments, or paying customers. Earlier-stage founders can apply for invitations to our
-            events.</p></div>
+          <summary><span class="faq-q">Who can come to your events?</span><span class="faq-mark" aria-hidden="true"></span></summary>
+          <div class="faq-a"><p>Founders of robotics and Physical AI companies with robots working in real environments, corporate teams
+            that deploy robots, and investors in the field. Tell us about yourself in the form, and we'll invite you
+            when an event fits.</p></div>
         </details>
         <details class="faq-item" hidden>
           <summary><span class="faq-q">How do investors get access to the founders?</span><span class="faq-mark" aria-hidden="true"></span></summary>
@@ -615,18 +605,17 @@
         <details class="faq-item">
           <summary><span class="faq-q">How are guests selected?</span><span class="faq-mark" aria-hidden="true"></span></summary>
           <div class="faq-a"><p>Our team reviews every application personally. We know what founders, corporates, and investors are each
-            looking for, and for every event and program, we invite the people most likely to work
-            together.</p></div>
+            looking for, and for every event, we invite the people most likely to work together.</p></div>
         </details>
       </div>
     </section>
 
-    <!-- ============ 13 · CLOSING (PnP: "Ready to start innovating?") ============ -->
+    <!-- ============ 12 · CLOSING (PnP: "Ready to start innovating?") ============ -->
     <section class="closing" id="apply">
       <div class="closing-inner">
         <div class="closing-copy reveal">
           <h2>Ready to meet the right people <em>in robotics?</em></h2>
-          <p>Tell us who you are, and we'll route you to the right event, program, or conversation.</p>
+          <p>Tell us who you are, and we'll route you to the right event or conversation.</p>
           <div class="closing-actions">
             <button class="btn btn-primary" type="button" data-open-apply data-cta="closing">Get in touch&nbsp;<span class="arr">→</span></button>
           </div>
@@ -640,7 +629,7 @@
   <footer class="footer">
     <div class="footer-inner">
       <img src="assets/img/logo.png" alt="Raisable">
-      <p class="footer-tag">Raisable Robotics — curated events and programs for robotics and Physical AI in Silicon&nbsp;Valley.</p>
+      <p class="footer-tag">Raisable Robotics — curated events and startup scouting for robotics and Physical AI in Silicon&nbsp;Valley.</p>
       <div class="footer-links">
         <a href="https://www.youtube.com/@RaisableFounders" target="_blank" rel="noopener">YouTube</a>
         <a href="https://www.linkedin.com/company/raisable-global/" target="_blank" rel="noopener">LinkedIn</a>
@@ -666,7 +655,7 @@
           <button class="who-option" type="button" data-choose="corporate">
             <small>60 seconds</small>
             <strong>Corporate / CVC</strong>
-            <span>Partner on events, roundtables, or the 2027 track</span>
+            <span>Partner on events, roundtables, or startup scouting</span>
           </button>
           <button class="who-option" type="button" data-choose="investor">
             <small>45 seconds</small>
@@ -681,7 +670,7 @@
           <button class="who-option" type="button" data-choose="founder">
             <small>3 minutes</small>
             <strong>Founder</strong>
-            <span>Apply for the 2027 track or our events</span>
+            <span>Apply for invitations to our events</span>
           </button>
         </div>
       </div>
@@ -725,7 +714,7 @@
             <label class="check"><input type="checkbox" name="partner_goal" value="Meeting robotics startups at our events"><span>Meeting robotics startups at our events</span></label>
             <label class="check"><input type="checkbox" name="partner_goal" value="Co-hosting an event (breakfast, dinner, pitch night)"><span>Co-hosting an event (breakfast, dinner, pitch night)</span></label>
             <label class="check"><input type="checkbox" name="partner_goal" value="A thematic roundtable around our brief"><span>A thematic roundtable around our brief</span></label>
-            <label class="check"><input type="checkbox" name="partner_goal" value="Helping choose the 2027 Track's verticals"><span>Helping choose the 2027 Track's verticals</span></label>
+            <label class="check"><input type="checkbox" name="partner_goal" value="Startup scouting for a specific need"><span>Startup scouting for a specific need</span></label>
           </div>
         </div>
         <div class="field">
@@ -926,6 +915,7 @@
         </div>
         <div class="form-bar" aria-hidden="true"><span data-bar></span></div>
         <input type="text" name="company_fax" class="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="format_interest" value="Invitations to our events">
 
         <fieldset class="fstep" data-fstep="1">
           <legend class="fstep-legend">You &amp; your company</legend>
@@ -1025,12 +1015,6 @@
 
         <fieldset class="fstep" data-fstep="3" hidden>
           <legend class="fstep-legend">Fit</legend>
-          <div class="field" data-radios="format_interest">
-            <span class="field-label">What are you applying for? *</span>
-            <label class="radio"><input type="radio" name="format_interest" value="Raisable Robotics Track — Series A (6 weeks)" required><span>Raisable Robotics Track · Series A · 6 weeks, equity-free</span></label>
-            <label class="radio"><input type="radio" name="format_interest" value="Invitations to our events"><span>Invitations to our events</span></label>
-            <label class="radio"><input type="radio" name="format_interest" value="Not sure — advise me"><span>Not sure yet — advise me</span></label>
-          </div>
           <div class="field">
             <span class="field-label">What do you need most? * <span class="optional">(up to 3)</span></span>
             <div class="checks" data-checks="support_needed" data-min="1" data-max="3">
@@ -1046,7 +1030,6 @@
           <div class="field" data-radios="us_plans">
             <span class="field-label">Time in San Francisco *</span>
             <label class="radio"><input type="radio" name="us_plans" value="Already in the Bay Area" required><span>Already in the Bay Area</span></label>
-            <label class="radio"><input type="radio" name="us_plans" value="Can spend 6 weeks in SF in 2027"><span>Can spend 6 weeks in SF in 2027</span></label>
             <label class="radio"><input type="radio" name="us_plans" value="Can visit a few times a year"><span>Can visit a few times a year</span></label>
             <label class="radio"><input type="radio" name="us_plans" value="Not planning time in SF yet"><span>Not planning time in SF yet</span></label>
           </div>
@@ -1072,7 +1055,7 @@
           </div>
           <div class="field">
             <label class="check consent"><input type="checkbox" name="consent" required><span>I agree to receive emails
-              from Raisable about my application, the 2027 track, and upcoming events. I can unsubscribe anytime. ·
+              from Raisable about my application and upcoming events. I can unsubscribe anytime. ·
               <a href="https://raisable.vc/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></span></label>
           </div>
         </fieldset>
@@ -1093,6 +1076,6 @@
   </dialog>
 
   <script src="assets/js/main.js?v=r3" defer></script>
-  <script src="assets/js/robotics-forms.js?v=r10" defer></script>
+  <script src="assets/js/robotics-forms.js?v=r11" defer></script>
 </body>
 </html>

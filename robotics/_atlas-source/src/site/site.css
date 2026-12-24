@@ -1,0 +1,107 @@
+/* Robotics Industry Atlas on raisable.vc: the parts around the atlas. Colours and type come from style.css */
+.atlas-page { --edge: max(clamp(16px, 2.8vw, 40px), calc((100% - 1440px) / 2)); --pad-x: 0px; }
+.atlas-page .nav { position: static; background: var(--night); box-shadow: none; backdrop-filter: none; }
+.atlas-page .nav-inner { max-width: none; padding: 10px var(--edge); }
+.atlas-page .nav .nav-links a { color: var(--paper); }
+.atlas-page .nav .nav-links a:hover, .atlas-page .nav .nav-links a[aria-current] { color: var(--teal); }
+.atlas-page .nav-toggle span { background: var(--paper) !important; }
+.atlas-page a.btn-nav { background: transparent; border: 1px solid rgba(248, 249, 246, 0.35); color: var(--paper); }
+.atlas-page a.btn-nav:hover { border-color: var(--teal); color: var(--teal); background: transparent; }
+.atlas-page [data-jump] { scroll-margin-top: 0; }
+.at-link { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--teal-ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+
+/* the closing block: ask us, or add to the atlas */
+.at-join { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 20px; padding: 20px var(--edge) 0; scroll-margin-top: 56px; }
+.at-join > div { border-radius: 16px; padding: clamp(26px, 3.4vw, 48px); }
+.at-join h2 { font-size: clamp(1.7rem, 2.7vw, 2.4rem); line-height: 1.15; margin-bottom: 0.5em; text-wrap: balance; }
+.at-join > div > p { max-width: 46ch; line-height: 1.55; }
+.at-ask { background: var(--night); color: var(--paper); display: flex; flex-direction: column; align-items: flex-start; }
+.at-ask h2 { color: #fff; }
+.at-ask p { color: var(--night-soft); font-size: 1.06rem; }
+.at-ask .btn { margin: 28px 0 36px; }
+.at-net { margin-top: auto; width: 100%; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 8px 20px; border-top: 1px solid rgba(248, 249, 246, 0.18); padding-top: 18px; }
+.at-net dt { font: 600 1.35rem/1.2 var(--font-display); color: #fff; }
+.at-net dd { margin: 2px 0 0; font-size: 0.92rem; line-height: 1.35; color: var(--night-soft); }
+.at-luma { grid-column: 1 / -1; font-size: 1rem; line-height: 1.5; color: var(--soft); padding: 6px 0 0; }
+.at-luma a { color: var(--teal-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.at-sug { background: var(--plate); }
+.at-ways { margin-top: 22px; }
+.at-ways button { font: inherit; color: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; width: 100%; background: none; border: 0; border-top: 1px solid rgba(28, 89, 78, 0.22); padding: 14px 0; }
+.at-ways button:last-child { padding-bottom: 0; }
+.at-ways strong { font-weight: 600; font-size: 1.06rem; }
+.at-ways button::after { content: "→"; grid-area: 1 / 2 / 3; align-self: center; font-size: 1.3rem; color: var(--teal-ink); transition: transform 0.2s var(--ease-out); }
+.at-ways button:hover strong { color: var(--teal-ink); }
+.at-ways button:hover::after { transform: translateX(5px); }
+.at-ways span { color: var(--soft); font-size: 0.95rem; line-height: 1.45; }
+
+.at-about { padding: clamp(44px, 5vw, 72px) var(--edge); font-size: 0.95rem; line-height: 1.55; scroll-margin-top: 40px; }
+.at-about h2 { font-size: clamp(1.5rem, 2.2vw, 1.9rem); margin-bottom: 0.35em; }
+.at-count { color: var(--soft); font-size: 1.02rem; margin-bottom: 1.5rem; }
+.at-notes { columns: 3 300px; column-gap: 48px; }
+.at-notes p { break-inside: avoid; margin-bottom: 1.1rem; }
+.at-list { margin-top: 1rem; border-top: 1px solid var(--line); }
+.at-list summary { cursor: pointer; font-weight: 600; padding: 16px 0; }
+.at-list h3 { font-size: 1rem; margin: 1.1rem 0 0.25rem; }
+.at-list p { color: var(--soft); }
+.atlas-page .footer-inner { max-width: none; padding-left: var(--edge); padding-right: var(--edge); }
+
+/* phone: the request button stays under the thumb once the header is gone */
+.at-dock { display: none; }
+@media (max-width: 699px) {
+  .at-dock { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line); transition: transform 0.25s var(--ease-out), visibility 0.25s; }
+  .at-dock > button { font: 600 15px/1.2 var(--font-body); min-height: 48px; padding: 0 16px; border-radius: 6px; border: 0; background: none; color: var(--ink); cursor: pointer; }
+  .at-dock > .main { background: var(--teal); }
+  .at-dock.away { transform: translateY(110%); visibility: hidden; }
+}
+@media (max-width: 860px) {
+  .at-join { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 12px; }
+}
+@media (max-width: 900px) {
+  .atlas-page .nav .nav-links { background: var(--night); }
+  .atlas-page .nav .nav-links a { border-color: rgba(248, 249, 246, 0.14); }
+}
+@media (max-width: 560px) {
+  .atlas-page .nav-tag { display: none; }
+  .at-join { padding-left: 8px; padding-right: 8px; }
+  .at-luma { padding: 6px 12px 0; }
+  .at-ask .btn { width: 100%; text-align: center; justify-content: center; }
+  .at-net dt { font-size: 1.2rem; }
+  .at-net dd { font-size: 0.86rem; }
+  .at-join > div { padding: 28px 20px; }
+}
+
+/* both forms use the site's modal */
+.fx-count { display: flex; align-items: center; gap: 14px; font-size: 0.88rem; color: rgba(248, 249, 246, 0.72); margin: 0 44px 20px 0; }
+.fx-count i { flex: 1; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--teal) var(--done, 50%), rgba(248, 249, 246, 0.18) 0); transition: none; }
+.fx-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.fx-form .form-title { font-size: 1.55rem; outline: 0; }
+.fx-form .form-sub { color: rgba(248, 249, 246, 0.75); line-height: 1.5; }
+.fx-form .field { margin-bottom: 1.2rem; }
+.fx-form .field > label:not(.check), .fx-l { display: block; font: 500 0.95rem/1.35 var(--font-body); text-transform: none; letter-spacing: 0; color: var(--paper); margin-bottom: 7px; }
+.fx-form .field label .optional { color: rgba(248, 249, 246, 0.66); font-weight: 400; }
+.fx-form .chip { position: relative; margin: 0; }
+.fx-form .chip span { padding: 10px 15px; font: 500 0.95rem/1.3 var(--font-body); text-transform: none; letter-spacing: 0; }
+.fx-form .chip input { width: 1px; height: 1px; padding: 0; margin: 0; }
+.fx-form .field input::placeholder, .fx-form .field textarea::placeholder { color: rgba(248, 249, 246, 0.5); }
+.fx-where { margin-bottom: 1.2rem; font-size: 0.95rem; color: rgba(248, 249, 246, 0.75); }
+.fx-where b { font-weight: 600; color: var(--paper); }
+.fx-form .field label.check.consent { font-size: 0.95rem; color: rgba(248, 249, 246, 0.85); }
+.fx-form .form-nav { margin-top: 0.4rem; }
+#ask-form .form-title { margin-right: 40px; }
+#ask-form .btn-submit { width: 100%; justify-content: center; }
+#ask-form textarea { min-height: 76px; }
+.fx-fine { font-size: 0.88rem; margin-top: 4px; color: rgba(248, 249, 246, 0.72); }
+.fx-fine a { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
+.fx-done { outline: 0; }
+.fx-done .btn { justify-content: center; text-align: center; }
+.fx-done .success-h { margin-right: 40px; }
+.fx-luma { border-top: 1px solid rgba(248, 249, 246, 0.18); margin-top: 1.4rem; padding-top: 1.2rem; }
+.form-status.err { color: #F09A8E; }
+@media (max-width: 620px) {
+  .fx-two { grid-template-columns: 1fr; }
+  .atlas-page .form-modal { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; max-height: 94dvh; }
+  .atlas-page .form-nav { flex-direction: row; }
+}
+
+/* the bar shows the request button only when the header with the same button is out of view */
+.ask-away .askit { display: none; }

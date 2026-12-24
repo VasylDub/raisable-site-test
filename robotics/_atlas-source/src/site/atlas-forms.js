@@ -1,0 +1,307 @@
+/* ============================================================
+   Robotics Industry Atlas: the two forms and page analytics.
+   1. "Get in touch": a request from a corporate team, a startup or
+      an investor. It uses the lead types the form relay already
+      knows, so the person lands in the CRM like any other lead.
+   2. "Suggest an edit": a company, a contract or a correction.
+      Nothing a visitor sends appears on the page by itself: each
+      suggestion goes to the review queue and a person checks it.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* ---------- Config ---------- */
+  var RELAY = 'https://script.google.com/macros/s/AKfycbzjXFmkOy9jGCG8TuO1PCh7ZhMrq96sFLHlHHGtcJlFB1MTqhiGZIcXWTTzpiPZoXm0aA/exec';
+  var INBOX = 'https://formspree.io/f/mrewovpk';
+  // Relay v3.1 treats an unknown form type as a founder application and emails the
+  // visitor about it. Until v3.2 with its `atlas` handler is deployed, suggestions go
+  // to the Formspree inbox. After the deploy set SUGGESTIONS_TO_RELAY to true.
+  var SUGGESTIONS_TO_RELAY = false;
+  var MIN_FILL_MS = 4000;
+
+  var params = new URLSearchParams(location.search);
+  var DEMO = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) || location.protocol === 'file:' || params.get('demo') === '1';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function track(name, data) {
+    if (window.gtag) window.gtag('event', name, Object.assign({ track: 'robotics' }, data || {}));
+    if (DEMO && window.console) console.debug('[analytics]', name, data || {});
+  }
+
+  /* ---------- Where the visitor is in the atlas ----------
+     The closing card speaks to whoever reads this kind of page. */
+  var CARD = {
+    corporate: ['Looking for a robot, a part or a supplier?', 'Tell us the job. We point you to the companies that fit and introduce you where it makes sense.', 'Tell us what you need'],
+    founder: ['Building a robotics startup?', 'Tell us what you build. We invite founders to small events with the corporate teams and investors who back this field.', 'Tell us what you build'],
+    investor: ['Investing in robotics?', 'Tell us your stage and focus. We send you founders that fit and invite you to the events where they are.', 'Tell us what you look for'],
+    '': ['Working on something in robotics?', 'Corporate team, startup or investor: tell us what you are looking for. We introduce people who can use each other’s work.', 'Tell us what you need']
+  };
+  var ROLE = { robots: 'corporate', hands: 'corporate', parts: 'corporate', companies: 'corporate', suppliers: 'corporate', contracts: 'corporate', startup: 'founder', lean: 'founder', investors: 'investor' };
+  var place = { tab: 'robots', hash: '', label: 'Robots' }, lastTab = '';
+  window.atlasView = function (tab, hash, label) {
+    place = { tab: tab, hash: hash, label: label };
+    if (tab === lastTab) return;
+    lastTab = tab;
+    var c = CARD[ROLE[tab] || ''];
+    $('ask-h').textContent = c[0]; $('ask-p').textContent = c[1]; $('ask-b').textContent = c[2];
+    track('atlas_view', { atlas_tab: tab });
+  };
+
+  /* ---------- Validation, shared by both forms ---------- */
+  function wrap(input) { return input.closest('.field'); }
+  function clearError(input) {
+    input.classList.remove('is-invalid'); input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby');
+    var e = wrap(input).querySelector('.field-error'); if (e) e.remove();
+  }
+  function setError(input, msg) {
+    clearError(input); input.classList.add('is-invalid'); input.setAttribute('aria-invalid', 'true');
+    var p = document.createElement('p'); p.className = 'field-error'; p.id = input.id + '-err'; p.textContent = msg;
+    input.setAttribute('aria-describedby', p.id); wrap(input).appendChild(p);
+  }
+  function groupError(box, msg) {
+    var e = box.querySelector('.field-error'); if (e) e.remove();
+    if (msg) { e = document.createElement('p'); e.className = 'field-error'; e.setAttribute('role', 'alert'); e.textContent = msg; box.appendChild(e); }
+  }
+  var EMPTY = { email: 'Add your email, so we can reply.', linkedin: 'Add your LinkedIn profile, so we know who is writing.', name: 'Add your name.', company: 'Add your company, fund or university.', need: 'One sentence is enough.' };
+  function check(input) {
+    var v = input.value.trim(), how = input.getAttribute('data-validate');
+    if (input.required && !v) { setError(input, EMPTY[input.name] || 'Fill this in, please.'); return false; }
+    if (v && input.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { setError(input, 'Check the email address.'); return false; }
+    if (v && (how === 'url' || how === 'linkedin')) {
+      if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+      if (how === 'linkedin' && !/^https?:\/\/([a-z0-9-]+\.)?linkedin\.com\/(in|company|pub|school)\/[^\s/?#]+/i.test(v)) { setError(input, 'Paste the link to your profile, like linkedin.com/in/your-name.'); return false; }
+      if (how === 'url' && !/^https?:\/\/[^\s/]+\.[^\s/]{2,}/i.test(v)) { setError(input, 'Paste a full link, like company.com/news.'); return false; }
+      input.value = v;
+    }
+    if (v && how === 'x') {
+      var m = v.match(/^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/@?([A-Za-z0-9_]{1,15})(?:[/?#].*)?$/i) || v.match(/^@?([A-Za-z0-9_]{1,15})$/);
+      if (!m) { setError(input, 'Type a handle, like @name, or leave it empty.'); return false; }
+      input.value = '@' + m[1];
+    }
+    clearError(input); return true;
+  }
+  function checkAll(root) {
+    var bad = null;
+    root.querySelectorAll('input[type="text"]:not(.gotcha), input[type="email"], textarea').forEach(function (i) { if (!i.closest('[hidden]') && !check(i) && !bad) bad = i; });
+    return bad;
+  }
+
+  /* ---------- Sending ---------- */
+  function uuid() { return window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'a-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); }
+  function utm() {
+    var u = {}; ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { u[k] = params.get(k) || ''; });
+    if (!u.utm_source && !u.utm_campaign) { try { u = JSON.parse(sessionStorage.getItem('rsbl_rb_utm') || 'null') || u; } catch (e) {} }
+    return u;
+  }
+  function inbox(d) {
+    var fd = new FormData(); Object.keys(d).forEach(function (k) { fd.append(k, d[k]); });
+    return fetch(INBOX, { method: 'POST', body: fd, headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw new Error('inbox ' + r.status); });
+  }
+  function send(d, relay) {
+    if (DEMO) { window.__atlasLast = d; if (window.console) console.info('[atlas] preview, not sent', d); return new Promise(function (r) { setTimeout(r, 400); }); }
+    if (!relay) return inbox(d);
+    return fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })
+      .then(function (r) { return r.json(); }).then(function (r) { if (!r.ok) throw new Error('relay'); }).catch(function () { return inbox(d); });
+  }
+  /* who they are stays for the next form in this visit, so nobody types it twice */
+  var me = {}, KEEP = ['name', 'email', 'linkedin', 'x_handle', 'company'];
+  function fill(form) { KEEP.forEach(function (k) { var el = form.elements[k]; if (el && me[k] && !el.value) el.value = me[k]; }); }
+
+  /* ---------- One dialog: opening, closing, sending ---------- */
+  function dialog(o) {
+    var self = { modal: $(o.id + '-modal'), form: $(o.id + '-form'), done: $(o.id + '-done'), spot: place, openedAt: 0, startedAt: 0 };
+    var modal = self.modal, form = self.form, done = self.done, trigger = null;
+    self.close = function () { modal.close(); };
+    self.show = function (btn, focus) {
+      trigger = btn || document.activeElement; self.spot = place;
+      form.hidden = false; done.hidden = true; fill(form);
+      if (!modal.open) modal.showModal();
+      self.openedAt = Date.now(); modal.scrollTop = 0;
+      if (focus) focus.focus({ preventScroll: true });
+    };
+    modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('[data-close]')) modal.close(); });
+    modal.addEventListener('close', function () { if (trigger && trigger.isConnected) trigger.focus({ preventScroll: true }); trigger = null; });
+    form.addEventListener('input', function (e) { if (e.isTrusted && !self.startedAt) self.startedAt = Date.now(); if (e.target.classList.contains('is-invalid')) clearError(e.target); });
+    self.base = function () {
+      return Object.assign({
+        track: 'robotics', submission_id: uuid(), lead_status: 'complete',
+        submitted_at: new Date().toISOString(), form_opened_at: new Date(self.startedAt || self.openedAt).toISOString(),
+        page_url: location.href.split('#')[0].split('?')[0] + '#' + self.spot.hash, atlas_place: self.spot.label, referrer: document.referrer || ''
+      }, utm());
+    };
+    function success(d) {
+      form.hidden = true; done.hidden = false;
+      done.querySelector('[data-to]').textContent = d.email; done.querySelector('[data-opted]').hidden = d.events_optin !== 'yes';
+      modal.scrollTop = 0; done.focus({ preventScroll: true });
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!o.ready()) return;
+      var status = form.querySelector('.form-status'), btn = form.querySelector('[type="submit"]'), d = o.payload(self);
+      status.textContent = ''; status.className = 'form-status';
+      // a bot fills the hidden field or answers in a blink: say thanks, send nothing
+      if (d.company_fax || Date.now() - (self.startedAt || self.openedAt) < MIN_FILL_MS) { success(d); return; }
+      delete d.company_fax; btn.disabled = true; status.textContent = 'Sending…';
+      send(d, o.relay).then(function () {
+        track('form_submit', o.stats(d, self)); track('generate_lead', o.stats(d, self));
+        KEEP.forEach(function (k) { if (d[k]) me[k] = d[k]; });
+        form.reset(); self.startedAt = 0; status.textContent = ''; o.after(d); success(d);
+      }).catch(function () {
+        status.className = 'form-status err'; status.textContent = 'It did not go through. Your text is still here, so try again, or write to og@raisable.vc.';
+        track('form_error', { type: 'atlas', reason: 'network' });
+      }).then(function () { btn.disabled = false; });
+    });
+    if (DEMO) form.querySelector('.fx-fine').insertAdjacentText('afterbegin', 'Preview: nothing is sent. ');
+    return self;
+  }
+  function read(form, d) {
+    new FormData(form).forEach(function (v, k) {
+      var el = form.elements[k], node = el.nodeType ? el : el[0]; if (node.closest('[hidden]')) return;
+      v = typeof v === 'string' ? v.trim() : v; d[k] = d[k] && node.type === 'checkbox' ? d[k] + '; ' + v : v;
+    });
+    d.events_optin = d.events_optin === 'yes' ? 'yes' : 'no'; return d;
+  }
+
+  /* ---------- 1. Get in touch ---------- */
+  var NEED = {
+    corporate: ['What should the robot do, or what do you need?', 'Unload trailers at two warehouses in Ohio', 'Company'],
+    founder: ['What do you build, and what do you need next?', 'Hands for humanoids. Looking for a first pilot', 'Company'],
+    investor: ['What do you look for?', 'Robot hands and data, first checks up to $2M', 'Fund'],
+    other: ['What are you looking for?', '', 'Company or university']
+  };
+  var askForm = $('ask-form');
+  function role() { return askForm.elements.role.value; }
+  function syncRole() {
+    var r = role(), t = NEED[r || 'other'];
+    askForm.querySelectorAll('[data-role]').forEach(function (b) { b.hidden = b.getAttribute('data-role') !== r; });
+    $('ak-need-l').textContent = t[0]; $('ak-need').placeholder = t[1]; $('ak-co-l').textContent = t[2];
+  }
+  var PICK = { corporate: ['ak-when', 'timeline'], founder: ['ak-stage', 'deployment_stage'], investor: ['ak-check', 'stage_focus'] };
+  var ask = dialog({
+    id: 'ask', relay: true,
+    ready: function () {
+      var r = role(), bad = null, p = PICK[r];
+      groupError($('ak-role'), r ? '' : 'Choose one.'); if (!r) bad = askForm.querySelector('[name="role"]');
+      if (p) { var none = !askForm.querySelector('[name="' + p[1] + '"]:checked'); groupError($(p[0]), none ? 'Choose one.' : ''); if (none && !bad) bad = askForm.querySelector('[name="' + p[1] + '"]'); }
+      bad = checkAll(askForm) || bad;
+      if (bad) { bad.focus(); track('form_error', { type: 'atlas_ask' }); }
+      return !bad;
+    },
+    payload: function (self) {
+      var d = read(askForm, self.base()), r = d.role, need = d.need; delete d.role; delete d.need;
+      d.type = r === 'other' ? 'corporate' : r; d.form_version = 'atlas-ask-v1'; d.form_variant = r === 'other' ? 'atlas-other' : 'atlas';
+      d.heard_from = 'Robotics Industry Atlas';
+      if (d.type === 'corporate') d.partner_goal = need;
+      if (r === 'founder') { d.product_one_liner = need; d.format_interest = 'Invitations to our events'; }
+      if (r === 'investor') { d.fund_name = d.company; d.thesis = need; d.engagement = d.events_optin === 'yes' ? 'Invitations to curated events' : ''; }
+      d.notes = '[Robotics Atlas] ' + (r === 'founder' ? 'startup' : r) + ' | wants: ' + need + ' | was reading: ' + d.atlas_place + ' | events opt-in: ' + d.events_optin;
+      return d;
+    },
+    stats: function (d, self) { return { type: 'atlas_ask_' + (d.form_variant === 'atlas-other' ? 'other' : d.type), atlas_tab: self.spot.tab }; },
+    after: syncRole
+  });
+  function openAsk(from, btn, as) {
+    var r = as || ROLE[place.tab] || '';
+    if (r && !role()) askForm.elements.role.value = r;
+    syncRole();
+    ask.show(btn, r ? $('ak-need') : askForm.querySelector('[name="role"]'));
+    track('atlas_ask_open', { cta: from, atlas_tab: ask.spot.tab });
+  }
+  window.atlasAsk = function (as) { openAsk('panel', null, as); };
+  askForm.addEventListener('change', function (e) {
+    if (e.target.name === 'role') { syncRole(); groupError($('ak-role'), ''); }
+    for (var k in PICK) if (e.target.name === PICK[k][1]) groupError($(PICK[k][0]), '');
+  });
+
+  /* ---------- 2. Suggest an edit ---------- */
+  var TEXT = {
+    company: ['Anything else we should know?', 'Customers, price, where to buy', false],
+    contract: ['What is it, how big and since when?', '40 robots in two warehouses, March 2026', true],
+    error: ['What is wrong, and what should it say?', 'The battery supplier is now another company', true],
+    other: ['Your message', '', true]
+  };
+  var fixForm = $('fix-form'), steps = fixForm.querySelectorAll('[data-step]'), step = 1;
+  function kind() { return fixForm.elements.kind.value; }
+  function syncKind() {
+    var k = kind(), t = TEXT[k];
+    fixForm.querySelectorAll('[data-for]').forEach(function (b) { b.hidden = b.getAttribute('data-for') !== k; });
+    $('fx-text-l').textContent = t[0]; $('fx-text').placeholder = t[1]; $('fx-text').required = t[2]; $('fx-text-o').hidden = t[2];
+    fixForm.querySelectorAll('.is-invalid').forEach(clearError);
+  }
+  function go(n, focus) {
+    step = n;
+    steps.forEach(function (s) { s.hidden = +s.getAttribute('data-step') !== n; });
+    $('fx-n').textContent = 'Step ' + n + ' of 2';
+    fixForm.querySelector('.fx-count').style.setProperty('--done', n * 50 + '%');
+    fix.modal.scrollTop = 0;
+    if (focus) focus.focus({ preventScroll: true });
+  }
+  var fix = dialog({
+    id: 'fix', relay: SUGGESTIONS_TO_RELAY,
+    ready: function () {
+      if (step === 1) { next(); return false; }
+      var bad = checkAll(steps[1]);
+      if (bad) { bad.focus(); track('form_error', { type: 'atlas_' + kind(), step: 2 }); }
+      return !bad;
+    },
+    payload: function (self) {
+      steps[0].hidden = false; var d = read(fixForm, Object.assign(self.base(), { type: 'atlas', form_version: 'atlas-v3', review_status: 'needs review' })); steps[0].hidden = true;
+      var name = { error: d.atlas_place, company: d.suggested_company, contract: d.seller + ' → ' + d.buyer, other: d.atlas_place }[d.kind];
+      d.subject_name = name;
+      if (d.suggested_company && d.suggested_company.toLowerCase() === d.company.toLowerCase()) d.website = d.suggested_website;
+      d._subject = 'Atlas, ' + { error: 'fix a mistake', company: 'add a company', contract: 'add a project or contract', other: 'message' }[d.kind] + ': ' + name + ' (from ' + d.name + ', ' + d.company + ')';
+      d.notes = '[Robotics Atlas] ' + d.kind + ' | ' + name + ' | ' + d.company + (d.org_type ? ' (' + d.org_type + ')' : '') + ' | ' + d.linkedin + (d.source_url ? ' | source: ' + d.source_url : '') + ' | events opt-in: ' + d.events_optin;
+      return d;
+    },
+    stats: function (d, self) { return { type: 'atlas_' + d.kind, atlas_tab: self.spot.tab, org_type: d.org_type }; },
+    after: function (d) { fixForm.elements.org_type.value = d.org_type || ''; fixForm.elements.kind.value = d.kind; }
+  });
+  function openFix(k, btn) {
+    fixForm.elements.kind.value = TEXT[k] ? k : 'company'; syncKind(); fix.show(btn);
+    $('fx-where').textContent = fix.spot.label;
+    go(1, fixForm.querySelector('input[name="kind"]:checked'));
+    track('atlas_suggest_open', { type: kind(), atlas_tab: fix.spot.tab });
+  }
+  window.atlasSuggest = function (k) { openFix(k); };
+  function next() {
+    var bad = checkAll(steps[0]);
+    if (bad) { bad.focus(); track('form_error', { type: 'atlas_' + kind(), step: 1 }); return; }
+    // most people add their own company: offer its name, they can change it
+    if (kind() === 'company' && !fixForm.elements.company.value) fixForm.elements.company.value = fixForm.elements.suggested_company.value;
+    go(2, steps[1].querySelector('.form-title'));
+    track('atlas_suggest_step', { type: kind(), step: 2 });
+  }
+  fixForm.addEventListener('change', function (e) { if (e.target.name === 'kind') syncKind(); });
+  fixForm.querySelector('[data-back]').addEventListener('click', function () { go(1, fixForm.querySelector('input[name="kind"]:checked')); });
+  fixForm.querySelector('[data-next]').addEventListener('click', next);
+  fix.modal.querySelector('[data-another]').addEventListener('click', function () { openFix(kind()); });
+
+  /* ---------- Buttons on the page ---------- */
+  document.addEventListener('click', function (e) {
+    var s = e.target.closest('[data-suggest]'), a = e.target.closest('[data-lead]'), j = e.target.closest('[data-jump]'), l = e.target.closest('[data-luma]');
+    if (s) openFix(s.getAttribute('data-suggest'), s);
+    if (a) { e.preventDefault(); openAsk(a.getAttribute('data-lead'), a); }
+    if (j) { e.preventDefault(); $(j.getAttribute('data-jump')).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    if (l) track('luma_click', { cta: 'atlas_' + l.getAttribute('data-luma') });
+  });
+
+  /* One "Get in touch" on the screen at a time: while the header or the closing card
+     shows it, the sticky bar and the phone dock do not. */
+  if (window.IntersectionObserver) {
+    var seen = {}, watch = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { seen[e.target.id || e.target.className] = e.isIntersecting; });
+      var off = Object.keys(seen).some(function (k) { return seen[k]; });
+      $('dock').classList.toggle('away', off); document.body.classList.toggle('ask-away', off);
+    }, { rootMargin: '0px 0px -70px 0px' });
+    [$('nav'), $('suggest'), document.querySelector('.footer')].forEach(function (n) { watch.observe(n); });
+  }
+
+  syncKind(); syncRole();
+  // "List your company" on the Robotics page leads here with ?add=company, other pages can use ?ask=corporate
+  var add = params.get('add'), want = params.get('ask');
+  if (Object.prototype.hasOwnProperty.call(TEXT, add || '') || Object.prototype.hasOwnProperty.call(NEED, want || '')) {
+    params.delete('add'); params.delete('ask');
+    history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash);
+    if (TEXT[add]) openFix(add); else openAsk('link', null, want);
+  }
+})();

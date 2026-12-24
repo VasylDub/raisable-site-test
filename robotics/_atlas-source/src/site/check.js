@@ -1,0 +1,70 @@
+// Checks the atlas data before every update. Run from the folder that holds src/:
+//   node src/site/check.js            data and page, a second or two
+//   node src/site/check.js --links    also opens the sources of the news and of the rounds from the last 60 days
+const fs = require('fs'), rd = f => fs.readFileSync(f, 'utf8'), CY = /[\u0400-\u04ff]/;
+const OUT = fs.existsSync('raisable-site/robotics') ? 'raisable-site/robotics/' : '../';
+const bad = [], note = [], err = m => bad.push(m), warn = m => note.push(m);
+const D = {}; new Function('g', fs.readdirSync('src').filter(f => /^5.*\.js$/.test(f)).sort().map(f => rd('src/' + f)).join('\n') + ';Object.assign(g,{COMPANIES,CODATA,LAYERS,NEWS,NEWS_DATE,MARKET,SECTORS,ROBOTS,HANDS})')(D);
+const names = new Set(D.COMPANIES.map(c => c[0])), days = (a, b) => (new Date(a) - new Date(b)) / 864e5;
+/* every short text is a pair: Ukrainian first, English second */
+const pair = (p, where) => { if (!Array.isArray(p) || p.length !== 2 || !p[0] || !p[1]) return err(`${where}: needs [ukrainian, english]`); if (CY.test(p[1])) err(`${where}: Cyrillic in the English text`); if (/—/.test(p.join(''))) err(`${where}: em dash`); };
+
+/* news */
+const seen = new Set();
+D.NEWS.forEach((n, i) => {
+  const w = `news ${n.d} "${(n.t || [])[1]}"`;
+  if (!/^\d{4}-\d\d-\d\d$/.test(n.d) || isNaN(new Date(n.d))) err(`${w}: bad date`);
+  if (n.d > D.NEWS_DATE) err(`${w}: later than NEWS_DATE`);
+  if (i && n.d > D.NEWS[i - 1].d) err(`${w}: newest go first`);
+  if (days(D.NEWS_DATE, n.d) > 62) err(`${w}: older than two months, take it out`);
+  if (!['money', 'deal', 'model', 'rule'].includes(n.k)) err(`${w}: unknown topic ${n.k}`);
+  if (!D.LAYERS[n.l]) err(`${w}: unknown layer ${n.l}`);
+  for (const k of ['t', 'w', 'y']) pair(n[k], `${w} ${k}`);
+  if (n.t && n.t[1].length > 90) err(`${w}: headline over 90 characters`);
+  if (!/^https:\/\//.test(n.src || '')) err(`${w}: no source`);
+  if (seen.has(n.src + n.t[1])) err(`${w}: twice`); seen.add(n.src + n.t[1]);
+  for (const c of n.co) if (!names.has(c)) warn(`${w}: ${c} is not in the directory, so there is no link`);
+});
+if (D.NEWS.filter(n => n.top).length !== 3) err('three news items must have top: 1');
+
+/* directory */
+const twice = D.COMPANIES.map(c => c[0].toLowerCase()).filter((n, i, a) => a.indexOf(n) !== i);
+if (twice.length) err('listed twice: ' + twice.join(', '));
+for (const c of D.COMPANIES) {
+  if (!D.LAYERS[c[2]]) err(`${c[0]}: unknown layer`);
+  pair(c[3], `${c[0]} product`);
+  const q = (D.CODATA[c[0]] || {}).round;
+  if (q && q.usd && !q.src) err(`${c[0]}: a round with no source`);
+  if (q && q.date && q.date.slice(0, 7) > D.NEWS_DATE.slice(0, 7)) err(`${c[0]}: the round is in the future`);
+  if (q && q.usd && !q.lead && !q.inv && !q.owner && !/IPO|public|bought/i.test(q.n[1])) warn(`${c[0]}: no investor named`);
+}
+
+/* the page that was built, and the numbers written by hand on the Robotics page */
+const page = OUT + 'atlas/index.html';
+if (fs.existsSync(page)) {
+  const m = rd(page).match(/(\d+) robots in 3D, (\d+) companies, (\d+) deployments/);
+  if (!m) err('no counts on the atlas page');
+  else { const h = rd(OUT + 'index.html').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); for (const [v, t] of [[m[1], 'robots'], [m[2], 'companies'], [m[3], 'deployments']]) if (!new RegExp(`${v}[^\\d]{0,24}${t}`, 'i').test(h)) err(`robotics/index.html: write ${v} ${t}`); }
+  for (const f of ['atlas-data.js', 'atlas.js']) if (CY.test(rd(OUT + 'assets/js/' + f))) err(`${f}: Cyrillic on the English site`);
+  if (!rd(page).includes(D.NEWS[0].t[1].replace(/&/g, '&amp;'))) err('the site is older than the news: run build-site.sh');
+}
+
+async function links() {
+  const u = new Set(D.NEWS.map(n => n.src));
+  for (const n in D.CODATA) { const q = D.CODATA[n].round; if (q && q.src && q.date && days(D.NEWS_DATE, q.date + (q.date.length < 10 ? '-28' : '')) < 60) u.add(q.src); }
+  const list = [...u]; let i = 0;
+  await Promise.all(Array.from({ length: 10 }, async () => {
+    while (i < list.length) {
+      const x = list[i++];
+      try { const r = await fetch(x, { signal: AbortSignal.timeout(12000), headers: { 'User-Agent': 'Mozilla/5.0' } }); if ([404, 410].includes(r.status)) err(`${r.status} ${x}`); else if (!r.ok) warn(`${r.status} ${x} (open it by hand)`); }
+      catch (e) { warn(`no answer: ${x}`); }
+    }
+  }));
+  console.log(list.length, 'sources opened');
+}
+(async () => {
+  if (process.argv.includes('--links')) await links();
+  if (note.length) console.log('Look at these:\n  ' + note.join('\n  '));
+  console.log(bad.length ? 'FIX:\n  ' + bad.join('\n  ') : `OK: ${D.NEWS.length} news, ${D.COMPANIES.length} companies in the directory`);
+  process.exit(bad.length ? 1 : 0);
+})();

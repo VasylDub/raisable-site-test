@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Атлас робототехніки</title>
+<meta name="claude:search" content="Interactive robotics atlas for self-study, in Ukrainian and English with an instant switch. Rotate 12 real robots in 3D, take them apart and click a part to see who supplies it. Has 84 more robots in 7 sectors (factory, warehouse, lab, home, plants, street, air), 20 dexterous hands to compare, 12 components from the inside, who runs whose AI model and benchmark tables. A startup section covers 13 market layers: OPEX and CAPEX budget, a price catalogue of what to buy and where, whom to sell to and which role decides, investors by layer, competitors and a glossary. Similar to an anatomy atlas or an exploded-view explorer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:SHRP,wght@100,400..700&family=Onest:wght@400..700&display=swap">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#robots" id="brand">Атлас робототехніки</a>
+  <nav class="tabs" id="tabs" data-keep="tabs"><a href="#robots" aria-current="true">Залізо</a><a href="#layers">Шари</a><a href="#models">AI-моделі</a><a href="#companies">Компанії</a><a href="#startup">Стартап</a><a href="#terms">Словник</a></nav>
+  <div class="lang" role="group" aria-label="Мова / Language"><button data-a="lang" data-v="uk" id="uk" aria-pressed="true" lang="uk">UA</button><button data-a="lang" data-v="en" id="en" aria-pressed="false" lang="en">EN</button></div>
+</header>
+<main>
+  <div class="shelf rail env" id="shelf"><nav class="subs" id="subs" data-keep="subs"></nav></div>
+  <div class="lab scene" id="lab">
+      <div class="stage" id="stage">
+        <canvas id="gl" tabindex="0"></canvas>
+        <svg class="lines" id="lines" aria-hidden="true"></svg>
+        <div class="head" id="head"><h1>Атлас робототехніки</h1><p>Збираю роботів…</p></div>
+        <div id="tags"></div>
+        <div id="quiz"></div>
+        <div class="tools" id="tools"></div>
+      </div>
+      <div class="tray" id="tray"><nav class="secs" id="secs" data-keep="secs" aria-label="Сектори / Sectors"></nav><div class="rail"><nav class="picker" id="picker" data-keep="picker"></nav></div></div>
+    <aside class="panel" id="panel" data-keep="panel"></aside>
+  </div>
+  <section class="lays" id="lays" hidden></section>
+  <div class="page" id="page" hidden></div>
+</main>
+<!--LIBS-->
+<!--SCRIPTS-->
+</body>
+</html>

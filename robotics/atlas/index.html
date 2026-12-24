@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Robotics Industry Atlas: who makes, buys and funds robots | Raisable</title>
+  <meta name="description" content="A deep dive into the robotics industry: 103 robots in 3D, who makes their parts, what they cost, 238 deployments and contracts, and who funds each layer. Free, with sources.">
+  <link rel="canonical" href="https://raisable.vc/robotics/atlas/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Raisable">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://raisable.vc/robotics/atlas/">
+  <meta property="og:title" content="Robotics Industry Atlas: the robotics industry, taken apart">
+  <meta property="og:description" content="103 robots in 3D, who makes their parts, who buys them and who funds the companies. Free, with sources.">
+  <meta property="og:image" content="https://raisable.vc/robotics/assets/img/atlas-og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Factory robots taken apart in 3D. The robotics industry, taken apart.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Robotics Industry Atlas: the robotics industry, taken apart">
+  <meta name="twitter:description" content="103 robots in 3D, who makes their parts, who buys them and who funds the companies. Free, with sources.">
+  <meta name="twitter:image" content="https://raisable.vc/robotics/assets/img/atlas-og.jpg">
+  <meta name="theme-color" content="#0A2621">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A2621'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='19' font-weight='700' fill='%2300BD97' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Google Analytics (GA4) — the raisable.vc property (544857600); production host only.
+       ?ga_debug=1 (kept for the tab session) sends hits to DebugView and marks them internal traffic. -->
+  <script>
+    window.GA_MEASUREMENT_ID = 'G-0SW6V2QF0W';
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    if (window.GA_MEASUREMENT_ID && /(^|\.)raisable\.vc$/.test(location.hostname)) {
+      var _ga = document.createElement('script');
+      _ga.async = true;
+      _ga.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.GA_MEASUREMENT_ID;
+      document.head.appendChild(_ga);
+      var _gaDebug = false;
+      try {
+        _gaDebug = /[?&]ga_debug=1(&|$)/.test(location.search) || sessionStorage.getItem('ga_debug') === '1';
+        if (_gaDebug) sessionStorage.setItem('ga_debug', '1');
+      } catch (e) {}
+      gtag('js', new Date());
+      gtag('config', window.GA_MEASUREMENT_ID, Object.assign({ content_group: 'robotics_atlas' },
+        _gaDebug ? { debug_mode: true, traffic_type: 'internal' } : {}));
+    }
+    // A click that leaves the page is reported by the next page: hits still queued in gtag
+    // when a page unloads get lost (seen in testing). rsblTrackOnNextPage(name, params, clickEvent)
+    window.rsblTrackOnNextPage = function (name, params, e) {
+      if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) { gtag('event', name, params); return; } // new tab: this page stays
+      try { sessionStorage.setItem('rsbl_ga_next', JSON.stringify({ name: name, params: params, t: Date.now() })); }
+      catch (err) { gtag('event', name, params); }
+    };
+    try {
+      var _gaNext = JSON.parse(sessionStorage.getItem('rsbl_ga_next') || 'null');
+      sessionStorage.removeItem('rsbl_ga_next');
+      if (_gaNext && Date.now() - _gaNext.t < 60000) gtag('event', _gaNext.name, _gaNext.params);
+    } catch (e) {}
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Organization", "@id": "https://raisable.vc/#organization", "name": "Raisable", "url": "https://raisable.vc/", "logo": "https://raisable.vc/assets/img/logo.png" },
+      { "@type": "BreadcrumbList", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Raisable Robotics", "item": "https://raisable.vc/robotics/" },
+        { "@type": "ListItem", "position": 2, "name": "Robotics Industry Atlas", "item": "https://raisable.vc/robotics/atlas/" } ] },
+      { "@type": "WebPage", "@id": "https://raisable.vc/robotics/atlas/#webpage", "url": "https://raisable.vc/robotics/atlas/", "name": "Robotics Industry Atlas", "description": "A deep dive into the robotics industry: robots in 3D with their parts, suppliers, AI models, companies, contracts and investors.", "inLanguage": "en-US", "isAccessibleForFree": true, "dateModified": "2026-12-23", "publisher": { "@id": "https://raisable.vc/#organization" } }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="../assets/css/style.css?v=r3">
+  <link rel="stylesheet" href="../assets/css/robotics.css?v=r5">
+  <link rel="stylesheet" href="../assets/css/atlas.css?v=2a825015">
+</head>
+<body class="atlas-page">
+  <a class="skip-link" href="#robots" data-jump="atlas">Skip to the atlas</a>
+
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a class="nav-logo" href="../"><img src="../assets/img/logo.png" alt="Raisable" width="122" height="28"><span class="nav-tag">Robotics</span></a>
+      <nav class="nav-links" id="nav-menu" aria-label="Main">
+        <a href="../#corporates">Corporates</a>
+        <a href="../#events">Events</a>
+        <a href="../#investors">Investors</a>
+        <a href="./" aria-current="page">Industry Atlas</a>
+        <a href="../#about">About</a>
+      </nav>
+      <a class="btn btn-nav" id="nav-ask" href="../#apply" data-lead="nav">Get in touch&nbsp;<span class="arr">→</span></a>
+      <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <div class="atlas" id="atlas">
+      <div class="bar">
+        <a class="brand" href="#robots">Robotics Industry Atlas</a>
+        <nav class="tabs" id="tabs" data-keep="tabs" aria-label="Atlas sections"><a href="#robots" aria-current="true">Hardware</a><a href="#layers">Layers</a><a href="#models">AI models</a><a href="#companies">Companies</a><a href="#startup">Startup budget</a><a href="#terms">Glossary</a><a href="#news">News</a></nav>
+        <div class="acts">
+          <button class="fixit" type="button" data-suggest="company" aria-label="Suggest an edit" title="Suggest an edit"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 15.5l.8-3.6L12 3.2l2.8 2.8-8.7 8.7zM10.2 5l2.8 2.8"/></svg><span>Suggest an edit</span></button>
+          <button class="askit" type="button" data-lead="bar">Get in touch</button>
+        </div>
+      </div>
+      <div class="shelf rail env" id="shelf"><nav class="subs" id="subs" data-keep="subs" aria-label="Hardware"><div class="eg" role="group" aria-label="Environments"><h2>Environments</h2><div><a href="#robots-factory" aria-current="page"><i><img src="../assets/img/atlas/n-factory.webp" width="200" height="150" alt=""></i><span>Factory</span></a><a href="#robots-warehouse"><i><img src="../assets/img/atlas/n-warehouse.webp" width="200" height="150" alt=""></i><span>Warehouse</span></a><a href="#robots-home"><i><img src="../assets/img/atlas/n-home.webp" width="200" height="150" alt=""></i><span>Home</span></a><a href="#robots-lab"><i><img src="../assets/img/atlas/n-lab.webp" width="200" height="150" alt=""></i><span>Lab</span></a><a href="#robots-plant"><i><img src="../assets/img/atlas/n-plant.webp" width="200" height="150" alt=""></i><span>Industrial</span></a><a href="#robots-street"><i><img src="../assets/img/atlas/n-street.webp" width="200" height="150" alt=""></i><span>Street</span></a><a href="#robots-air"><i><img src="../assets/img/atlas/n-air.webp" width="200" height="150" alt=""></i><span>Air</span></a></div></div><div class="eg" role="group" aria-label="Up close"><h2>Up close</h2><div><a href="#hands"><i><img src="../assets/img/atlas/n-hands.webp" width="200" height="150" alt=""></i><span>Hands</span></a><a href="#parts"><i><img src="../assets/img/atlas/n-parts.webp" width="200" height="150" alt=""></i><span>Parts</span></a></div></div></nav></div>
+      <div class="lab scene" id="lab">
+        <div class="stage" id="stage">
+          <canvas id="gl" tabindex="0"></canvas>
+          <svg class="lines" id="lines" aria-hidden="true"></svg>
+          <div class="head" id="head"><h1>The robotics industry, taken apart.</h1></div>
+          <div id="tags"></div>
+          <div id="quiz"></div>
+          <div class="tools" id="tools"></div>
+        </div>
+        <div class="tray" id="tray"><nav class="secs" id="secs" data-keep="secs" aria-label="Sectors"></nav><div class="rail"><nav class="picker" id="picker" data-keep="picker" aria-label="Robots and parts"></nav></div></div>
+        <aside class="panel" id="panel" data-keep="panel"></aside>
+      </div>
+      <section class="lays" id="lays" hidden></section>
+      <div class="page" id="page" hidden></div>
+      <noscript><div class="in"><p>The 3D atlas needs JavaScript. The list of companies further down the page works without it.</p></div></noscript>
+    </div>
+
+    <section class="at-join" id="suggest" aria-label="Work with us">
+      <div class="at-ask">
+        <h2 id="ask-h">Looking for a robot, a part or a supplier?</h2>
+        <p id="ask-p">Tell us the job. We point you to the companies that fit and introduce you where it makes sense.</p>
+        <button class="btn btn-primary" type="button" id="ask-b" data-lead="card">Tell us what you need</button>
+        <dl class="at-net" aria-label="People in the Raisable network">
+          <div><dt>300+</dt><dd>Physical AI founders</dd></div>
+          <div><dt>100+</dt><dd>VC investors</dd></div>
+          <div><dt>30+</dt><dd>corporate venture teams</dd></div>
+        </dl>
+      </div>
+      <div class="at-sug">
+        <h2>Put your work in the atlas</h2>
+        <p>Add your company, a contract or a correction. A person checks it against public sources, and what holds up goes live in the weekly update. Listing is free.</p>
+        <div class="at-ways">
+          <button type="button" data-suggest="company"><strong>Add a company</strong><span>A startup needs a raised round and a publicly named investor</span></button>
+          <button type="button" data-suggest="contract"><strong>Add a project or contract</strong><span>A pilot, a deployment or an order</span></button>
+          <button type="button" data-suggest="error"><strong>Fix a mistake</strong><span>A wrong supplier, price, date or status</span></button>
+        </div>
+      </div>
+      <p class="at-luma"><span>We also host small robotics events in Silicon Valley.</span> <a href="https://luma.com/raisable" target="_blank" rel="noopener" data-luma="line">Subscribe to events on Luma</a></p>
+    </section>
+
+    <section class="at-about" id="about">
+      <div class="at-wrap">
+        <h2>How we check it</h2>
+        <p class="at-count">103 robots in 3D, 512 companies, 238 deployments and contracts. Free to use.</p>
+        <div class="at-notes">
+          <p><strong>Where the data comes from.</strong> Company pages, press releases, filings, stores and press reports, read in full on 23 December 2026. News and new rounds were last updated on 23 December 2026. Every claim links to its source. “Press report” means the maker has not confirmed it.</p>
+          <p><strong>What can be wrong.</strong> Suppliers, prices and rounds change, and some amounts are converted from other currencies. Budget figures are our estimates. Check the source before you act on a number.</p>
+          <p><strong>Which startups get in.</strong> We list a startup once it has raised a round and at least one investor is named on a public page. Makers of the robots and parts shown here are listed for their products.</p>
+          <p><strong>Who makes it.</strong> Raisable. We run robotics events in Silicon Valley and introduce founders, corporate teams and investors. A person reads every suggestion before it goes live.</p>
+          <p><strong>Not advice.</strong> This is a free educational resource. It is not investment, legal or purchasing advice, and a listing is not a recommendation.</p>
+          <p><strong>No affiliation.</strong> The companies listed here did not pay for a place and did not approve this page. Names and trademarks belong to their owners.</p>
+          <p><strong>About the 3D models.</strong> We drew simplified models for learning. They show where parts sit, not exact dimensions or the makers’ CAD.</p>
+          <p><strong>Is your company here?</strong> <button type="button" class="at-link" data-suggest="error">Tell us what to correct</button> or write to <a href="mailto:og@raisable.vc">og@raisable.vc</a>.</p>
+        </div>
+        <details class="at-list">
+          <summary>All 512 companies as a list</summary>
+          <h3>GPU cloud and storage</h3><p>Lambda, CoreWeave, Crusoe, Together AI, Fireworks AI, Modal, Runpod, VAST Data, WEKA, Fluidstack, Nebius, Nscale, Baseten, General Compute, Netris, hosted.ai, Tigris Data</p>
+          <h3>Onboard compute</h3><p>NVIDIA, Qualcomm, AMD, Intel, Ambarella, Hailo, SiMa.ai, Axelera AI, Tenstorrent, Blaize, DEEPX, MemryX, EdgeCortix, Ubitium, Embedd, HrdWyr, Efficient Computer</p>
+          <h3>Sensors</h3><p>RealSense, Ouster, TDK, Hesai, RoboSense, Innoviz, Aeva, AEye, Prophesee, SiLC Technologies, Voyant Photonics, Blickfeld, Lumotive, Stereolabs, Lute, Synapse Semiconductor, TacnIQ.ai, Tacta Systems, Luxonis, Algorized</p>
+          <h3>Actuators and hands</h3><p>Harmonic Drive Systems, Nabtesco, maxon, Kollmorgen, SCHUNK, OnRobot, Robotiq, Shadow Robot, PSYONIC, Wonik Robotics, FAULHABER, Sharpa, Inspire Robots, BionIT Labs, Chestnut Robotics, Open Actuation, Origami Robotics, Proception, Silica, Tangent Robotics, LinkerBot, coprod, Westmag, Allonic</p>
+          <h3>Data collection and QA</h3><p>Mecka, XDOF, micro1, Scale AI, Labelbox, Encord, Dataloop, SuperAnnotate, V7, Kognic, Turing, Sama, Toloka, Aktoria Robotics, Amplibotics, Axonnic, Hemlock, Hub Labs, Lupa Robotics, Maxinsights, Axis Robotics, Config</p>
+          <h3>Simulation</h3><p>Applied Intuition, Foretellix, Parallel Domain, Cognata, SimScale, Ansys, PhysicsX, World Labs, Lightwheel, Rendered.ai, MORAI, aiMotive, Bifrost AI, Antioch, Enact, MetAI, Outworld Labs, Robocurve, SafeWorld, Treble Technologies, Physicl, Parallax Worlds, Robotec.ai</p>
+          <h3>Robot models</h3><p>Physical Intelligence, Skild AI, Generalist, Genesis AI, RLWRLD, DYNA Robotics, Sunday, Mentee Robotics, FieldAI, Waabi, Mind Robotics, Rhoda AI, Sereact, Luma AI, AMI Labs, Shengshu, Runway, VAST, General Intuition, GigaAI, Decart, Odyssey, Manifold AI, Embo, Veeda AI, Dream Labs, Moonlake AI, SpAItial, Wayve, Memories.ai, Eka Robotics, Reflection Robotics, X Square Robot, Spirit AI, Flexion, Machenta, Enigma, Acumino, Persim Labs</p>
+          <h3>Tools and fleet operations</h3><p>Foxglove, Rerun, Formant, InOrbit, Viam, Intrinsic, Realtime Robotics, Wandelbots, Apex.AI, Cogniteam, Freedom Robotics, Olis Robotics, Energy Robotics, Alloy Robotics, Axidium Labs, General Instinct, Lincode Labs, Miru, World Mechanics, Destro AI, Kyber</p>
+          <h3>Humanoids and platforms</h3><p>Figure, Walden Robotics, Agility Robotics, Apptronik, 1X, Unitree, UBTECH, Boston Dynamics, Sanctuary AI, Fourier, NEURA Robotics, Galbot, AgiBot, Robot Era, Avatar Robotics, Dexmate, Feather Robotics, Maven Robotics, Noble Machines, Persona AI, RoboForce, Humanoid, Agile Robots, The Bot Company, AI² Robotics, LimX Dynamics, EngineAI, Galaxea AI, Minerva Humanoids, Anvil Robotics</p>
+          <h3>Manipulation</h3><p>Dexterity, Mujin, Pickle Robot, Ambi Robotics, Chef Robotics, mimic, RightHand Robotics, Plus One Robotics, Berkshire Grey, OSARO, Nomagic, Mech-Mind, XYZ Robotics, Anyware Robotics, Coop, Danu Robotics, Gobano Robotics, Jacobi Robotics, Pivot Robotics, Posha, Shepherd Robotics, Shiraz AI, Trener Robotics, Ultra, Verne Robotics, Weave Robotics, MMI, Distalmotion, Loombotic, Theker</p>
+          <h3>Warehouse mobility</h3><p>Locus Robotics, Exotec, Geek+, GreyOrange, Symbotic, Seegrid, Vecna Robotics, Brightpick, Robust.AI, Slip Robotics, Dexory, Gideon, Verity, Deus Robotics, MUSE, Collaborative Robotics (Cobot), Nimble, Aformic, UNIT AI, Cytronic, ANSCER Robotics</p>
+          <h3>Field robotics</h3><p>Zipline, Skydio, ANYbotics, Gecko Robotics, Carbon Robotics, Aigen, Built Robotics, Dusty Robotics, Bedrock Robotics, Serve Robotics, Burro, Gatik, Voliro, Aseon Labs, Cosmic Robotics, Deep Forestry, DeepAgro, DIDEN Robotics, Hivebotics, IUNU, Libra Robotics, Nines, Odin Dynamics, Proprio Robotics, Tensorfield Agriculture, TerraFirma, Vibe Robotics, Shield AI, Saronic, UFORCE, Nuro, Pudu Robotics, Humble Robotics, Waymo, Nomadic, Crewline AI, All3, Upside Robotics, Overland AI</p>
+          <h3>Integration and rental</h3><p>Formic, RobCo, Bright Machines, GrayMatter Robotics, Path Robotics, Vention, Standard Bots, Bastian Solutions, Dematic, FORTNA, SVT Robotics, Universal Robots, Addverb, Dead Reckoning, DeepAware AI, Deploy, Foundry Robotics, Medra, Sancho, Senra Systems, Xook, Tutor Intelligence, Strive Robotics, NEOintralogistics</p>
+          <h3>Makers of robots</h3><p>FANUC, ABB Robotics, Yaskawa, Estun Automation, Epson, Güdel, Dürr, MiR, Techman Robot, KUKA, Machina Labs, XPeng, AutoStore, Hai Robotics, Amazon Robotics, Corvus Robotics, Roborock, iRobot, Matic, Ecovacs, Husqvarna, Mammotion, Aiper, Hello Robot, Enabot, Opentrons, Hamilton, Tecan, Franka Robotics, UFACTORY, Trossen Robotics, Hugging Face (LeRobot), sold assembled by Seeed Studio, Automata, Kinova, I2RT Robotics, Enactic, Flyability, Percepto, ExRobotics, Hilti, Square Robot, Oceaneering, DEEP Robotics, Zoox, Tesla, Baidu, Pony.ai, WeRide, Starship Technologies, Coco Robotics, Avride, Neolix, Knightscope, Trombia Technologies, Wing, Amazon Prime Air, Matternet, Manna, Flytrex, Meituan, DJI, XAG, Quantum Systems, EHang, Joby Aviation</p>
+          <h3>Makers of robot hands</h3><p>Tesollo, WUJI Tech, Carnegie Mellon University, ORCA Dexterity, BrainCo, ROBOTERA, Pollen Robotics, New York University, PaXini, qb robotics</p>
+          <h3>Makers of parts</h3><p>Samsung SDI, Panasonic Energy, Molicel (E-One Moli Energy), Murata, EVE Energy, BAK Battery, Ultralife (with Accutronics), LG Energy Solution, CATL, Amprius, Nyobolt, Custom Power, KULR Technology, WiBotic, Wiferion (PULS), Delta Electronics, Flux Power, Green Cubes Technology, Electrovaya, Grepow (Tattu), Bioenno Power, Orion BMS (Ewert Energy Systems), Enepaq (formerly Energus), Inventus Power, Epec, Ufine Battery, Large Power (Large Battery), CM Batteries (CMB), Dan-Tech Energy, RRC power solutions, Discover Battery, Raspberry Pi, Qualcomm IQ10, Orbbec, LG Innotek, Teledyne FLIR, Basler, Leopard Imaging, e-con Systems, Livox, VectorNav, Xsens (Movella), ASENSING, Adafruit, HiPNUC, Bosch Sensortec, Analog Devices, MicroStrain by HBK, Infineon, RLS (Renishaw), Monolithic Power Systems, HEIDENHAIN, Damiao, Harmonic Drive, ROBOTIS, RobStride, CubeMars, MyActuator, mjbots, SteadyWin, Westwood Robotics, ENCOS, High Torque Robotics, LeaderDrive, ZeroErr, Feetech, HEBI Robotics, TQ-RoboDrive, ODrive Robotics, Synapticon, Schaeffler, Sanhua, Tuopu Group, Dunkermotoren (Ametek), Unusual Machines, Kinco, DFRobot, ebm-papst, Bosch Rexroth, T-Motor, LEAP Hand, Dexcel Robotics, DexRobot, OYMotion, RUKA (NYU), XELA Robotics, Loomia, Bota Systems, GelSight, Contactile, PPS, ATI Industrial Automation, Jabil, Magna, Zollner Elektronik, Flex, Bosch, Sanmina, Foxconn, Protolabs, Xometry, Fictiv (MISUMI), Teltonika, FORT Robotics, Doodle Labs, Rajant, Quectel, Hologram, Moxa, Peplink</p>
+        </details>
+        <details class="at-list">
+          <summary>Latest news as a list</summary>
+          <ul><li>23 December 2026. <a href="https://siliconangle.com/2026/12/23/us-and-china-agree-to-a-6-month-truce-but-the-prospect-of-a-new-trade-war-lingers/" rel="noopener">The US and China extend their truce, and magnets keep moving</a>. The deal runs to 10 July 2027 and keeps rare earths flowing. China refined about 91% of magnet-grade supply last year.</li>
+          <li>23 December 2026. <a href="https://roboticsandautomationnews.com/2026/12/23/eu-adopts-around-800-harmonized-machinery-standards-ahead-of-new-regulations/109371/" rel="noopener">The EU lists about 800 machine safety standards</a>. They serve the new Machinery Regulation, which applies from 20 January 2027.</li>
+          <li>22 December 2026. <a href="https://www.figure.ai/news/introducing-the-loop-real-world-reinforcement-learning-at-fleet-scale" rel="noopener">400 Figure robots learn from their own mistakes in one building</a>. They load dishwashers around the clock and get an updated model about every five minutes. Figure gave no success rate.</li>
+          <li>22 December 2026. <a href="https://mujin-corp.com/resources/news/mujin-secures-168-million-in-series-d-extension-to-accelerate-physical-ai-and-global-industrial-automation" rel="noopener">Mujin adds $168M, more than half of it in loans</a>. Investors including DENSO and Mizuho Capital put in $70M, and another $98M is loans.</li>
+          <li>22 December 2026. <a href="https://www.manufacturingdive.com/news/congress-passes-bill-tightens-chip-export-controls-china-nvidia/886565/" rel="noopener">US Congress passes tighter export rules for AI chips</a>. The bill bars licences for top chips such as NVIDIA Blackwell to some countries. The president has not signed it and says he leans toward a veto.</li>
+          <li>22 December 2026. <a href="https://roboticsandautomationnews.com/2026/12/22/gausium-rolls-out-cleaning-robots-across-1300-more-tesco-express-stores/109260/" rel="noopener">1,300 more Tesco shops get Gausium cleaning robots</a>. These are Tesco Express shops in the UK. Gausium calls the rollout its largest ever.</li>
+          <li>19 December 2026. <a href="https://roboticsandautomationnews.com/2026/12/19/gxo-installs-38-locus-robotics-robots-to-support-reeboks-european-operations/109083/" rel="noopener">GXO installs 38 Locus robots in a Reebok warehouse</a>. In Roermond, the Netherlands, 30 robots help pick orders and eight restock the shelves.</li>
+          <li>17 December 2026. <a href="https://thenextweb.com/news/physical-intelligence-1-5bn-20-6bn-valuation-pi1" rel="noopener">Physical Intelligence reportedly raises $1.5B at $20.6B</a>. Forbes and Reuters report the round, the company has not announced it. The same day it showed its π1 model.</li>
+          <li>16 December 2026. <a href="https://bostondynamics.com/blog/actions-and-agents-for-long-horizon-work" rel="noopener">Atlas completes 98% of part sequences in a week at Hyundai</a>. A person stepped in about every 20 minutes, and one part took one to two minutes. The company says real production needs twice the speed.</li>
+          <li>16 December 2026. <a href="https://www.agilityrobotics.com/content/agility-robotics-highlights-growing-commercial-momentum-and-advances-in-physical-ai" rel="noopener">Agility reports over $300M in committed Digit 5 orders</a>. The multi-year orders depend on milestones. Eight customer sites were signed in 2026.</li>
+          <li>16 December 2026. <a href="https://far.amazon/blog/far-1-manipulation/" rel="noopener">Amazon’s robot scans products it never saw in training</a>. Four stations ran for almost four hours. Only 14 of 1,089 barcodes had been in the training data.</li>
+          <li>14 December 2026. <a href="https://www.westmag.com/series-a" rel="noopener">$80M for robot motors made in California</a>. The Series A includes Andreessen Horowitz and Lightspeed. The company says one line on one shift makes over 10,000 motors a month.</li>
+          <li>10 December 2026. <a href="https://bfl.ai/blog/black-forest-labs-acquires-mimic-robotics" rel="noopener">Black Forest Labs buys the Swiss startup mimic</a>. A nine-figure deal. More than 60 people become a robotics division that will sell whole systems to factories.</li>
+          <li>8 December 2026. <a href="https://www.overland.ai/news/overland-ai-raises-360-million-series-b-to-rapidly-scale-production-of-proven-autonomous-systems" rel="noopener">Overland AI raises $360M for self-driving military vehicles</a>. Benchmark leads the Series B at a $1.5B valuation, and $60M of it is debt.</li>
+          <li>8 December 2026. <a href="https://theaiinsider.tech/2026/12/09/mecka-raises-126m-in-series-c-funding-at-1-4b-valuation-to-expand-robotics-data-business/" rel="noopener">Mecka raises $126M to supply training data for robots</a>. A Series C led by Lightspeed at a $1.4B valuation, two months after the round before it.</li>
+          <li>7 December 2026. <a href="https://newsroom.amd.com/news/amd-deal-advances-physical-ai-robotics-simulation/" rel="noopener">AMD buys the Polish simulation company Robotec.ai</a>. The price of the Warsaw company was not given.</li>
+          <li>1 December 2026. <a href="https://www.cnbc.com/2026/12/01/china-humanoid-robot-export-controls.html" rel="noopener">China will license exports of large humanoid robots</a>. It starts on 29 December and covers robots from 80 kg with a battery or 65 kg without, plus some joints, software and hand technology.</li></ul>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <img src="../assets/img/logo.png" alt="Raisable">
+      <p class="footer-tag">Raisable Robotics — curated events and startup scouting for robotics and Physical AI in Silicon&nbsp;Valley.</p>
+      <div class="footer-links">
+        <a href="https://www.youtube.com/@RaisableFounders" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.linkedin.com/company/raisable-global/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://luma.com/raisable" target="_blank" rel="noopener" data-luma="footer">Luma</a>
+        <a href="https://raisable.vc/global/">Raisable Global</a>
+        <a href="https://raisable.vc/privacy.html">Privacy Policy</a>
+        <a href="https://raisable.vc/terms.html">Terms of Use</a>
+      </div>
+      <p class="footer-fine">© <span data-year>2026</span> Raisable · Silicon Valley</p>
+    </div>
+  </footer>
+
+  <div class="at-dock away" id="dock">
+    <button type="button" data-suggest="company">Suggest an edit</button>
+    <button type="button" class="main" data-lead="dock">Get in touch</button>
+  </div>
+
+  <dialog class="form-modal" id="ask-modal" aria-labelledby="ak-title">
+    <button class="modal-close" type="button" data-close aria-label="Close">✕</button>
+    <form class="lead-form fx-form" id="ask-form" novalidate>
+      <input type="text" name="company_fax" class="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <h3 class="form-title" id="ak-title">What are you looking for?</h3>
+      <p class="form-sub">A person on our team reads every request and replies by email.</p>
+      <div class="field" id="ak-role">
+        <span class="fx-l" id="ak-role-l">Who are you?</span>
+        <div class="chips" role="radiogroup" aria-labelledby="ak-role-l">
+          <label class="chip"><input type="radio" name="role" value="corporate"><span>Corporate team</span></label>
+          <label class="chip"><input type="radio" name="role" value="founder"><span>Startup</span></label>
+          <label class="chip"><input type="radio" name="role" value="investor"><span>Investor</span></label>
+          <label class="chip"><input type="radio" name="role" value="other"><span>Other</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="ak-need" id="ak-need-l">What should the robot do, or what do you need?</label>
+        <textarea id="ak-need" name="need" rows="2" maxlength="1000" required></textarea>
+      </div>
+      <div class="field" data-role="corporate" id="ak-when">
+        <span class="fx-l" id="ak-when-l">When do you want to start?</span>
+        <div class="chips" role="radiogroup" aria-labelledby="ak-when-l">
+          <label class="chip"><input type="radio" name="timeline" value="Within 3 months"><span>Within 3 months</span></label>
+          <label class="chip"><input type="radio" name="timeline" value="In 3 to 12 months"><span>In 3 to 12 months</span></label>
+          <label class="chip"><input type="radio" name="timeline" value="Just exploring"><span>Just exploring</span></label>
+        </div>
+      </div>
+      <div class="field" data-role="founder" id="ak-stage">
+        <span class="fx-l" id="ak-stage-l">Where are your robots today?</span>
+        <div class="chips" role="radiogroup" aria-labelledby="ak-stage-l">
+          <label class="chip"><input type="radio" name="deployment_stage" value="Lab prototype or demo"><span>In the lab</span></label>
+          <label class="chip"><input type="radio" name="deployment_stage" value="Pilot with a customer"><span>In a pilot</span></label>
+          <label class="chip"><input type="radio" name="deployment_stage" value="Paid deployments"><span>With paying customers</span></label>
+        </div>
+      </div>
+      <div class="field" data-role="investor" id="ak-check">
+        <span class="fx-l" id="ak-check-l">What stage do you invest in?</span>
+        <div class="chips" role="group" aria-labelledby="ak-check-l">
+          <label class="chip"><input type="checkbox" name="stage_focus" value="Pre-seed"><span>Pre-seed</span></label>
+          <label class="chip"><input type="checkbox" name="stage_focus" value="Seed"><span>Seed</span></label>
+          <label class="chip"><input type="checkbox" name="stage_focus" value="Series A"><span>Series A</span></label>
+          <label class="chip"><input type="checkbox" name="stage_focus" value="Series B+"><span>Series B+</span></label>
+        </div>
+      </div>
+      <div class="fx-two">
+        <div class="field"><label for="ak-name">Your name</label><input id="ak-name" name="name" type="text" autocomplete="name" maxlength="120" required></div>
+        <div class="field"><label for="ak-email">Work email</label><input id="ak-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+        <div class="field"><label for="ak-co" id="ak-co-l">Company</label><input id="ak-co" name="company" type="text" autocomplete="organization" maxlength="120" required></div>
+        <div class="field"><label for="ak-li">LinkedIn profile</label><input id="ak-li" name="linkedin" type="text" inputmode="url" data-validate="linkedin" maxlength="300" placeholder="linkedin.com/in/your-name" required></div>
+      </div>
+      <div class="field">
+        <label class="check consent"><input type="checkbox" name="events_optin" value="yes"><span>Also invite me to Raisable robotics events. I can unsubscribe at any time.</span></label>
+      </div>
+      <button class="btn btn-primary btn-submit" type="submit">Send request</button>
+      <p class="form-status" role="status" aria-live="polite"></p>
+      <p class="fx-fine">We use these details to answer your request. <a href="https://raisable.vc/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
+    </form>
+    <div class="lead-form fx-done" id="ask-done" tabindex="-1" hidden>
+      <h3 class="success-h">Thank you. <em>We have your request.</em></h3>
+      <div class="success-body"><p>A person on our team reads it and writes to <b data-to></b>.</p><p data-opted hidden>We will also invite you to our robotics events.</p></div>
+      <p class="fx-luma">Our next events are on Luma. Follow the calendar to hear about them first.</p>
+      <div class="form-nav">
+        <a class="btn btn-primary" href="https://luma.com/raisable" target="_blank" rel="noopener" data-luma="success">Subscribe to events</a>
+        <button type="button" class="btn btn-outline" data-close>Back to the atlas</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="form-modal" id="fix-modal" aria-labelledby="fx-title">
+    <button class="modal-close" type="button" data-close aria-label="Close">✕</button>
+    <form class="lead-form fx-form" id="fix-form" novalidate>
+      <p class="fx-count"><span id="fx-n">Step 1 of 2</span><i aria-hidden="true"></i></p>
+      <input type="text" name="company_fax" class="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <div data-step="1">
+        <h3 class="form-title" id="fx-title">What should we add or change?</h3>
+        <p class="form-sub">The atlas is made for founders looking for suppliers, buyers comparing robots, and investors studying the field. Listing is free.</p>
+        <div class="field">
+          <div class="chips" role="radiogroup" aria-label="What should we add or change?">
+            <label class="chip"><input type="radio" name="kind" value="company" checked><span>Add a company</span></label>
+            <label class="chip"><input type="radio" name="kind" value="contract"><span>Add a project or contract</span></label>
+            <label class="chip"><input type="radio" name="kind" value="error"><span>Fix a mistake</span></label>
+            <label class="chip"><input type="radio" name="kind" value="other"><span>Something else</span></label>
+          </div>
+        </div>
+
+        <div data-for="company">
+          <div class="fx-two">
+            <div class="field"><label for="fx-company">Company</label><input id="fx-company" name="suggested_company" type="text" autocomplete="off" maxlength="120" required></div>
+            <div class="field"><label for="fx-site">Website</label><input id="fx-site" name="suggested_website" type="text" autocomplete="off" inputmode="url" data-validate="url" maxlength="300" placeholder="company.com" required></div>
+          </div>
+          <div class="field"><label for="fx-makes">What does it make?</label><input id="fx-makes" name="makes" type="text" maxlength="240" placeholder="Battery packs for mobile robots" required></div>
+          <div class="field"><label for="fx-layer">Where does it belong? <span class="optional">(optional)</span></label><select id="fx-layer" name="layer"><option value="">Not sure</option><option>GPU cloud and storage</option><option>Onboard compute</option><option>Sensors</option><option>Actuators and hands</option><option>Data collection and QA</option><option>Simulation</option><option>Robot models</option><option>Tools and fleet operations</option><option>Humanoids and platforms</option><option>Manipulation</option><option>Warehouse mobility</option><option>Field robotics</option><option>Integration and rental</option></select></div>
+        </div>
+
+        <div data-for="contract" class="fx-two">
+          <div class="field"><label for="fx-seller">Who supplies the robots or parts</label><input id="fx-seller" name="seller" type="text" maxlength="120" required></div>
+          <div class="field"><label for="fx-buyer">Who uses or buys them</label><input id="fx-buyer" name="buyer" type="text" maxlength="120" required></div>
+        </div>
+
+        <p class="fx-where" data-for="error">You are looking at <b id="fx-where"></b></p>
+        <div class="field">
+          <label for="fx-text"><span id="fx-text-l"></span> <span class="optional" id="fx-text-o">(optional)</span></label>
+          <textarea id="fx-text" name="message" rows="3" maxlength="2000"></textarea>
+        </div>
+        <div class="field">
+          <label for="fx-src">Link to a public source <span class="optional">(optional, speeds up the check)</span></label>
+          <input id="fx-src" name="source_url" type="text" inputmode="url" data-validate="url" maxlength="400">
+        </div>
+        <button class="btn btn-primary btn-submit" type="button" data-next>Next: about you</button>
+      </div>
+
+      <div data-step="2" hidden>
+        <h3 class="form-title" tabindex="-1">Who is suggesting it?</h3>
+        <p class="form-sub">We check who stands behind each suggestion and may write to you with a question. Your name and contacts never appear in the atlas.</p>
+        <div class="fx-two">
+          <div class="field"><label for="fx-name">Your name</label><input id="fx-name" name="name" type="text" autocomplete="name" maxlength="120" required></div>
+          <div class="field"><label for="fx-email">Work email</label><input id="fx-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+        </div>
+        <div class="fx-two">
+          <div class="field"><label for="fx-co">Your company</label><input id="fx-co" name="company" type="text" autocomplete="organization" maxlength="120" required></div>
+          <div class="field"><label for="fx-org">What kind of company? <span class="optional">(optional)</span></label><select id="fx-org" name="org_type"><option value="">Choose</option><option>Startup</option><option>Corporate</option><option value="Investor">Fund or investor</option><option>University or lab</option><option>Other</option></select></div>
+        </div>
+        <div class="fx-two">
+          <div class="field"><label for="fx-li">LinkedIn profile</label><input id="fx-li" name="linkedin" type="text" inputmode="url" data-validate="linkedin" maxlength="300" placeholder="linkedin.com/in/your-name" required></div>
+          <div class="field"><label for="fx-x">X (Twitter) <span class="optional">(optional)</span></label><input id="fx-x" name="x_handle" type="text" data-validate="x" maxlength="120" placeholder="@handle"></div>
+        </div>
+        <div class="field">
+          <label class="check consent"><input type="checkbox" name="events_optin" value="yes" id="fx-events"><span>Also invite me to Raisable robotics events. I can unsubscribe at any time.</span></label>
+        </div>
+        <div class="form-nav">
+          <button class="btn btn-outline" type="button" data-back>Back</button>
+          <button class="btn btn-primary btn-submit" type="submit">Send for review</button>
+        </div>
+        <p class="form-status" role="status" aria-live="polite"></p>
+        <p class="fx-fine">We use these details to check your suggestion and to reply. <a href="https://raisable.vc/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
+      </div>
+    </form>
+    <div class="lead-form fx-done" id="fix-done" tabindex="-1" hidden>
+      <h3 class="success-h">Thank you. <em>It is in the review queue.</em></h3>
+      <div class="success-body"><p>A person on our team checks it against public sources. If it holds up, it goes live in the weekly update. If something is unclear, we will write to <b data-to></b>.</p><p data-opted hidden>We will also invite you to our robotics events.</p></div>
+      <p class="fx-luma">Our next events are on Luma. Follow the calendar to hear about them first.</p>
+      <div class="form-nav">
+        <a class="btn btn-primary" href="https://luma.com/raisable" target="_blank" rel="noopener" data-luma="success">Subscribe to events</a>
+        <button type="button" class="btn btn-outline" data-another>Send another</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous" defer></script>
+  <script src="../assets/js/main.js?v=r3" defer></script>
+  <script src="../assets/js/atlas-forms.js?v=702d0403" defer></script>
+  <script src="../assets/js/atlas-3d.js?v=ca925d1a" defer></script>
+  <script src="../assets/js/atlas-data.js?v=eac4a5aa" defer></script>
+  <script src="../assets/js/atlas.js?v=371be650" defer></script>
+</body>
+</html>

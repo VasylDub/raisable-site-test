@@ -101,19 +101,12 @@
     if (step === 'founder' || step === 'investor' || step === 'corporate' || step === 'operator') track('form_open', { type: step });
   }
 
-  function preselectProgram(value) {
-    if (!value) return;
-    var radio = modal.querySelector('input[name="format_interest"][value="' + value + '"]');
-    if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); }
-  }
-
   document.querySelectorAll('[data-open-apply]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       lastTrigger = btn;
       var role = btn.getAttribute('data-role') || 'who';
       track('cta_click', { cta: btn.getAttribute('data-cta') || '', role: role });
       openModal(role);
-      preselectProgram(btn.getAttribute('data-program'));
     });
   });
 
@@ -457,16 +450,13 @@
         socialRow();
     }
     if (d.priority === 'series_a_hot') {
-      return '<h3 class="success-h">You’re exactly who <em>we’re building this for.</em></h3>' +
-        '<div class="success-body"><p>Your company looks like a strong fit for the 2027 Raisable Robotics Track. We’ll reach out to set up a call.</p></div>' +
+      return '<h3 class="success-h">You’re exactly who <em>we want in the room.</em></h3>' +
+        '<div class="success-body"><p>Your company looks like a strong fit for our events. We’ll reach out to set up a call.</p></div>' +
         socialRow();
     }
-    var eventsOnly = /events/i.test(d.format_interest || '');
     return '<h3 class="success-h">Application received — <em>you’re on the list.</em></h3>' +
-      '<div class="success-body"><p>' + (eventsOnly
-        ? 'We review every application personally and will reach out when an upcoming event fits your company.'
-        : 'We review every application personally. You’ll hear from us first about the 2027 track and our upcoming events.') +
-      '</p></div>' + socialRow();
+      '<div class="success-body"><p>We review every application personally and will reach out when an upcoming event fits your company.</p></div>' +
+      socialRow();
   }
   function showSuccess(d) {
     var body = modal.querySelector('[data-success-body]');

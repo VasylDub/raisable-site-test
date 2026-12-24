@@ -228,81 +228,6 @@
 .section-dark .link-ink { color: var(--paper); border-bottom-color: rgba(248, 249, 246, 0.4); }
 .section-dark .link-ink:hover { border-bottom-color: var(--paper); }
 
-/* ---------- 2027 track (dark section): one feature card ---------- */
-.prog-feature {
-  max-width: var(--w-content);
-  margin: clamp(32px, 4vw, 52px) auto 0;
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  border: 1px solid rgba(0, 189, 151, 0.55);
-  border-radius: 16px;
-  overflow: hidden;
-  background: rgba(0, 189, 151, 0.07);
-}
-.prog-media { position: relative; min-height: 340px; background: var(--night); }
-.prog-media img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 62% 50%;
-}
-.prog-media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(10, 38, 33, 0.08) 0%, rgba(10, 38, 33, 0.08) 55%, rgba(10, 38, 33, 0.4) 100%);
-}
-.prog-body {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: clamp(26px, 3.4vw, 44px);
-}
-.prog-meta { display: flex; flex-wrap: wrap; gap: 8px; }
-.prog-meta span {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--teal);
-  border: 1px solid rgba(0, 189, 151, 0.45);
-  border-radius: 999px;
-  padding: 5px 12px;
-}
-.prog-meta span.is-key { color: var(--yellow); border-color: rgba(255, 199, 0, 0.55); }
-.prog-body h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); color: #FFFFFF; }
-.prog-body > p { color: rgba(248, 249, 246, 0.85); font-size: 1rem; }
-.prog-list { list-style: none; display: grid; gap: 9px; margin: 2px 0 10px; }
-.prog-list li {
-  position: relative;
-  padding-left: 26px;
-  font-size: 0.95rem;
-  color: rgba(248, 249, 246, 0.88);
-  line-height: 1.5;
-}
-.prog-list li::before {
-  content: "";
-  position: absolute;
-  left: 2px; top: 0.45em;
-  width: 12px; height: 7px;
-  border-left: 2px solid var(--teal);
-  border-bottom: 2px solid var(--teal);
-  transform: rotate(-45deg);
-}
-.prog-body .btn { align-self: flex-start; }
-.prog-alt {
-  max-width: var(--w-content);
-  margin: 24px auto 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 12px;
-  font-size: 0.98rem;
-  color: rgba(248, 249, 246, 0.75);
-}
-
 /* ---------- Events: poster cards (covers from the event pages) ---------- */
 .ev-grid {
   max-width: var(--w-content);
@@ -344,51 +269,36 @@
   gap: 14px 28px;
 }
 
-/* ---------- Focus areas (PnP vertical industries band) ---------- */
-.focus-wrap { padding: clamp(56px, 8vw, 104px) var(--pad-x); }
-.focus-band {
-  max-width: var(--w-content);
-  margin: 0 auto;
-  border-radius: 20px;
-  padding: clamp(48px, 7vw, 88px) clamp(24px, 5vw, 64px);
-  background:
-    radial-gradient(ellipse 70% 80% at 50% 50%, rgba(10, 38, 33, 0.9) 0%, rgba(10, 38, 33, 0.8) 55%, rgba(10, 38, 33, 0.55) 100%),
-    linear-gradient(160deg, rgba(0, 0, 0, 0.55) 0%, rgba(56, 116, 107, 0.35) 100%),
-    url("../img/rb-band.jpg") center / cover no-repeat,
-    var(--night);
+/* events stand on the dark section */
+.section-dark .ev-cover { border-color: rgba(248, 249, 246, 0.18); }
+.section-dark .ev-when { color: var(--teal); }
+.section-dark .ev-when span, .section-dark .ev-where { color: rgba(248, 249, 246, 0.72); }
+.btn-ghost-dark {
+  background: transparent;
+  border: 1px solid rgba(248, 249, 246, 0.45);
   color: var(--paper);
-  text-align: center;
+  padding: 13px 24px;
 }
-.focus-band .eyebrow { color: var(--teal); }
-.focus-band h2 { color: #FFFFFF; margin-bottom: 0.4em; }
-.focus-band h2 em { color: var(--teal); }
-.focus-band h2 { max-width: 30ch; margin-left: auto; margin-right: auto; text-wrap: balance; }
-.focus-band > p { color: rgba(248, 249, 246, 0.82); max-width: 58ch; margin: 0 auto; }
-.focus-band > p.focus-label {
-  margin-top: clamp(28px, 3.4vw, 40px);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--teal);
+.btn-ghost-dark:hover { background: var(--paper); color: var(--night); }
+
+/* ---------- Robotics Industry Atlas ---------- */
+.atlas-block { max-width: var(--w-content); margin: clamp(32px, 4vw, 52px) auto 0; }
+.atlas-shot { display: block; border-radius: 16px; overflow: hidden; background: var(--plate); }
+.atlas-shot img { display: block; width: 100%; height: auto; transition: transform 0.7s var(--ease-out); }
+.atlas-shot:hover img { transform: scale(1.02); }
+.atlas-for {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(20px, 3vw, 40px);
+  margin-top: clamp(24px, 3vw, 36px);
 }
-.focus-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  max-width: 760px;
-  margin: 14px auto 0;
-}
-.focus-chips span {
-  font-size: 0.93rem;
-  color: rgba(248, 249, 246, 0.92);
-  border: 1px solid rgba(248, 249, 246, 0.3);
-  border-radius: 999px;
-  padding: 9px 16px;
-  background: rgba(10, 38, 33, 0.35);
-  backdrop-filter: blur(2px);
-}
+.atlas-for h3 { font-size: clamp(1.15rem, 1.7vw, 1.35rem); margin-bottom: 8px; }
+.atlas-for > div { display: flex; flex-direction: column; align-items: flex-start; }
+.atlas-for p { color: var(--soft); max-width: 40ch; margin-bottom: 14px; }
+.atlas-for .link-ink { margin-top: auto; }
+.atlas-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: clamp(28px, 3.4vw, 40px); }
+@media (max-width: 760px) { .atlas-for { grid-template-columns: 1fr; gap: 30px; } }
+@media (max-width: 560px) { .atlas-cta .btn, .ev-more .btn { width: 100%; } }
 
 /* ---------- Media: the film ---------- */
 .film {
@@ -627,9 +537,6 @@ button.link-arrow:hover { border-bottom-color: var(--paper); }
   .who-grid { grid-template-columns: 1fr; }
   .who-card { min-height: 300px; }
   .svc-grid.three { grid-template-columns: 1fr; }
-  .prog-feature { grid-template-columns: 1fr; }
-  .prog-media { min-height: 0; aspect-ratio: 16 / 10; }
-  .prog-media::after { background: linear-gradient(180deg, rgba(10, 38, 33, 0) 60%, rgba(10, 38, 33, 0.35) 100%); }
   .film { grid-template-columns: 1fr; }
   .nav-tag { font-size: 0.62rem; padding-left: 10px; }
   /* the hero role links sit under the full-width primary button */
@@ -654,8 +561,6 @@ button.link-arrow:hover { border-bottom-color: var(--paper); }
 @media (max-width: 560px) {
   .svc-grid { grid-template-columns: 1fr; }
   .about-stats { grid-template-columns: 1fr; }
-  .focus-chips { gap: 8px; }
-  .focus-chips span { font-size: 0.85rem; padding: 7px 13px; }
   .about-stats div { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
   .nav-logo { gap: 8px; }
   .nav-tag { display: none; }
@@ -664,5 +569,5 @@ button.link-arrow:hover { border-bottom-color: var(--paper); }
 @media (prefers-reduced-motion: reduce) {
   .eco-track { animation: none; }
   .eco-strip { overflow-x: auto; }
-  .who-card img, .film-card img, .ev-cover img { transition: none; }
+  .who-card img, .film-card img, .ev-cover img, .atlas-shot img { transition: none; }
 }
