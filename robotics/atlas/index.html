@@ -4,21 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Robotics Industry Atlas: who makes, buys and funds robots | Raisable</title>
-  <meta name="description" content="A deep dive into the robotics industry: 103 robots in 3D, who makes their parts, what they cost, 238 deployments and contracts, and who funds each layer. Free, with sources.">
+  <meta name="description" content="A deep dive into the robotics industry: 127 robots in 3D, who makes their parts, what they cost, 241 deployments and contracts, and who funds each layer. Free, with sources.">
   <link rel="canonical" href="https://raisable.vc/robotics/atlas/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Raisable">
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://raisable.vc/robotics/atlas/">
   <meta property="og:title" content="Robotics Industry Atlas: the robotics industry, taken apart">
-  <meta property="og:description" content="103 robots in 3D, who makes their parts, who buys them and who funds the companies. Free, with sources.">
+  <meta property="og:description" content="127 robots in 3D, who makes their parts, who buys them and who funds the companies. Free, with sources.">
   <meta property="og:image" content="https://raisable.vc/robotics/assets/img/atlas-og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Factory robots taken apart in 3D. The robotics industry, taken apart.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Robotics Industry Atlas: the robotics industry, taken apart">
-  <meta name="twitter:description" content="103 robots in 3D, who makes their parts, who buys them and who funds the companies. Free, with sources.">
+  <meta name="twitter:description" content="127 robots in 3D, who makes their parts, who buys them and who funds the companies. Free, with sources.">
   <meta name="twitter:image" content="https://raisable.vc/robotics/assets/img/atlas-og.jpg">
   <meta name="theme-color" content="#0A2621">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A2621'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='19' font-weight='700' fill='%2300BD97' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
@@ -72,7 +72,7 @@
   </script>
   <link rel="stylesheet" href="../assets/css/style.css?v=r4">
   <link rel="stylesheet" href="../assets/css/robotics.css?v=r5">
-  <link rel="stylesheet" href="../assets/css/atlas.css?v=04fba4a6">
+  <link rel="stylesheet" href="../assets/css/atlas.css?v=f90cc44b">
 </head>
 <body class="atlas-page">
   <a class="skip-link" href="#robots" data-jump="atlas">Skip to the atlas</a>
@@ -104,9 +104,10 @@
       </div>
       <div class="whatis" id="whatis">
         <h1>Who makes what in robotics</h1>
-        <p>A free atlas of 103 robots and 512 companies, built from public sources. Pick a robot to see what is inside, who supplies each part, what it costs and who already uses it.</p>
+        <p>A free atlas of 127 robots and 530 companies, built from public sources. Pick a robot to see what is inside, who supplies each part, what it costs and who already uses it.</p>
       </div>
       <div class="shelf rail env" id="shelf"><nav class="subs" id="subs" data-keep="subs" aria-label="Hardware"><div class="eg" role="group" aria-label="Environments"><h2>Environments</h2><div><a href="#robots-factory" aria-current="page"><i><img src="../assets/img/atlas/n-factory.webp" width="200" height="150" alt=""></i><span>Factory</span></a><a href="#robots-warehouse"><i><img src="../assets/img/atlas/n-warehouse.webp" width="200" height="150" alt=""></i><span>Warehouse</span></a><a href="#robots-home"><i><img src="../assets/img/atlas/n-home.webp" width="200" height="150" alt=""></i><span>Home</span></a><a href="#robots-lab"><i><img src="../assets/img/atlas/n-lab.webp" width="200" height="150" alt=""></i><span>Lab</span></a><a href="#robots-plant"><i><img src="../assets/img/atlas/n-plant.webp" width="200" height="150" alt=""></i><span>Industrial</span></a><a href="#robots-street"><i><img src="../assets/img/atlas/n-street.webp" width="200" height="150" alt=""></i><span>Street</span></a><a href="#robots-air"><i><img src="../assets/img/atlas/n-air.webp" width="200" height="150" alt=""></i><span>Air</span></a></div></div><div class="eg" role="group" aria-label="Up close"><h2>Up close</h2><div><a href="#hands"><i><img src="../assets/img/atlas/n-hands.webp" width="200" height="150" alt=""></i><span>Hands</span></a><a href="#parts"><i><img src="../assets/img/atlas/n-parts.webp" width="200" height="150" alt=""></i><span>Parts</span></a></div></div></nav></div>
+      <nav class="ftypes" id="kinds" aria-label="Type of factory"><h2>Type of factory</h2><div><a href="#robots-factory-auto" aria-current="true">Automotive <small>13</small></a><a href="#robots-factory-chips">Boards and chips <small>9</small></a><a href="#robots-factory-servers">Data centers <small>7</small></a><a href="#robots-factory-metal">Metal and machinery <small>7</small></a><a href="#robots-factory-food">Food <small>5</small></a></div><p>Welding and painting went to robots long ago. Final assembly is still mostly manual, and humanoids are on trial sorting parts for it. Car makers and their suppliers added a record 138,429 robots in 2025.</p></nav>
       <div class="lab scene" id="lab">
         <div class="stage" id="stage">
           <canvas id="gl" tabindex="0"></canvas>
@@ -150,9 +151,9 @@
     <section class="at-about" id="about">
       <div class="at-wrap">
         <h2>How we check it</h2>
-        <p class="at-count">103 robots in 3D, 512 companies, 238 deployments and contracts. Free to use.</p>
+        <p class="at-count">127 robots in 3D, 530 companies, 241 deployments and contracts. Free to use.</p>
         <div class="at-notes">
-          <p><strong>Where the data comes from.</strong> Company pages, press releases, filings, stores and press reports, read in full on 23 December 2026. News and new rounds were last updated on 23 December 2026. Every claim links to its source. “Press report” means the maker has not confirmed it.</p>
+          <p><strong>Where the data comes from.</strong> Company pages, press releases, filings, stores and press reports, read in full on 23 and 24 December 2026. News and new rounds were last updated on 23 December 2026. Every claim links to its source. “Press report” means the maker has not confirmed it.</p>
           <p><strong>What can be wrong.</strong> Suppliers, prices and rounds change, and some amounts are converted from other currencies. Budget figures are our estimates. Check the source before you act on a number.</p>
           <p><strong>Which startups get in.</strong> We list a startup once it has raised a round and at least one investor is named on a public page. Makers of the robots and parts shown here are listed for their products.</p>
           <p><strong>Who makes it.</strong> Raisable. We run robotics events in Silicon Valley for founders, corporate teams and investors. A person reads every suggestion before it goes live.</p>
@@ -162,7 +163,7 @@
           <p><strong>Is your company here?</strong> <button type="button" class="at-link" data-suggest="error">Tell us what to correct</button> or write to <a href="mailto:og@raisable.vc">og@raisable.vc</a>.</p>
         </div>
         <details class="at-list">
-          <summary>All 512 companies as a list</summary>
+          <summary>All 530 companies as a list</summary>
           <h3>GPU cloud and storage</h3><p>Lambda, CoreWeave, Crusoe, Together AI, Fireworks AI, Modal, Runpod, VAST Data, WEKA, Fluidstack, Nebius, Nscale, Baseten, General Compute, Netris, hosted.ai, Tigris Data</p>
           <h3>Onboard compute</h3><p>NVIDIA, Qualcomm, AMD, Intel, Ambarella, Hailo, SiMa.ai, Axelera AI, Tenstorrent, Blaize, DEEPX, MemryX, EdgeCortix, Ubitium, Embedd, HrdWyr, Efficient Computer</p>
           <h3>Sensors</h3><p>RealSense, Ouster, TDK, Hesai, RoboSense, Innoviz, Aeva, AEye, Prophesee, SiLC Technologies, Voyant Photonics, Blickfeld, Lumotive, Stereolabs, Lute, Synapse Semiconductor, TacnIQ.ai, Tacta Systems, Luxonis, Algorized</p>
@@ -172,11 +173,11 @@
           <h3>Robot models</h3><p>Physical Intelligence, Skild AI, Generalist, Genesis AI, RLWRLD, DYNA Robotics, Sunday, Mentee Robotics, FieldAI, Waabi, Mind Robotics, Rhoda AI, Sereact, Luma AI, AMI Labs, Shengshu, Runway, VAST, General Intuition, GigaAI, Decart, Odyssey, Manifold AI, Embo, Veeda AI, Dream Labs, Moonlake AI, SpAItial, Wayve, Memories.ai, Eka Robotics, Reflection Robotics, X Square Robot, Spirit AI, Flexion, Machenta, Enigma, Acumino, Persim Labs</p>
           <h3>Tools and fleet operations</h3><p>Foxglove, Rerun, Formant, InOrbit, Viam, Intrinsic, Realtime Robotics, Wandelbots, Apex.AI, Cogniteam, Freedom Robotics, Olis Robotics, Energy Robotics, Alloy Robotics, Axidium Labs, General Instinct, Lincode Labs, Miru, World Mechanics, Destro AI, Kyber</p>
           <h3>Humanoids and platforms</h3><p>Figure, Walden Robotics, Agility Robotics, Apptronik, 1X, Unitree, UBTECH, Boston Dynamics, Sanctuary AI, Fourier, NEURA Robotics, Galbot, AgiBot, Robot Era, Avatar Robotics, Dexmate, Feather Robotics, Maven Robotics, Noble Machines, Persona AI, RoboForce, Humanoid, Agile Robots, The Bot Company, AI² Robotics, LimX Dynamics, EngineAI, Galaxea AI, Minerva Humanoids, Anvil Robotics</p>
-          <h3>Manipulation</h3><p>Dexterity, Mujin, Pickle Robot, Ambi Robotics, Chef Robotics, mimic, RightHand Robotics, Plus One Robotics, Berkshire Grey, OSARO, Nomagic, Mech-Mind, XYZ Robotics, Anyware Robotics, Coop, Danu Robotics, Gobano Robotics, Jacobi Robotics, Pivot Robotics, Posha, Shepherd Robotics, Shiraz AI, Trener Robotics, Ultra, Verne Robotics, Weave Robotics, MMI, Distalmotion, Loombotic, Theker</p>
+          <h3>Manipulation</h3><p>Dexterity, Mujin, Pickle Robot, Ambi Robotics, Chef Robotics, mimic, RightHand Robotics, Plus One Robotics, Berkshire Grey, OSARO, Nomagic, Mech-Mind, XYZ Robotics, Anyware Robotics, Coop, Danu Robotics, Gobano Robotics, Jacobi Robotics, Pivot Robotics, Posha, Shepherd Robotics, Shiraz AI, Trener Robotics, Ultra, Verne Robotics, Weave Robotics, Nosh Robotics, Syncere, Inbolt, Watney, MMI, Distalmotion, Loombotic, Theker</p>
           <h3>Warehouse mobility</h3><p>Locus Robotics, Exotec, Geek+, GreyOrange, Symbotic, Seegrid, Vecna Robotics, Brightpick, Robust.AI, Slip Robotics, Dexory, Gideon, Verity, Deus Robotics, MUSE, Collaborative Robotics (Cobot), Nimble, Aformic, UNIT AI, Cytronic, ANSCER Robotics</p>
-          <h3>Field robotics</h3><p>Zipline, Skydio, ANYbotics, Gecko Robotics, Carbon Robotics, Aigen, Built Robotics, Dusty Robotics, Bedrock Robotics, Serve Robotics, Burro, Gatik, Voliro, Aseon Labs, Cosmic Robotics, Deep Forestry, DeepAgro, DIDEN Robotics, Hivebotics, IUNU, Libra Robotics, Nines, Odin Dynamics, Proprio Robotics, Tensorfield Agriculture, TerraFirma, Vibe Robotics, Shield AI, Saronic, UFORCE, Nuro, Pudu Robotics, Humble Robotics, Waymo, Nomadic, Crewline AI, All3, Upside Robotics, Overland AI</p>
+          <h3>Field robotics</h3><p>Zipline, Skydio, ANYbotics, Gecko Robotics, Carbon Robotics, Aigen, Built Robotics, Dusty Robotics, Bedrock Robotics, Serve Robotics, Burro, Gatik, Voliro, Aseon Labs, Cosmic Robotics, Deep Forestry, DeepAgro, DIDEN Robotics, Hivebotics, IUNU, Libra Robotics, Nines, Odin Dynamics, Proprio Robotics, Tensorfield Agriculture, TerraFirma, Vibe Robotics, Yarbo, August Robotics, ugo, Shield AI, Saronic, UFORCE, Nuro, Pudu Robotics, Humble Robotics, Waymo, Nomadic, Crewline AI, All3, Upside Robotics, Overland AI</p>
           <h3>Integration and rental</h3><p>Formic, RobCo, Bright Machines, GrayMatter Robotics, Path Robotics, Vention, Standard Bots, Bastian Solutions, Dematic, FORTNA, SVT Robotics, Universal Robots, Addverb, Dead Reckoning, DeepAware AI, Deploy, Foundry Robotics, Medra, Sancho, Senra Systems, Xook, Tutor Intelligence, Strive Robotics, NEOintralogistics</p>
-          <h3>Makers of robots</h3><p>FANUC, ABB Robotics, Yaskawa, Estun Automation, Epson, Güdel, Dürr, MiR, Techman Robot, KUKA, Machina Labs, XPeng, AutoStore, Hai Robotics, Amazon Robotics, Corvus Robotics, Roborock, iRobot, Matic, Ecovacs, Husqvarna, Mammotion, Aiper, Hello Robot, Enabot, Opentrons, Hamilton, Tecan, Franka Robotics, UFACTORY, Trossen Robotics, Hugging Face (LeRobot), sold assembled by Seeed Studio, Automata, Kinova, I2RT Robotics, Enactic, Flyability, Percepto, ExRobotics, Hilti, Square Robot, Oceaneering, DEEP Robotics, Zoox, Tesla, Baidu, Pony.ai, WeRide, Starship Technologies, Coco Robotics, Avride, Neolix, Knightscope, Trombia Technologies, Wing, Amazon Prime Air, Matternet, Manna, Flytrex, Meituan, DJI, XAG, Quantum Systems, EHang, Joby Aviation</p>
+          <h3>Makers of robots</h3><p>FANUC, ABB Robotics, Yaskawa, Estun Automation, Epson, Güdel, Dürr, MiR, Techman Robot, KUKA, Machina Labs, XPeng, Hyundai Wia, FUJI, Besi, Muratec, Brooks Automation, DEWALT, NAVER, Scott Technology, Stäubli, AutoStore, Hai Robotics, Amazon Robotics, Corvus Robotics, Haier, Tineco, Roborock, iRobot, Matic, Ecovacs, Husqvarna, Mammotion, Aiper, Hello Robot, Enabot, Opentrons, Hamilton, Tecan, Franka Robotics, UFACTORY, Trossen Robotics, Hugging Face (LeRobot), sold assembled by Seeed Studio, Automata, Kinova, I2RT Robotics, Enactic, Flyability, Percepto, ExRobotics, Hilti, Square Robot, Oceaneering, DEEP Robotics, Zoox, Tesla, Baidu, Pony.ai, WeRide, Starship Technologies, Coco Robotics, Avride, Neolix, Knightscope, Trombia Technologies, Wing, Amazon Prime Air, Matternet, Manna, Flytrex, Meituan, DJI, XAG, Quantum Systems, EHang, Joby Aviation</p>
           <h3>Makers of robot hands</h3><p>Tesollo, WUJI Tech, Carnegie Mellon University, ORCA Dexterity, BrainCo, ROBOTERA, Pollen Robotics, New York University, PaXini, qb robotics</p>
           <h3>Makers of parts</h3><p>Samsung SDI, Panasonic Energy, Molicel (E-One Moli Energy), Murata, EVE Energy, BAK Battery, Ultralife (with Accutronics), LG Energy Solution, CATL, Amprius, Nyobolt, Custom Power, KULR Technology, WiBotic, Wiferion (PULS), Delta Electronics, Flux Power, Green Cubes Technology, Electrovaya, Grepow (Tattu), Bioenno Power, Orion BMS (Ewert Energy Systems), Enepaq (formerly Energus), Inventus Power, Epec, Ufine Battery, Large Power (Large Battery), CM Batteries (CMB), Dan-Tech Energy, RRC power solutions, Discover Battery, Raspberry Pi, Qualcomm IQ10, Orbbec, LG Innotek, Teledyne FLIR, Basler, Leopard Imaging, e-con Systems, Livox, VectorNav, Xsens (Movella), ASENSING, Adafruit, HiPNUC, Bosch Sensortec, Analog Devices, MicroStrain by HBK, Infineon, RLS (Renishaw), Monolithic Power Systems, HEIDENHAIN, Damiao, Harmonic Drive, ROBOTIS, RobStride, CubeMars, MyActuator, mjbots, SteadyWin, Westwood Robotics, ENCOS, High Torque Robotics, LeaderDrive, ZeroErr, Feetech, HEBI Robotics, TQ-RoboDrive, ODrive Robotics, Synapticon, Schaeffler, Sanhua, Tuopu Group, Dunkermotoren (Ametek), Unusual Machines, Kinco, DFRobot, ebm-papst, Bosch Rexroth, T-Motor, LEAP Hand, Dexcel Robotics, DexRobot, OYMotion, RUKA (NYU), XELA Robotics, Loomia, Bota Systems, GelSight, Contactile, PPS, ATI Industrial Automation, Jabil, Magna, Zollner Elektronik, Flex, Bosch, Sanmina, Foxconn, Protolabs, Xometry, Fictiv (MISUMI), Teltonika, FORT Robotics, Doodle Labs, Rajant, Quectel, Hologram, Moxa, Peplink</p>
         </details>
@@ -369,8 +370,8 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous" defer></script>
   <script src="../assets/js/main.js?v=r3" defer></script>
   <script src="../assets/js/atlas-forms.js?v=5db45c02" defer></script>
-  <script src="../assets/js/atlas-3d.js?v=43bf6b7a" defer></script>
-  <script src="../assets/js/atlas-data.js?v=eac4a5aa" defer></script>
-  <script src="../assets/js/atlas.js?v=cf950525" defer></script>
+  <script src="../assets/js/atlas-3d.js?v=6089d534" defer></script>
+  <script src="../assets/js/atlas-data.js?v=40ba0c9f" defer></script>
+  <script src="../assets/js/atlas.js?v=1b321f60" defer></script>
 </body>
 </html>

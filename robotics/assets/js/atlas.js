@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id);
 /* the build for raisable.vc turns this on: English only, feedback form, no language switch */
 const SITE = true;
-const S = { lang: 'uk', tab: 'robots', robot: 'figure', part: null, comp: 'actuator', sub: null, ex: 0, model: null, who: null, bench: 'table30', br: 'program', layer: 7, tour: -1, q: '', cl: 0, cp: '', mp: 'battery', il: 7, bc: '', ck: '', clay: 0, cn: 40, cm: 40, cs: 'new', nk: '', tq: '', view: 's', sec: 'factory', xr: null, hand: 'shadow', grasp: 'open', hp: null, hv: 'all', sl: 0, sv: 'map', cat: '', bcat: '', hz: 12, place: 'us', own: {}, openK: ['C'], inv: '', hide: false, open: [], quiz: null, term: null };
+const S = { lang: 'uk', tab: 'robots', robot: 'figure', part: null, comp: 'actuator', sub: null, ex: 0, model: null, who: null, bench: 'table30', br: 'program', layer: 7, tour: -1, q: '', cl: 0, cp: '', mp: 'battery', il: 7, bc: '', ck: '', clay: 0, cn: 40, cm: 40, cs: 'new', nk: '', tq: '', view: 's', sec: 'factory', ft: Object.keys(FACTORIES)[0], xr: null, hand: 'shadow', grasp: 'open', hp: null, hv: 'all', sl: 0, sv: 'map', cat: '', bcat: '', hz: 12, place: 'us', own: {}, openK: ['C'], inv: '', hide: false, open: [], quiz: null, term: null };
 const TABS = [['robots', 0, 'Robots'], ['hands', 0, 'Hands'], ['parts', 0, 'Parts'], ['layers', 0, 'Layers'], ['models', 0, 'AI models'], ['companies', 0, 'Directory'], ['suppliers', 0, 'Suppliers'], ['contracts', 0, 'Contracts'], ['investors', 0, 'Investors'], ['startup', 0, 'Startup budget'], ['lean', 0, 'Lean start'], ['terms', 0, 'Glossary'], ['news', 0, 'News']];
 /* the top menu: six blocks that are always in view. A block with several sections shows them in the row below */
 const NAV = [[[0, 'Hardware'], ['robots', 'hands', 'parts']], ['layers'], ['models'], [[0, 'Companies'], ['companies', 'suppliers', 'contracts', 'investors']], [[0, 'Startup budget'], ['startup', 'lean']], ['terms'], ['news']];
@@ -14,6 +14,11 @@ const TONE = SITE ? [['#dcebe4', '#f3f9f6']] : [['#e3dfee', '#f5f3fa'], ['#1f1c2
 const VIEW = { ur: { az: -1.15 }, zipline: { zoom: .72 } };
 const R = Object.fromEntries(ROBOTS.map(r => [r.id, r])), C = Object.fromEntries(COMPS.map(c => [c.id, c])), M = Object.fromEntries(MODELS.map(m => [m.id, m]));
 const SX = Object.fromEntries(Object.entries(SECTORS).map(([p, a]) => [p, Object.fromEntries(a.map(x => [x.id, x]))])), xrob = () => SX[S.sec][S.xr];
+/* a factory comes in several types, each with a scene and a row of robots of its own; every other place has one */
+const hall = () => S.sec === 'factory' ? S.ft : S.sec, sceneOf = id => FACTORIES[id] || SECTOR_INFO[id], secOf = id => FACTORIES[id] ? 'factory' : id;
+const rowOf = id => FACTORIES[id] ? FACTORIES[id].r.filter(i => SX.factory[i]).map(i => SX.factory[i]) : SECTORS[id], mainsOf = id => ORDER.filter(i => FACTORIES[id] ? FACTORIES[id].r.includes(i) : R[i].place === id);
+const hallHash = () => `robots-${S.sec}${S.sec === 'factory' ? '-' + S.ft : ''}`, hallName = () => X(S.sec === 'factory' ? FACTORIES[S.ft].n : PLACES[S.sec]);
+const toHall = id => { if (!FACTORIES[S.ft].r.includes(id)) S.ft = Object.keys(FACTORIES).find(f => FACTORIES[f].r.includes(id)) || S.ft; };
 /* pictures of the layers: files on the site, inside the page in the private version */
 const layPic = k => SITE ? `../assets/img/atlas/${k}.webp` : LAYER_PICS[k];
 const CO = new Set(COMPANIES.map(c => c[0]));
@@ -53,14 +58,13 @@ const WIDE = 560;   /* narrower stages show only the selected label */
 let stage = null, bots = {}, thumbs = {}, layoutDue = false, tags = [], shown = '';
 try { stage = new Stage($('gl'), $('stage'), onPick); } catch (e) { console.warn('3D is unavailable', e); }
 const is3D = () => S.tab === 'robots' || S.tab === 'parts' || S.tab === 'hands';
-const FIG3 = { r: id => ROBOT_3D[id](), t: id => T3[id](), s: id => SCENE_3D(SECTOR_INFO[id].s.map(i => [i, SX[id][i].shape])), c: id => PART_3D[id](), h: id => HAND_3D(H[id].fig) };
+const FIG3 = { r: id => ROBOT_3D[id](), t: id => T3[id](), s: id => SCENE_3D(sceneOf(id).s.map(i => [i, SX[secOf(id)][i].shape])), c: id => PART_3D[id](), h: id => HAND_3D(H[id].fig) };
 const build = (k, id) => bots[k + id] ||= FIG3[k](id);
 /* what stands on the stage: r a robot in detail, t a robot shown by its type, s a whole sector, c a component */
-const cur = () => S.tab === 'parts' ? ['c', S.comp] : S.tab === 'hands' ? ['h', S.hand] : S.view === 's' ? ['s', S.sec] : S.view === 't' ? ['t', xrob().shape] : ['r', S.robot];
+const cur = () => S.tab === 'parts' ? ['c', S.comp] : S.tab === 'hands' ? ['h', S.hand] : S.view === 's' ? ['s', hall()] : S.view === 't' ? ['t', xrob().shape] : ['r', S.robot];
 const typeKeys = sh => { const b = build('t', sh); return Object.keys(PARTS).filter(k => b.anchor[k]); };
-const keysNow = () => { const [k, id] = cur(); return k === 'c' ? Object.keys(C[id].sub) : k === 'h' ? handKeys(id) : k === 's' ? SECTOR_INFO[id].s : k === 't' ? typeKeys(id) : Object.keys(R[id].parts); };
+const keysNow = () => { const [k, id] = cur(); return k === 'c' ? Object.keys(C[id].sub) : k === 'h' ? handKeys(id) : k === 's' ? sceneOf(id).s : k === 't' ? typeKeys(id) : Object.keys(R[id].parts); };
 const selNow = () => S.tab === 'robots' ? S.part : S.tab === 'hands' ? S.hp : S.sub;
-const placeNow = () => S.sec || R[S.robot].place;
 const tone = () => TONE[+dark()][0];
 
 function show(force) {
@@ -68,8 +72,8 @@ function show(force) {
   TONE[+dark()].forEach((c, i) => document.querySelector('main,.atlas').style.setProperty(i ? '--tone2' : '--tone', c));
   if (!stage || (k === shown && !force)) return;
   shown = k; ACCENT.set(SITE ? '#00a383' : dark() ? '#6f82ff' : '#1f35ff');
-  const bot = build(kd, id), v = kd === 'h' ? { az: -.62, el: .14 } : kd === 'c' ? C[id] : kd === 'r' ? VIEW[id] || {} : kd === 's' ? { az: .3, zoom: { factory: .87, warehouse: .98, home: .88, lab: .92, plant: .86, street: 1, air: .85 }[id], el: .34, far: { factory: .08, warehouse: .08, lab: .2, home: .12, air: .26 }[id] || .18 } : { zoom: .95 };
-  const set = kd === 's' ? makeSet(placeNow(), tone(), dark() ? .5 : .42) : null; if (set) { set.scale.setScalar(1.45); set.position.z = -1.1; }
+  const bot = build(kd, id), v = kd === 'h' ? { az: -.62, el: .14 } : kd === 'c' ? C[id] : kd === 'r' ? VIEW[id] || {} : kd === 's' ? { az: .3, zoom: { warehouse: .98, home: .88, lab: .92, plant: .86, street: 1, air: .85 }[id] || .87, el: .34, far: { warehouse: .08, lab: .2, home: .12, air: .26, plant: .18, street: .18 }[id] || .08 } : { zoom: .95 };
+  const set = kd === 's' ? makeSet(id, tone(), dark() ? .5 : .42) : null; if (set) { set.scale.setScalar(1.45); set.position.z = -1.1; }
   if (kd === 'h') bot.pose(S.grasp, true);
   stage.resize(); insets();
   stage.show(bot, keysNow().filter(x => bot.anchor[x]), { set, zoom: v.zoom || (kd === 'r' ? .88 : 1), az: v.az, el: v.el, far: v.far, anim: true, ex: S.ex, spread: kd === 'c', still: kd === 'h', wide: kd === 's', sun: kd === 'h' && [-1.5, 5.4, 2.7] });
@@ -90,7 +94,7 @@ function insets(reset) {
   if (!stage) return;
   const q = $('stage').getBoundingClientRect(), wide = beside(), h = $('head'), hb = h.offsetTop + h.offsetHeight;
   const over = wide && innerWidth < 1180, scn = $('lab').classList.contains('scene');
-  const lab = $('lab').style; lab.setProperty('--th', $('tray').offsetHeight + 'px'); lab.setProperty('--sh', $('shelf').offsetHeight + (SITE ? $('whatis').offsetHeight : 0) + 'px');
+  const lab = $('lab').style; lab.setProperty('--th', $('tray').offsetHeight + 'px'); lab.setProperty('--sh', $('shelf').offsetHeight + $('kinds').offsetHeight + (SITE ? $('whatis').offsetHeight : 0) + 'px');
   if (wide) { const t = $('tray').getBoundingClientRect(), p = $('panel').getBoundingClientRect(), l = t.left - q.left; free = { l, r: scn ? l : q.right - p.left + 20, b: q.bottom - t.top, t: over && !scn ? 16 : 74, rb: over && !scn ? 54 : 0 }; } else { const e = h.offsetLeft; free = desk() ? { l: e, r: e, b: 12, t: 24, rb: 54 } : { l: e, r: e, b: 12, t: 86, rb: S.tab === 'hands' ? 54 : 0 }; }
   if (!wide && !scn && q.width - free.l - free.r >= WIDE) free.rb = 52;   /* the buttons lie in the lower right corner, under the labels */
   free.w = q.width - free.l - free.r; $('stage').classList.toggle('narrow', narrow());
@@ -139,7 +143,7 @@ if (stage) {
   for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, () => { if (sliding) { sliding = false; stage.dirty = Math.max(stage.dirty, 6); } }, true);
   $('gl').style.touchAction = 'pan-y';   /* a vertical swipe scrolls the page, a sideways one turns the robot */
   stage.ctl.addEventListener('end', () => { layoutDue = true; });
-  { const o = new ResizeObserver(() => { insets(); layoutDue = true; stage.dirty = 6; }); for (const i of ['stage', 'tray', 'head', 'shelf', 'panel']) o.observe($(i)); }
+  { const o = new ResizeObserver(() => { insets(); layoutDue = true; stage.dirty = 6; }); for (const i of ['stage', 'tray', 'head', 'shelf', 'kinds', 'panel']) o.observe($(i)); }
   new IntersectionObserver(e => { stage.inView = e[0].isIntersecting; stage.on = is3D() && stage.inView; if (stage.on) stage.dirty = 6; }).observe($('stage'));
 }
 const slide = v => { const e = $('ex'); if (e) { e.value = v * 100; e.style.setProperty('--v', v * 100 + '%'); } };
@@ -165,6 +169,9 @@ function pick(k) {
 }
 
 /* labels with leader lines */
+let headBox = null;   /* right edge and bottom of the headline block */
+/* a left line that would cut through the headline block first runs level below it, then turns up */
+const bend = (b, m, x, y) => { if (!headBox) return b; const [r, h] = headBox; return b < r && r < x - 8 && m > h && m + (y - m) * (r - b) / (x - b) < h ? r : b; };
 function drawTags() {
   closer();
   const quiz = !!S.quiz, bot = stage && stage.bot;
@@ -198,7 +205,7 @@ function placeTags() {
   for (const t of on) { spot(t); t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; }
   if (slim()) { const t = on.find(t => t.k === selNow()); if (t) { t.side = 2; move(t, free.l, H - free.b - 10 - t.h); } return drawLines(); }
   const mid = on.reduce((a, t) => a + t.p[0], 0) / on.length, half = Math.ceil(on.length / 2), byX = [...on].sort((a, b) => a.p[0] - b.p[0]);
-  const hd = $('head'), hb = hd.offsetTop + hd.offsetHeight; let lf, rt;
+  const hd = $('head'), hb = hd.offsetTop + hd.offsetHeight; let lf, rt; headBox = insets.tw ? [hd.offsetLeft + insets.tw + 6, hb] : null;
   if (bot.sides && !stage.touched) { const flip = +(bot.name === 'hook'); lf = on.filter(t => bot.sides[t.k] === flip); rt = on.filter(t => bot.sides[t.k] !== flip); }
   else {
     const nl = clampN(byX.filter(t => t.p[0] < mid).length, on.length - half - 1, half + 1); lf = byX.slice(0, nl); rt = byX.slice(nl);
@@ -311,7 +318,7 @@ function drawLines() {
     const p = t.off ? null : stage.point(t.k); t.g.style.visibility = p ? '' : 'hidden'; if (!p) continue;
     const [x, y] = stage.project(p); let d;
     if (t.side === 2) d = `M${t.x + 24} ${t.y}L${x} ${y}`;
-    else { const a = t.side ? t.x + 2 : t.x + t.w - 2, e = narrow() ? 6 : 18, b = a + (t.side ? -e : e), m = t.y + t.h / 2; d = `M${a} ${m}H${b}L${x} ${y}`; }
+    else { const a = t.side ? t.x + 2 : t.x + t.w - 2, e = narrow() ? 6 : 18, b = a + (t.side ? -e : e), m = t.y + t.h / 2; d = `M${a} ${m}H${t.side ? b : bend(b, m, x, y)}L${x} ${y}`; }
     t.g.firstChild.setAttribute('d', d); t.g.lastChild.setAttribute('cx', x); t.g.lastChild.setAttribute('cy', y);
   }
 }
@@ -350,15 +357,16 @@ function makeThumbs() {
 /* the headline is the control: its last word falls apart with the robot */
 const AP = [[0, .02, -4], [1, -.07, 5], [2, .05, -6], [3, -.05, 4], [4, .07, 7], [5, -.03, -5], [6, .05, 6]];
 const apart = w => `<span class="ap">${[...w].map((c, i) => `<i style="--i:${AP[i][0]};--y:${AP[i][1]};--r:${AP[i][2]}">${c}</i>`).join('')}</span>`;
-const SAY = { factory: [0, 'a factory'], warehouse: [0, 'a warehouse'], home: [0, 'a home'], lab: [0, 'a lab'], plant: [0, 'a job site'], street: [0, 'a street'], air: [0, 'the sky'] };
-const INSIDE = { factory: [0, 'Robots in a factory'], warehouse: [0, 'Robots in a warehouse'], home: [0, 'Robots at home'], lab: [0, 'Robots in a lab'], plant: [0, 'Robots on a job site'], street: [0, 'Robots on the street'], air: [0, 'Robots in the air'] };
+const SAY = { warehouse: [0, 'a warehouse'], home: [0, 'a home'], lab: [0, 'a lab'], plant: [0, 'a job site'], street: [0, 'a street'], air: [0, 'the sky'] };
+const INSIDE = { warehouse: [0, 'Robots in a warehouse'], home: [0, 'Robots at home'], lab: [0, 'Robots in a lab'], plant: [0, 'Robots on a job site'], street: [0, 'Robots on the street'], air: [0, 'Robots in the air'] };
+const whole = n => esc(n).replace(/[^\s\u00a0]*-[^\s\u00a0]*/g, '<span style="white-space:nowrap">$&</span>');   /* a model number does not break at its hyphen */
 function headline(n) {
   if (!stage || n.length > 17) return `<h1>${esc(n)}</h1>`;
-  return `<h1 aria-label="${esc((`Take ${n} apart`))}"><span aria-hidden="true">${(`Take ${esc(n)} ${apart('apart.')}`)}</span></h1>`;
+  return `<h1 aria-label="${esc((`Take ${n} apart`))}"><span aria-hidden="true">${(`Take ${whole(n)} ${apart('apart.')}`)}</span></h1>`;
 }
 function drawStage() {
-  const rob = S.tab === 'robots', r = R[S.robot], c = C[S.comp], kd = cur()[0], x = kd === 't' && xrob(), mains = p => ORDER.filter(i => R[i].place === p);
-  const nm = kd === 's' ? T(stage ? SAY[S.sec] : PLACES[S.sec]) : kd === 'r' ? r.name.replace(' + 2F-85', '') : x ? T(x.n) : kd === 'h' ? T(H[S.hand].name) : T(c.n), asked = rob && nm.length <= 17;
+  const rob = S.tab === 'robots', r = R[S.robot], c = C[S.comp], kd = cur()[0], x = kd === 't' && xrob();
+  const nm = kd === 's' ? T(stage ? sceneOf(hall()).say || SAY[S.sec] : sceneOf(hall()).n || PLACES[S.sec]) : kd === 'r' ? r.name.replace(' + 2F-85', '') : x ? T(x.n) : kd === 'h' ? T(H[S.hand].name) : T(c.n), asked = rob && nm.length <= 17;
   const take = stage ? `<label class="take"><span${asked ? ' class="asked"' : ''}>${('Take it apart')}</span><input type="range" id="ex" min="0" max="100" value="${S.ex * 100}" style="--v:${S.ex * 100}%" aria-label="${('Take it apart')}"></label>` : '';
   const under = kd === 's' ? '' : kd === 'r' ? ('See who makes every part.') : x ? `${('Typical shape')}: ${X(SHAPES[x.shape])}` : '';
   $('head').innerHTML = (rob ? headline(nm.replace(/ (\S{1,3})$/, '\u00a0$1')) : `<h1>${esc(nm)}</h1>`) + take + (under ? `<p${kd === 'r' ? ` class="hint${S.part ? ' wideonly' : ''}"` : ''}>${under}</p>` : '');
@@ -374,7 +382,8 @@ function drawStage() {
   const pk = $('picker'); pk.className = 'picker';
   if (kd === 'h') { pk.innerHTML = handPicker(bt); rails(); return makeThumbs(); }
   if (rob) {
-    pk.innerHTML = `<section>${kd === 's' ? `<h2>${X(INSIDE[S.sec])} <small>${SECTORS[S.sec].length + mains(S.sec).length}</small></h2>` : ''}<div>${SECTORS[S.sec].map(q => bt('t', q.shape, X(q.n), q.id === S.xr && kd === 't', 'xr', S.sec + '-' + q.id)).join('')}${mains(S.sec).map(rb).join('')}</div></section>`;
+    const h = hall(), a = rowOf(h), m = mainsOf(h), f = FACTORIES[h];
+    pk.innerHTML = `<section>${kd === 's' ? `<h2>${X(f ? f.in : INSIDE[h])} <small>${a.length + m.length}</small></h2>` : ''}<div>${a.map(q => bt('t', q.shape, X(q.n), q.id === S.xr && kd === 't', 'xr', S.sec + '-' + q.id)).join('')}${m.map(rb).join('')}</div></section>`;
   } else {
     pk.innerHTML = [4, 3, 2].map(l => { const a = COMPS.filter(c => c.layer === l); return `<section style="flex-grow:${a.length}"><h2>${X(LAYERS[l].n)}</h2><div>${a.map(c => bt('c', c.id, X(c.n), c.id === S.comp)).join('')}</div></section>`; }).join('');
   }
@@ -393,12 +402,12 @@ function drawPanel() {
 /* the third block of the screen: layers stand apart from the environment, and every plate opens the full screen */
 const layerRow = () => `<div class="lays-h"><div><h2>${('Layers')}</h2><p>${('What stands behind every robot, from training to care.')}</p></div><a class="btn alt" href="#layers">${(`See all ${Object.keys(LAYERS).length} layers`)}</a></div><nav class="stk" aria-label="${('Layers')}">${GROUPS.map((g, i) => `<a href="#layers-${g.l[0]}"><img src="${layPic('g' + i)}" width="640" height="372" alt=""><span>${X(g.n)}</span></a>`).join('')}</nav>`;
 function typePanel() {
-  const x = xrob(), a = SECTORS[S.sec], i = a.indexOf(x), nx = a[(i + 1) % a.length];
-  return `<button class="back" data-a="sector" data-v="${S.sec}">← ${X(PLACES[S.sec])}</button>
+  const x = xrob(), a = rowOf(hall()), i = a.indexOf(x), nx = a[(i + 1) % a.length];
+  return `<button class="back" data-a="sector" data-v="${hallHash().slice(7)}">← ${hallName()}</button>
   <section class="stack">${who1(X(x.n), `${esc(x.maker)}, ${esc(x.hq)}`)}<p>${X(x.does)}</p><p>${X(x.edge)}</p></section>
   <section class="stack"><h2>${('What it thinks with')}</h2><p><span class="badge ${x.brain === 'learned' ? 'own' : ''}">${X(BRAIN[x.brain].slice(0, 2))}</span></p><p>${X(x.bn)}</p></section>
   <section class="stack"><h2>${('Is it really at work')}</h2><p><span class="badge ${x.st === 'pilot' ? '' : 'own'}">${X(STATUS[x.st])}</span></p><p>${X(x.proof)}</p></section>
-  <section class="stack"><h2>${('Price')}</h2><p class="big">${x.usd ? '$' + num(x.usd, 0) : ('On request')}</p>${x.pn ? `<p>${X(x.pn)}</p>` : ''}<p class="sm">${src(x.src)}</p></section>
+  <section class="stack"><h2>${('Price')}</h2><p class="big">${x.usd ? '$' + num(x.usd, 0) : ('On request')}</p>${x.pn ? `<p>${X(x.pn)}</p>` : ''}<p class="sm">${src(x.src)}${x.src2 ? ', ' + src(x.src2, ('another')) : ''}</p></section>
   <section><h2>${('What such robots are made of')}</h2><ul class="rows">${typeKeys(x.shape).map(k => `<li><button data-a="part" data-v="${k}"><i class="dot"></i><b>${X(PARTS[k].n)}</b><em>${X(LAYERS[PARTS[k].layer].n)}</em></button></li>`).join('')}</ul></section>
   <div class="btns" style="margin:0"><button class="btn" data-a="xr" data-v="${S.sec}-${nx.id}">${('Next')}: ${X(nx.n)}</button></div>
   <p class="mut sm">${('The 3D figure shows the typical shape of such a robot, not this exact model. Its part suppliers are not collected here.')}</p>`;
@@ -418,7 +427,7 @@ function robotPanel() {
   ${modelCard(r)}
   <section><h2>${('Where it works')}</h2>${r.edge ? `<p style="margin-bottom:12px">${X(r.status)}</p>` : ''}<ul class="jobs">${r.works.map(w => `<li><div class="top"><b>${X(w[0])}</b><span class="badge ${w[3] === 'production' ? 'own' : ''}">${X(STG[w[3]])}</span></div><p>${X(w[2])}</p><p class="mut sm">${[X(w[1]), date(w[4])].filter(Boolean).join(', ')}. ${src(w[5])}</p></li>`).join('')}</ul></section>
   ${r.team && r.team.length ? `<section><h2>${('Team')}</h2><ul class="stack">${r.team.map(t => `<li><b>${X(t[0])}</b><br><span class="mut">${X(t[1])}</span></li>`).join('')}</ul></section>` : ''}
-  <div class="btns" style="margin:0"><button class="btn alt" data-a="sector" data-v="${r.place}">${X(PLACES[r.place])}: ${(`${SECTORS[r.place].length} more robots`)}</button></div>
+  <div class="btns" style="margin:0"><button class="btn alt" data-a="sector" data-v="${hallHash().slice(7)}">${hallName()}: ${(n => (`${n} more robots`))(rowOf(hall()).length + mainsOf(hall()).length - 1)}</button></div>
   <p class="mut sm">${('The 3D model is simplified: shaped after public photos, not the maker’s drawings. Facts checked 23 December 2026.')} ${src(r.src, ('Robot page'))}</p>`;
 }
 function partPanel() {
@@ -620,7 +629,7 @@ function draw() {
   const nm = id => X(TABS.find(t => t[0] === id).slice(1)), at = (id, on, v) => `href="#${id}"${on ? ` aria-current="${v}"` : ''}`, mine = NAV.find(g => g[1] && g[1].includes(S.tab));
   $('tabs').innerHTML = NAV.map(g => g.length < 2 ? `<a ${at(g[0], g[0] === S.tab, 'page')}>${nm(g[0])}</a>` : `<a ${at(g[1][0], g === mine, 'true')}>${X(g[0])}</a>`).join('');
   drawShelf(mine);
-  const scn = S.tab === 'robots' && S.view === 's' && !S.quiz; if (SITE) $('whatis').hidden = !scn; $('lab').className = 'lab' + (scn ? ' scene' : S.tab === 'hands' ? ' hands' : S.tab === 'parts' ? ' comps' : ''); $('lays').hidden = !scn; $('lays').innerHTML = scn ? layerRow() + newsRow() : ''; $('lab').hidden = !is3D(); $('page').hidden = is3D() && S.tab !== 'hands';
+  const scn = S.tab === 'robots' && S.view === 's' && !S.quiz; if (SITE) $('whatis').hidden = !scn; drawKinds(scn && S.sec === 'factory'); $('lab').className = 'lab' + (scn ? ' scene' : S.tab === 'hands' ? ' hands' : S.tab === 'parts' ? ' comps' : ''); $('lays').hidden = !scn; $('lays').innerHTML = scn ? layerRow() + newsRow() : ''; $('lab').hidden = !is3D(); $('page').hidden = is3D() && S.tab !== 'hands';
   if (stage) stage.on = is3D() && stage.inView !== false;
   if (is3D()) { $('page').innerHTML = S.tab === 'hands' ? handsPage() : ''; drawStage(); drawPanel(); if (stage) stage.resize(); show(); drawTags(); }
   else { $('page').innerHTML = PAGES[S.tab](); wireNet(); }
@@ -639,6 +648,11 @@ function drawShelf(mine) {
   const card = ([h, p, n, on, more, sep]) => `<a href="#${h}"${sep ? ' class="sep"' : ''}${on ? ' aria-current="page"' : ''}><i><img src="${layPic(p)}" width="200" height="150" alt=""></i><span>${X(n)}${more ? `<small>${more}</small>` : ''}</span></a>`;
   e.innerHTML = env ? [[('Environments'), a.slice(0, -2)], [('Up close'), a.slice(-2)]].map(([t, b]) => `<div class="eg" role="group" aria-label="${t}"><h2>${t}</h2><div>${b.map(card).join('')}</div></div>`).join('') : a.map(card).join('');
   rails();
+}
+/* the types of factories stand in plain view between the environments and the scene */
+function drawKinds(on) {
+  const e = $('kinds'); e.hidden = !on; if (!on) return;
+  e.innerHTML = `<h2>${('Type of factory')}</h2><div>${Object.entries(FACTORIES).map(([k, f]) => `<a href="#robots-factory-${k}"${k === S.ft ? ' aria-current="true"' : ''}>${X(f.n)} <small>${rowOf(k).length + mainsOf(k).length}</small></a>`).join('')}</div><p>${X(FACTORIES[S.ft].d)}${FACTORIES[S.ft].src ? ' ' + src(FACTORIES[S.ft].src) : ''}</p>`;
 }
 const CNT = {
   companies: () => { const n = coTotal(); return `${n} ${('companies')}`; }, suppliers: () => ('Who buys what'),
@@ -660,9 +674,9 @@ function save() {
   try { localStorage.setItem('atlas-lang', S.lang); } catch (e) { }
 }
 /* the place a reader is looking at, in words: goes into the feedback form */
-const where = () => { const t = TABS.find(t => t[0] === S.tab), p = selNow() && is3D() && cur()[0] !== 's' ? S.tab === 'parts' ? C[S.comp].sub[S.sub] : S.tab === 'hands' ? HPART[S.hp].n : PARTS[S.part].n : null; return [S.tab === 'companies' ? ('Companies') : (t[2]), S.tab === 'robots' ? S.view === 'r' ? R[S.robot].name : S.view === 't' ? T(xrob().n) : T(PLACES[S.sec]) : S.tab === 'hands' ? T(H[S.hand].name) : S.tab === 'parts' ? T(C[S.comp].n) : S.tab === 'companies' && S.cp ? T((S.cp === 'tdk' ? 'TDK' : MARKET[S.cp].n)) : S.tab === 'models' && S.model ? T(M[S.model].n) : S.tab === 'layers' ? T(LAYERS[S.layer].n) : S.tab === 'startup' && S.sl ? T(LAYERS[S.sl].n) : '', p ? T(p) : ''].filter(Boolean).join(', '); };
+const where = () => { const t = TABS.find(t => t[0] === S.tab), p = selNow() && is3D() && cur()[0] !== 's' ? S.tab === 'parts' ? C[S.comp].sub[S.sub] : S.tab === 'hands' ? HPART[S.hp].n : PARTS[S.part].n : null; return [S.tab === 'companies' ? ('Companies') : (t[2]), S.tab === 'robots' ? S.view === 'r' ? R[S.robot].name : S.view === 't' ? T(xrob().n) : T(PLACES[S.sec]) + (S.sec === 'factory' ? ', ' + T(FACTORIES[S.ft].n) : '') : S.tab === 'hands' ? T(H[S.hand].name) : S.tab === 'parts' ? T(C[S.comp].n) : S.tab === 'companies' && S.cp ? T((S.cp === 'tdk' ? 'TDK' : MARKET[S.cp].n)) : S.tab === 'models' && S.model ? T(M[S.model].n) : S.tab === 'layers' ? T(LAYERS[S.layer].n) : S.tab === 'startup' && S.sl ? T(LAYERS[S.sl].n) : '', p ? T(p) : ''].filter(Boolean).join(', '); };
 
-function hash() { return S.tab === 'robots' ? S.view === 's' ? `robots-${S.sec}` : S.view === 't' ? `robots-${S.sec}-${S.xr}` : `robots-${S.robot}${S.part ? '-' + S.part : ''}` : S.tab === 'parts' ? `parts-${S.comp}` : S.tab === 'hands' ? `hands-${S.hand}` : S.tab === 'startup' ? 'startup' + (S.sl ? `-${S.sl}${S.sv === 'map' ? '' : '-' + S.sv}` : '') : S.tab === 'models' ? 'models' + (S.model && !S.who ? '-' + S.model : '') : S.tab === 'layers' ? `layers-${S.layer}` : S.tab === 'companies' && S.cp ? `companies-${S.cp}` : S.tab; }
+function hash() { return S.tab === 'robots' ? S.view === 's' ? hallHash() : S.view === 't' ? `robots-${S.sec}-${S.xr}` : `robots-${S.robot}${S.part ? '-' + S.part : ''}` : S.tab === 'parts' ? `parts-${S.comp}` : S.tab === 'hands' ? `hands-${S.hand}` : S.tab === 'startup' ? 'startup' + (S.sl ? `-${S.sl}${S.sv === 'map' ? '' : '-' + S.sv}` : '') : S.tab === 'models' ? 'models' + (S.model && !S.who ? '-' + S.model : '') : S.tab === 'layers' ? `layers-${S.layer}` : S.tab === 'companies' && S.cp ? `companies-${S.cp}` : S.tab; }
 function setHash() { try { history.replaceState(null, '', '#' + hash()); } catch (e) { } }
 /* the page starts at the tab bar; on the site a header stands above it */
 const topY = () => SITE ? Math.round($('atlas').getBoundingClientRect().top + scrollY) : 0;
@@ -672,8 +686,8 @@ function route(first) {
   if (TABS.some(t => t[0] === tab)) {
     S.tab = tab; if (S.quiz) endQuiz();
     if (tab === 'robots') {
-      if (SX[a]) { S.sec = a; S.xr = SX[a][b] ? b : null; S.view = S.xr ? 't' : 's'; S.part = null; }
-      else if (R[a]) { S.view = 'r'; S.xr = null; S.robot = a; S.part = R[a].parts[b] ? b : null; S.sec = R[a].place; }
+      if (SX[a]) { S.sec = a; S.xr = SX[a][b] ? b : null; if (a === 'factory') { if (FACTORIES[b]) S.ft = b; else if (S.xr) toHall(b); } S.view = S.xr ? 't' : 's'; S.part = null; }
+      else if (R[a]) { S.view = 'r'; S.xr = null; S.robot = a; S.part = R[a].parts[b] ? b : null; S.sec = R[a].place; if (S.sec === 'factory') toHall(a); }
       else { S.view = 's'; S.xr = S.part = null; }                      /* no name in the address: the sector seen last */
     }
     if (tab === 'parts' && C[a] && a !== S.comp) { S.comp = a; S.sub = null; }
@@ -1176,7 +1190,7 @@ const MAKERS = (() => {
   for (const h of HANDS) add(h.maker, h.hq, 4, `hands-${h.id}`, h.name, h.edge, h.src);
   return m;
 })();
-const in3D = k => MAKERS[k] ? MAKERS[k].items.map(([h, n]) => `<a class="sm" href="#${h}">${X(n)}</a>`).join(', ') : '';
+const in3D = k => MAKERS[k] ? MAKERS[k].items.filter((x, i, a) => a.findIndex(y => T(y[1]) === T(x[1])) === i).map(([h, n]) => `<a class="sm" href="#${h}">${X(n)}</a>`).join(', ') : '';
 const MORE = Object.values(MAKERS).filter(m => !CO.has(m.n));
 const INMARKET = (() => { const o = {}; for (const k in MARKET) for (const r of MARKET[k].rows) (o[r.n] ||= []).push(k); return o; })();
 const COCOLS = [[0, 'Company', 19], [0, 'What it makes', 25], [0, 'Customers and deployments', 29], [0, 'Latest round', 17], [0, 'Links']];

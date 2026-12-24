@@ -15,7 +15,7 @@ let css = rd('src/style.css').split('\n').filter(l => !/^(:root|html|body)/.test
 const bad = css.match(/light-dark\([^)]*\)/g); if (bad) console.log('light-dark left', bad.length);
 fs.writeFileSync(OUT + 'assets/css/atlas.css', rd('src/site/site.css').trim() + '\n\n.atlas {\n' + rd('src/site/theme.css').trim() + '\n' + css.trim() + '\n' + rd('src/site/tail.css').trim() + '\n}\n');
 /* the page */
-const g = {}; new Function('g', J.data + ';Object.assign(g,{ROBOTS,SECTORS,HANDS,COMPANIES,LAYERS,MARKET,CODATA,BUYS,NEWS,NEWS_DATE})')(g);
+const g = {}; new Function('g', J.data + ';Object.assign(g,{ROBOTS,SECTORS,HANDS,COMPANIES,LAYERS,MARKET,CODATA,BUYS,NEWS,NEWS_DATE,FACTORIES})')(g);
 const en = x => Array.isArray(x) ? x[1] : x, esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const NICK = { 'Mobile Industrial Robots (Teradyne)': 'MiR', 'Figure AI': 'Figure', '1X Technologies': '1X', 'Sunday Robotics': 'Sunday' };
 const names = new Map(); const add = (n, k) => { n = NICK[n] || n; if (!names.has(n)) names.set(n, k); };
@@ -23,11 +23,12 @@ for (const c of g.COMPANIES) add(c[0], en(g.LAYERS[c[2]].n)); for (const p in g.
 for (const k in g.MARKET) for (const r of g.MARKET[k].rows) add(r.n, 'Makers of parts');
 const by = {}; for (const [n, k] of names) (by[k] ||= []).push(n);
 const list = Object.entries(by).map(([k, a]) => `<h3>${esc(k)}</h3><p>${a.map(esc).join(', ')}</p>`).join('\n          ');
-const deals = Object.values(g.CODATA).flatMap(v => v.dep || []).filter(d => !d.o).length, robots = g.ROBOTS.length + Object.values(g.SECTORS).flat().length;
+const deals = Object.values(g.CODATA).flatMap(v => v.dep || []).filter(d => !d.o).length, robots = new Set([...g.ROBOTS.map(r => en(r.maker) + en(r.name)), ...Object.values(g.SECTORS).flat().map(x => x.maker + en(x.n))]).size;
 const idx = rd(OUT + 'index.html'), ga = idx.slice(idx.indexOf('  <!-- Google Analytics (GA4)'), idx.indexOf('  <script type="application/ld+json">')).replace("content_group: 'robotics'", "content_group: 'robotics_atlas'").trimEnd();
 if (!ga.includes('robotics_atlas')) throw new Error('GA snippet not found');
 const long = s => new Date(s + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const V = { ROBOTS: robots, HANDS: g.HANDS.length, COMPANIES: names.size, DEALS: deals, DATE: '23 December 2026', ISO: g.NEWS_DATE, NEWS: long(g.NEWS_DATE), NEWSLIST: g.NEWS.map(n => `<li>${long(n.d)}. <a href="${esc(n.src)}" rel="noopener">${esc(en(n.t))}</a>. ${esc(en(n.w))}</li>`).join('\n          '), LIST: list, LAYERS: Object.values(g.LAYERS).map(l => `<option>${esc(en(l.n))}</option>`).join(''),
+const V = { ROBOTS: robots, HANDS: g.HANDS.length, COMPANIES: names.size, DEALS: deals, DATE: '23 and 24 December 2026', ISO: g.NEWS_DATE, NEWS: long(g.NEWS_DATE), NEWSLIST: g.NEWS.map(n => `<li>${long(n.d)}. <a href="${esc(n.src)}" rel="noopener">${esc(en(n.t))}</a>. ${esc(en(n.w))}</li>`).join('\n          '), LIST: list, LAYERS: Object.values(g.LAYERS).map(l => `<option>${esc(en(l.n))}</option>`).join(''),
+  KINDS: `<h2>Type of factory</h2><div>${Object.entries(g.FACTORIES).map(([k, f], i) => `<a href="#robots-factory-${k}"${i ? '' : ' aria-current="true"'}>${esc(en(f.n))} <small>${f.r.length}</small></a>`).join('')}</div><p>${esc(en(Object.values(g.FACTORIES)[0].d))}</p>`,
   THREE: 'https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js', SRI1: 'sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C', ORBIT: 'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js', SRI2: 'sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i' };
 const page = rd('src/site/page.html').replace('<!--GA-->', () => ga).replace(/%([A-Z]{2,}\d?)%/g, (m, k) => { if (!(k in V)) throw new Error('no value for ' + m); return V[k]; });
 /* each file carries a short print of its content, so a reader never gets an old copy after an update */

@@ -73,7 +73,7 @@ const MAKERS = (() => {
   for (const h of HANDS) add(h.maker, h.hq, 4, `hands-${h.id}`, h.name, h.edge, h.src);
   return m;
 })();
-const in3D = k => MAKERS[k] ? MAKERS[k].items.map(([h, n]) => `<a class="sm" href="#${h}">${X(n)}</a>`).join(', ') : '';
+const in3D = k => MAKERS[k] ? MAKERS[k].items.filter((x, i, a) => a.findIndex(y => T(y[1]) === T(x[1])) === i).map(([h, n]) => `<a class="sm" href="#${h}">${X(n)}</a>`).join(', ') : '';
 const MORE = Object.values(MAKERS).filter(m => !CO.has(m.n));
 const INMARKET = (() => { const o = {}; for (const k in MARKET) for (const r of MARKET[k].rows) (o[r.n] ||= []).push(k); return o; })();
 const COCOLS = [['Компанія', 'Company', 19], ['Що робить', 'What it makes', 25], ['Де вже працює', 'Customers and deployments', 29], ['Останній раунд', 'Latest round', 17], ['Посилання', 'Links']];

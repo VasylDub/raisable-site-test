@@ -15,6 +15,9 @@ const PARTS = {
   radio: { n: ['Зв’язок', 'Connection'], layer: 8, comp: null, d: ['Канал для даних, оновлень і допомоги оператора.', 'The link for data, updates and operator help.'], q: ['передає дані та приймає оновлення', 'sends data and receives updates'] },
   payload: { n: ['Інспекція', 'Inspection head'], layer: 3, comp: 'camera', d: ['Корисне навантаження: те, заради чого робот іде на об’єкт.', 'The payload: the reason the robot is on site at all.'], q: ['зчитує прилади на об’єкті', 'reads instruments on site'] },
   cargo: { n: ['Вантаж', 'Cargo'], layer: 11, comp: null, d: ['Місце для речей, які робот перевозить.', 'Space for the things the robot carries.'], q: ['тримає речі, які треба перевезти', 'holds the things to be carried'] },
+  tool: { n: ['Інструмент', 'Working tool'], layer: 4, comp: null, d: ['Те, чим робот робить свою справу: мішає, миє, ріже або шліфує.', 'What the robot does its job with: it stirs, washes, cuts or grinds.'], q: ['робить саму роботу', 'does the work itself'] },
+  feed: { n: ['Подача', 'Feeder'], layer: 4, comp: null, d: ['Подає роботу наступну порцію: інгредієнт, спецію або деталь.', 'Hands the robot the next portion: an ingredient, a spice or a component.'], q: ['подає наступну порцію або деталь', 'hands over the next portion or component'] },
+  heat: { n: ['Нагрів', 'Heating'], layer: 4, comp: null, d: ['Плита й посуд, у якому готується страва. Робот сам міняє температуру.', 'The hob and the pan the meal is cooked in. The robot changes the temperature itself.'], q: ['нагріває страву', 'heats the food'] },
   screen: { n: ['Екран', 'Screen'], layer: 8, comp: null, d: ['Спосіб поговорити з людиною поруч.', 'The way to talk to the person nearby.'], q: ['підказує людині, що робити', 'tells the person what to do'] },
 };
 

@@ -235,7 +235,8 @@ function makeSet(kind, tone, soft = 1) {
   const M = k => { const q = c.clone(); const h = {}; q.getHSL(h); q.setHSL(h.h, h.s * (k < 0 ? 1 : .9), clamp(h.l + k, .05, .95)); return new THREE.MeshStandardMaterial({ color: q, roughness: .95, transparent: true, side: THREE.DoubleSide }); };
   const lo = M(-.09 * soft), mid = M(-.04 * soft), hi = M(.07 * soft);
   const put = (geo, m, p, r) => { const o = new THREE.Mesh(geo, m.clone()); o.position.set(...p); if (r) o.rotation.set(...r); o.userData.op = 1; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
-  if (kind === 'factory') {
+  if (HALLS[kind]) HALLS[kind](put, { lo, mid, hi });
+  else if (kind === 'factory') {
     put(gBox(3.4, .1, .6, .03), lo, [0, .62, -1.25]); for (let i = 0; i < 14; i++) put(gCyl(.035, .035, .56, 'z', 16), hi, [-1.56 + i * .24, .69, -1.25]);
     for (const x of [-1.4, 0, 1.4]) put(gBox(.08, .6, .5, .01), mid, [x, .3, -1.25]);
     put(gBox(.5, .34, .44, .03), hi, [-.95, .9, -1.25]); put(gBox(.36, .26, .4, .03), lo, [1.05, .86, -1.25]);

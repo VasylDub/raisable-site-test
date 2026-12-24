@@ -93,6 +93,16 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .panel h2{font-size:20px;margin-bottom:10px}.panel .who1 h2{font-size:28px;margin:0}.panel .who1 h2+p{margin-top:4px;color:var(--mut)}
 @media(max-width:1240px){.panel{padding:20px 20px 28px}}
 @media(min-width:700px) and (max-width:1179px){.panel{top:20px}.tools{top:auto;bottom:calc(var(--th,130px) + 32px)}.scene .tools{top:22px;bottom:auto}}
+/* types of factories: one row between the environments and the scene */
+.ftypes{display:flex;align-items:center;gap:10px 18px;padding:14px var(--edge) 0;background:var(--tone)}.ftypes[hidden]{display:none}
+.ftypes h2{font:600 15px/1.2 var(--body);letter-spacing:0;margin:0;white-space:nowrap}
+.ftypes>div{display:flex;flex:none;gap:2px;padding:4px;border-radius:13px;background:color-mix(in srgb,var(--card) 55%,transparent)}
+.ftypes>div a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:6px 13px;border-radius:9px;font-weight:600;font-size:15px;line-height:1.2;color:var(--ink);text-decoration:none;white-space:nowrap}
+.ftypes small{font-weight:400;font-size:14px;color:var(--mut)}.ftypes>div a:hover{background:var(--soft)}.ftypes>div [aria-current]{background:var(--ink);color:var(--bg)}.ftypes [aria-current] small{color:inherit;opacity:.75}
+.ftypes p{flex:1 1 0;min-width:0;margin:0;font-size:14px;line-height:1.4;color:var(--mut);text-wrap:pretty}.ftypes p a{color:inherit;white-space:nowrap}
+@media(max-width:1239px){.ftypes{flex-wrap:wrap}.ftypes p{flex:1 0 100%}}
+@media(max-width:820px){.ftypes>div{flex:1 1 100%}.ftypes>div a{flex:1 1 auto;padding:6px 8px}}
+@media(max-width:699px){.ftypes>div{flex-wrap:wrap}.ftypes>div a{min-height:42px;font-size:14px;padding:6px 9px}.ftypes small{font-size:13px}}
 /* an environment: robots stand under the scene without boxes, layers are a block of their own below */
 .lab.scene{--pw:0px;--pr:var(--edge);height:calc(100dvh - var(--bar) - var(--sh,126px) - 84px);min-height:520px;max-height:860px}.scene .panel{display:none}
 .scene .head{width:max-content;max-width:min(640px,calc(100% - 2*var(--edge) - 110px))}
