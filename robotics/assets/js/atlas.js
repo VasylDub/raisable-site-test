@@ -90,7 +90,7 @@ function insets(reset) {
   if (!stage) return;
   const q = $('stage').getBoundingClientRect(), wide = beside(), h = $('head'), hb = h.offsetTop + h.offsetHeight;
   const over = wide && innerWidth < 1180, scn = $('lab').classList.contains('scene');
-  const lab = $('lab').style; lab.setProperty('--th', $('tray').offsetHeight + 'px'); lab.setProperty('--sh', $('shelf').offsetHeight + 'px');
+  const lab = $('lab').style; lab.setProperty('--th', $('tray').offsetHeight + 'px'); lab.setProperty('--sh', $('shelf').offsetHeight + (SITE ? $('whatis').offsetHeight : 0) + 'px');
   if (wide) { const t = $('tray').getBoundingClientRect(), p = $('panel').getBoundingClientRect(), l = t.left - q.left; free = { l, r: scn ? l : q.right - p.left + 20, b: q.bottom - t.top, t: over && !scn ? 16 : 74, rb: over && !scn ? 54 : 0 }; } else { const e = h.offsetLeft; free = desk() ? { l: e, r: e, b: 12, t: 24, rb: 54 } : { l: e, r: e, b: 12, t: 86, rb: S.tab === 'hands' ? 54 : 0 }; }
   if (!wide && !scn && q.width - free.l - free.r >= WIDE) free.rb = 52;   /* the buttons lie in the lower right corner, under the labels */
   free.w = q.width - free.l - free.r; $('stage').classList.toggle('narrow', narrow());
@@ -317,7 +317,6 @@ function typePanel() {
   <section class="stack"><h2>${('What it thinks with')}</h2><p><span class="badge ${x.brain === 'learned' ? 'own' : ''}">${X(BRAIN[x.brain].slice(0, 2))}</span></p><p>${X(x.bn)}</p></section>
   <section class="stack"><h2>${('Is it really at work')}</h2><p><span class="badge ${x.st === 'pilot' ? '' : 'own'}">${X(STATUS[x.st])}</span></p><p>${X(x.proof)}</p></section>
   <section class="stack"><h2>${('Price')}</h2><p class="big">${x.usd ? '$' + num(x.usd, 0) : ('On request')}</p>${x.pn ? `<p>${X(x.pn)}</p>` : ''}<p class="sm">${src(x.src)}</p></section>
-  ${askLine(T(x.n))}
   <section><h2>${('What such robots are made of')}</h2><ul class="rows">${typeKeys(x.shape).map(k => `<li><button data-a="part" data-v="${k}"><i class="dot"></i><b>${X(PARTS[k].n)}</b><em>${X(LAYERS[PARTS[k].layer].n)}</em></button></li>`).join('')}</ul></section>
   <div class="btns" style="margin:0"><button class="btn" data-a="xr" data-v="${S.sec}-${nx.id}">${('Next')}: ${X(nx.n)}</button></div>
   <p class="mut sm">${('The 3D figure shows the typical shape of such a robot, not this exact model. Its part suppliers are not collected here.')}</p>`;
@@ -330,15 +329,12 @@ function typePart() {
   ${have.length ? `<section><h2>${('Who supplies the robots taken apart here')}</h2>${rowHead(('Robot'), ('Who supplies it'))}<ul class="rows">${have.map(o => `<li><a class="r" href="#robots-${o.id}-${k}"><i class="dot ${kind(o.parts[k])}"></i><b>${esc(o.name)}</b><em>${said(o.parts[k])}</em></a></li>`).join('')}</ul></section>` : ''}`;
 }
 const who1 = (n, p) => `<div class="who1"><h2>${n}</h2><p>${p}</p></div>`;
-/* on the site: a reader who has just seen the price and the proof can say what they need */
-const askLine = n => SITE ? `<p class="askl">${(`Need ${esc(n)} or something like it at your site?`)} <button class="lnk" data-a="ask">${('Tell us the job')}</button></p>` : '';
 function robotPanel() {
   const r = R[S.robot], sp = specs(r.sp);
   return `<section class="stack">${who1(esc(r.name), `${X(r.maker)}, ${X(PLACES[r.place]).toLowerCase()}`)}<p>${X(r.edge || r.status)}</p>${sp ? `<dl class="facts">${sp}</dl>` : ''}</section>
   <section><h2>${('What it is made of')}</h2>${legend()}${rowHead(('Part'), ('Who supplies it'))}<ul class="rows">${Object.entries(r.parts).map(([k, p]) => `<li><button data-a="part" data-v="${k}"><i class="dot ${kind(p)}"></i><b>${X(PARTS[k].n)}</b><em>${said(p)}</em></button></li>`).join('')}</ul></section>
   ${modelCard(r)}
   <section><h2>${('Where it works')}</h2>${r.edge ? `<p style="margin-bottom:12px">${X(r.status)}</p>` : ''}<ul class="jobs">${r.works.map(w => `<li><div class="top"><b>${X(w[0])}</b><span class="badge ${w[3] === 'production' ? 'own' : ''}">${X(STG[w[3]])}</span></div><p>${X(w[2])}</p><p class="mut sm">${[X(w[1]), date(w[4])].filter(Boolean).join(', ')}. ${src(w[5])}</p></li>`).join('')}</ul></section>
-  ${askLine(r.name)}
   ${r.team && r.team.length ? `<section><h2>${('Team')}</h2><ul class="stack">${r.team.map(t => `<li><b>${X(t[0])}</b><br><span class="mut">${X(t[1])}</span></li>`).join('')}</ul></section>` : ''}
   <div class="btns" style="margin:0"><button class="btn alt" data-a="sector" data-v="${r.place}">${X(PLACES[r.place])}: ${(`${SECTORS[r.place].length} more robots`)}</button></div>
   <p class="mut sm">${('The 3D model is simplified: shaped after public photos, not the maker’s drawings. Facts checked 23 December 2026.')} ${src(r.src, ('Robot page'))}</p>`;
@@ -542,7 +538,7 @@ function draw() {
   const nm = id => X(TABS.find(t => t[0] === id).slice(1)), at = (id, on, v) => `href="#${id}"${on ? ` aria-current="${v}"` : ''}`, mine = NAV.find(g => g[1] && g[1].includes(S.tab));
   $('tabs').innerHTML = NAV.map(g => g.length < 2 ? `<a ${at(g[0], g[0] === S.tab, 'page')}>${nm(g[0])}</a>` : `<a ${at(g[1][0], g === mine, 'true')}>${X(g[0])}</a>`).join('');
   drawShelf(mine);
-  const scn = S.tab === 'robots' && S.view === 's' && !S.quiz; $('lab').className = 'lab' + (scn ? ' scene' : S.tab === 'hands' ? ' hands' : S.tab === 'parts' ? ' comps' : ''); $('lays').hidden = !scn; $('lays').innerHTML = scn ? layerRow() + newsRow() : ''; $('lab').hidden = !is3D(); $('page').hidden = is3D() && S.tab !== 'hands';
+  const scn = S.tab === 'robots' && S.view === 's' && !S.quiz; if (SITE) $('whatis').hidden = !scn; $('lab').className = 'lab' + (scn ? ' scene' : S.tab === 'hands' ? ' hands' : S.tab === 'parts' ? ' comps' : ''); $('lays').hidden = !scn; $('lays').innerHTML = scn ? layerRow() + newsRow() : ''; $('lab').hidden = !is3D(); $('page').hidden = is3D() && S.tab !== 'hands';
   if (stage) stage.on = is3D() && stage.inView !== false;
   if (is3D()) { $('page').innerHTML = S.tab === 'hands' ? handsPage() : ''; drawStage(); drawPanel(); if (stage) stage.resize(); show(); drawTags(); }
   else { $('page').innerHTML = PAGES[S.tab](); wireNet(); }
@@ -582,7 +578,7 @@ function save() {
   try { localStorage.setItem('atlas-lang', S.lang); } catch (e) { }
 }
 /* the place a reader is looking at, in words: goes into the feedback form */
-const where = () => { const t = TABS.find(t => t[0] === S.tab), p = selNow() && is3D() && cur()[0] !== 's' ? S.tab === 'parts' ? C[S.comp].sub[S.sub] : S.tab === 'hands' ? HPART[S.hp].n : PARTS[S.part].n : null; return [S.tab === 'companies' ? ('Companies') : (t[2]), S.tab === 'robots' ? S.view === 'r' ? R[S.robot].name : S.view === 't' ? T(xrob().n) : T(PLACES[S.sec]) : S.tab === 'hands' ? T(H[S.hand].name) : S.tab === 'parts' ? T(C[S.comp].n) : S.tab === 'companies' && S.cp ? T((S.cp === 'tdk' ? 'TDK' : MARKET[S.cp].n)) : S.tab === 'models' && S.model ? M[S.model].n : S.tab === 'layers' ? T(LAYERS[S.layer].n) : S.tab === 'startup' && S.sl ? T(LAYERS[S.sl].n) : '', p ? T(p) : ''].filter(Boolean).join(', '); };
+const where = () => { const t = TABS.find(t => t[0] === S.tab), p = selNow() && is3D() && cur()[0] !== 's' ? S.tab === 'parts' ? C[S.comp].sub[S.sub] : S.tab === 'hands' ? HPART[S.hp].n : PARTS[S.part].n : null; return [S.tab === 'companies' ? ('Companies') : (t[2]), S.tab === 'robots' ? S.view === 'r' ? R[S.robot].name : S.view === 't' ? T(xrob().n) : T(PLACES[S.sec]) : S.tab === 'hands' ? T(H[S.hand].name) : S.tab === 'parts' ? T(C[S.comp].n) : S.tab === 'companies' && S.cp ? T((S.cp === 'tdk' ? 'TDK' : MARKET[S.cp].n)) : S.tab === 'models' && S.model ? T(M[S.model].n) : S.tab === 'layers' ? T(LAYERS[S.layer].n) : S.tab === 'startup' && S.sl ? T(LAYERS[S.sl].n) : '', p ? T(p) : ''].filter(Boolean).join(', '); };
 
 function hash() { return S.tab === 'robots' ? S.view === 's' ? `robots-${S.sec}` : S.view === 't' ? `robots-${S.sec}-${S.xr}` : `robots-${S.robot}${S.part ? '-' + S.part : ''}` : S.tab === 'parts' ? `parts-${S.comp}` : S.tab === 'hands' ? `hands-${S.hand}` : S.tab === 'startup' ? 'startup' + (S.sl ? `-${S.sl}${S.sv === 'map' ? '' : '-' + S.sv}` : '') : S.tab === 'models' ? 'models' + (S.model && !S.who ? '-' + S.model : '') : S.tab === 'layers' ? `layers-${S.layer}` : S.tab === 'companies' && S.cp ? `companies-${S.cp}` : S.tab; }
 function setHash() { try { history.replaceState(null, '', '#' + hash()); } catch (e) { } }
@@ -629,7 +625,6 @@ const toDetail = () => { const e = $('mdetail'); if (e && !desk()) glide(e); };
 
 const ACT = {
   suggest: v => { if (window.atlasSuggest) window.atlasSuggest(v); },
-  ask: () => { if (window.atlasAsk) window.atlasAsk('corporate'); },
   lang: v => { S.lang = v; keep(draw); },
   robot: v => { S.ex = 0; if (S.quiz) endQuiz(); go('robots-' + v); },
   sector: v => { if (S.quiz) endQuiz(); go('robots-' + v); },
@@ -1233,7 +1228,7 @@ document.addEventListener('input', e => {
   }
   if (t.id === 'tq') { S.tq = t.value; $('tlist').innerHTML = termList(); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && is3D() && !S.quiz && selNow()) pick(null); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && is3D() && !S.quiz && selNow() && !document.querySelector('dialog[open]')) pick(null); });
 addEventListener('hashchange', () => route());
 /* chart hints follow the pointer, a tap or the keyboard */
 const tip = e => {

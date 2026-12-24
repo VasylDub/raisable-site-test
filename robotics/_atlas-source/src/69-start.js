@@ -16,7 +16,7 @@ document.addEventListener('input', e => {
   }
   if (t.id === 'tq') { S.tq = t.value; $('tlist').innerHTML = termList(); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && is3D() && !S.quiz && selNow()) pick(null); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && is3D() && !S.quiz && selNow() && !document.querySelector('dialog[open]')) pick(null); });
 addEventListener('hashchange', () => route());
 /* chart hints follow the pointer, a tap or the keyboard */
 const tip = e => {

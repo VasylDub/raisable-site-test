@@ -329,9 +329,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 @media(min-width:700px){.panel::after,.two>#mdetail::after{display:block;position:sticky;height:44px;background:linear-gradient(transparent,var(--card))}.panel::after{bottom:-32px;margin:-28px -24px -32px}.two>#mdetail::after{bottom:-32px;margin:0 -30px -32px}}
 .gd.vid{columns:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 28px}@media(max-width:1099px){.gd.vid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}}
 .askq{font-weight:500}
-.askl{padding-top:18px;border-top:1px solid var(--line)}.askl .lnk{font-weight:600}
+
 /* on a phone the two lists of the directory share one row */
-@media(max-width:600px){.find input{flex:1 1 100%}.find select{flex:1 1 40%;width:0;min-width:0;max-width:none}.askl .lnk{min-height:44px}}
+@media(max-width:600px){.find input{flex:1 1 100%}.find select{flex:1 1 40%;width:0;min-width:0;max-width:none}}
 /* news */
 .nf{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .news section+section{margin-top:52px}.news h2{margin-bottom:6px}

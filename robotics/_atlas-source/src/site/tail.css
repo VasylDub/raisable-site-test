@@ -7,6 +7,11 @@ a{text-decoration:underline}a.btn,.tabs a,.brand,.rows a.r,.mx a,.subs a,.ped,.w
 .fixit{height:40px;display:flex;align-items:center;gap:7px;padding:0 14px;border-radius:6px;font-weight:600;font-size:15px;white-space:nowrap;color:var(--ink)}.fixit:hover{background:var(--soft)}
 .askit{height:38px;padding:0 16px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;white-space:nowrap}.askit:hover{background:#17463c}
 .lab{height:calc(100dvh - 118px - var(--sh,126px))}.lab.scene{height:calc(100dvh - 118px - var(--sh,126px) - 84px)}
+/* what this page is, above the environments */
+.whatis{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:6px 44px;padding:22px var(--edge) 8px;background:var(--bg)}
+.whatis h1{font-size:28px;margin:0;white-space:nowrap}.whatis p{margin:0;max-width:84ch;font-size:16px;line-height:1.5;color:var(--mut);text-wrap:pretty}
+@media(min-width:700px) and (max-height:800px){.whatis{padding-top:14px;padding-bottom:2px}.whatis h1{font-size:25px}.whatis p{font-size:15px}}
+@media(max-width:940px){.whatis{grid-template-columns:none;padding-top:18px;padding-bottom:4px}.whatis h1{font-size:25px;white-space:normal}}
 .badge.ext,.dot.ext,.meter{background:#00BD97}
 .dot.ext{border-color:#00BD97}
 :focus-visible{outline-color:#00806a}

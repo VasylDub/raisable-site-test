@@ -70,12 +70,16 @@
           <button class="askit" type="button" data-lead="bar">Get in touch</button>
         </div>
       </div>
+      <div class="whatis" id="whatis">
+        <h1>Who makes what in robotics</h1>
+        <p>A free atlas of %ROBOTS% robots and %COMPANIES% companies, built from public sources. Pick a robot to see what is inside, who supplies each part, what it costs and who already uses it.</p>
+      </div>
       <div class="shelf rail env" id="shelf"><nav class="subs" id="subs" data-keep="subs" aria-label="Hardware"><div class="eg" role="group" aria-label="Environments"><h2>Environments</h2><div><a href="#robots-factory" aria-current="page"><i><img src="../assets/img/atlas/n-factory.webp" width="200" height="150" alt=""></i><span>Factory</span></a><a href="#robots-warehouse"><i><img src="../assets/img/atlas/n-warehouse.webp" width="200" height="150" alt=""></i><span>Warehouse</span></a><a href="#robots-home"><i><img src="../assets/img/atlas/n-home.webp" width="200" height="150" alt=""></i><span>Home</span></a><a href="#robots-lab"><i><img src="../assets/img/atlas/n-lab.webp" width="200" height="150" alt=""></i><span>Lab</span></a><a href="#robots-plant"><i><img src="../assets/img/atlas/n-plant.webp" width="200" height="150" alt=""></i><span>Industrial</span></a><a href="#robots-street"><i><img src="../assets/img/atlas/n-street.webp" width="200" height="150" alt=""></i><span>Street</span></a><a href="#robots-air"><i><img src="../assets/img/atlas/n-air.webp" width="200" height="150" alt=""></i><span>Air</span></a></div></div><div class="eg" role="group" aria-label="Up close"><h2>Up close</h2><div><a href="#hands"><i><img src="../assets/img/atlas/n-hands.webp" width="200" height="150" alt=""></i><span>Hands</span></a><a href="#parts"><i><img src="../assets/img/atlas/n-parts.webp" width="200" height="150" alt=""></i><span>Parts</span></a></div></div></nav></div>
       <div class="lab scene" id="lab">
         <div class="stage" id="stage">
           <canvas id="gl" tabindex="0"></canvas>
           <svg class="lines" id="lines" aria-hidden="true"></svg>
-          <div class="head" id="head"><h1>The robotics industry, taken apart.</h1></div>
+          <div class="head" id="head"><h1>Take a factory apart.</h1></div>
           <div id="tags"></div>
           <div id="quiz"></div>
           <div class="tools" id="tools"></div>
@@ -90,9 +94,9 @@
 
     <section class="at-join" id="suggest" aria-label="Work with us">
       <div class="at-ask">
-        <h2 id="ask-h">Looking for a robot, a part or a supplier?</h2>
-        <p id="ask-p">Tell us the job. We point you to the companies that fit and introduce you where it makes sense.</p>
-        <button class="btn btn-primary" type="button" id="ask-b" data-lead="card">Tell us what you need</button>
+        <h2 id="ask-h">Meet the people behind the robots</h2>
+        <p id="ask-p">We run small robotics events in Silicon Valley, where founders, investors and corporate teams meet. Tell us what you work on, and we will invite you when one fits.</p>
+        <button class="btn btn-primary" type="button" id="ask-b" data-lead="card">Get in touch</button>
         <dl class="at-net" aria-label="People in the Raisable network">
           <div><dt>300+</dt><dd>Physical AI founders</dd></div>
           <div><dt>100+</dt><dd>VC investors</dd></div>
@@ -108,7 +112,7 @@
           <button type="button" data-suggest="error"><strong>Fix a mistake</strong><span>A wrong supplier, price, date or status</span></button>
         </div>
       </div>
-      <p class="at-luma"><span>We also host small robotics events in Silicon Valley.</span> <a href="https://luma.com/raisable" target="_blank" rel="noopener" data-luma="line">Subscribe to events on Luma</a></p>
+      <p class="at-luma"><span>Want to hear about new events first?</span> <a href="https://luma.com/raisable" target="_blank" rel="noopener" data-luma="line">Subscribe to events on Luma</a></p>
     </section>
 
     <section class="at-about" id="about">
@@ -119,7 +123,7 @@
           <p><strong>Where the data comes from.</strong> Company pages, press releases, filings, stores and press reports, read in full on %DATE%. News and new rounds were last updated on %NEWS%. Every claim links to its source. “Press report” means the maker has not confirmed it.</p>
           <p><strong>What can be wrong.</strong> Suppliers, prices and rounds change, and some amounts are converted from other currencies. Budget figures are our estimates. Check the source before you act on a number.</p>
           <p><strong>Which startups get in.</strong> We list a startup once it has raised a round and at least one investor is named on a public page. Makers of the robots and parts shown here are listed for their products.</p>
-          <p><strong>Who makes it.</strong> Raisable. We run robotics events in Silicon Valley and introduce founders, corporate teams and investors. A person reads every suggestion before it goes live.</p>
+          <p><strong>Who makes it.</strong> Raisable. We run robotics events in Silicon Valley for founders, corporate teams and investors. A person reads every suggestion before it goes live.</p>
           <p><strong>Not advice.</strong> This is a free educational resource. It is not investment, legal or purchasing advice, and a listing is not a recommendation.</p>
           <p><strong>No affiliation.</strong> The companies listed here did not pay for a place and did not approve this page. Names and trademarks belong to their owners.</p>
           <p><strong>About the 3D models.</strong> We drew simplified models for learning. They show where parts sit, not exact dimensions or the makers’ CAD.</p>
@@ -140,7 +144,7 @@
   <footer class="footer">
     <div class="footer-inner">
       <img src="../assets/img/logo.png" alt="Raisable">
-      <p class="footer-tag">Raisable Robotics — curated events and startup scouting for robotics and Physical AI in Silicon&nbsp;Valley.</p>
+      <p class="footer-tag">Raisable Robotics: curated events for robotics and Physical AI in Silicon&nbsp;Valley.</p>
       <div class="footer-links">
         <a href="https://www.youtube.com/@RaisableFounders" target="_blank" rel="noopener">YouTube</a>
         <a href="https://www.linkedin.com/company/raisable-global/" target="_blank" rel="noopener">LinkedIn</a>
@@ -162,7 +166,7 @@
     <button class="modal-close" type="button" data-close aria-label="Close">✕</button>
     <form class="lead-form fx-form" id="ask-form" novalidate>
       <input type="text" name="company_fax" class="gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <h3 class="form-title" id="ak-title">What are you looking for?</h3>
+      <h3 class="form-title" id="ak-title">Get in touch</h3>
       <p class="form-sub">A person on our team reads every request and replies by email.</p>
       <div class="field" id="ak-role">
         <span class="fx-l" id="ak-role-l">Who are you?</span>
@@ -174,16 +178,8 @@
         </div>
       </div>
       <div class="field">
-        <label for="ak-need" id="ak-need-l">What should the robot do, or what do you need?</label>
+        <label for="ak-need" id="ak-need-l">What do you work on?</label>
         <textarea id="ak-need" name="need" rows="2" maxlength="1000" required></textarea>
-      </div>
-      <div class="field" data-role="corporate" id="ak-when">
-        <span class="fx-l" id="ak-when-l">When do you want to start?</span>
-        <div class="chips" role="radiogroup" aria-labelledby="ak-when-l">
-          <label class="chip"><input type="radio" name="timeline" value="Within 3 months"><span>Within 3 months</span></label>
-          <label class="chip"><input type="radio" name="timeline" value="In 3 to 12 months"><span>In 3 to 12 months</span></label>
-          <label class="chip"><input type="radio" name="timeline" value="Just exploring"><span>Just exploring</span></label>
-        </div>
       </div>
       <div class="field" data-role="founder" id="ak-stage">
         <span class="fx-l" id="ak-stage-l">Where are your robots today?</span>
@@ -209,7 +205,7 @@
         <div class="field"><label for="ak-li">LinkedIn profile</label><input id="ak-li" name="linkedin" type="text" inputmode="url" data-validate="linkedin" maxlength="300" placeholder="linkedin.com/in/your-name" required></div>
       </div>
       <div class="field">
-        <label class="check consent"><input type="checkbox" name="events_optin" value="yes"><span>Also invite me to Raisable robotics events. I can unsubscribe at any time.</span></label>
+        <label class="check consent"><input type="checkbox" name="events_optin" value="yes"><span>Email me about new Raisable robotics events. I can unsubscribe at any time.</span></label>
       </div>
       <button class="btn btn-primary btn-submit" type="submit">Send request</button>
       <p class="form-status" role="status" aria-live="polite"></p>
@@ -217,7 +213,7 @@
     </form>
     <div class="lead-form fx-done" id="ask-done" tabindex="-1" hidden>
       <h3 class="success-h">Thank you. <em>We have your request.</em></h3>
-      <div class="success-body"><p>A person on our team reads it and writes to <b data-to></b>.</p><p data-opted hidden>We will also invite you to our robotics events.</p></div>
+      <div class="success-body"><p>A person on our team reads it and writes to <b data-to></b>.</p><p data-opted hidden>We will also email you about new robotics events.</p></div>
       <p class="fx-luma">Our next events are on Luma. Follow the calendar to hear about them first.</p>
       <div class="form-nav">
         <a class="btn btn-primary" href="https://luma.com/raisable" target="_blank" rel="noopener" data-luma="success">Subscribe to events</a>
@@ -286,7 +282,7 @@
           <div class="field"><label for="fx-x">X (Twitter) <span class="optional">(optional)</span></label><input id="fx-x" name="x_handle" type="text" data-validate="x" maxlength="120" placeholder="@handle"></div>
         </div>
         <div class="field">
-          <label class="check consent"><input type="checkbox" name="events_optin" value="yes" id="fx-events"><span>Also invite me to Raisable robotics events. I can unsubscribe at any time.</span></label>
+          <label class="check consent"><input type="checkbox" name="events_optin" value="yes" id="fx-events"><span>Email me about new Raisable robotics events. I can unsubscribe at any time.</span></label>
         </div>
         <div class="form-nav">
           <button class="btn btn-outline" type="button" data-back>Back</button>
@@ -297,8 +293,8 @@
       </div>
     </form>
     <div class="lead-form fx-done" id="fix-done" tabindex="-1" hidden>
-      <h3 class="success-h">Thank you. <em>It is in the review queue.</em></h3>
-      <div class="success-body"><p>A person on our team checks it against public sources. If it holds up, it goes live in the weekly update. If something is unclear, we will write to <b data-to></b>.</p><p data-opted hidden>We will also invite you to our robotics events.</p></div>
+      <h3 class="success-h">Thank you. <em data-kinds="edit">It is in the review queue.</em><em data-kinds="message" hidden>We have your message.</em></h3>
+      <div class="success-body"><p data-kinds="edit">A person on our team checks it against public sources. If it holds up, it goes live in the weekly update. If something is unclear, we will write to you.</p><p data-kinds="message" hidden>A person on our team reads it and replies by email.</p><p>Your address: <b data-to></b></p><p data-opted hidden>We will also email you about new robotics events.</p></div>
       <p class="fx-luma">Our next events are on Luma. Follow the calendar to hear about them first.</p>
       <div class="form-nav">
         <a class="btn btn-primary" href="https://luma.com/raisable" target="_blank" rel="noopener" data-luma="success">Subscribe to events</a>
