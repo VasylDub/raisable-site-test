@@ -82,7 +82,7 @@ function HAND_3D(h) {
   };
   b.pose = (k, now) => {
     const to = goal(k); if (now || !cur.f.length) { cur.f = to.f.map(a => a.slice()); cur.th.copy(to.t); cur.r = to.r; } b.to = to; b.name = k; for (const o in O) O[o].visible = false;
-    set(cur.f, cur.th); roll(cur.r); if (now) hold();
+    set(cur.f, cur.th); roll(cur.r); if (now) hold(); b.rest = false;
   };
   /* the hand as it will stand once the grasp is made: the camera goes there while the fingers still move */
   b.ahead = fn => { const c = { f: cur.f.map(a => a.slice()), th: cur.th.clone(), r: cur.r }, vis = Object.values(O).map(o => o.visible), to = b.to; b.pose(b.name, true); fn(); Object.assign(cur, c); b.to = to; set(cur.f, cur.th); roll(cur.r); Object.values(O).forEach((o, i) => { o.visible = vis[i]; }); };
@@ -92,7 +92,7 @@ function HAND_3D(h) {
     if (k === 'bag') { const q = local(fs[0][2]); o.position.set(0, q.y - .075, q.z - .062); } o.visible = true;
   };
   let last = null;
-  b.ticks.push(t => { const dt = last == null ? 0 : Math.min(.05, Math.max(0, t - last)); last = t; if (!b.to) return; const e = 1 - Math.exp(-dt * 5); let gap = 0; cur.f.forEach((a, i) => a.forEach((v, j) => { const d = b.to.f[i][j] - v; gap = Math.max(gap, Math.abs(d)); a[j] = v + d * e; })); cur.th.lerp(b.to.t, e); gap = Math.max(gap, cur.th.distanceTo(b.to.t) * 3, Math.abs(b.to.r - cur.r)); cur.r += (b.to.r - cur.r) * e; if (gap > .002) { set(cur.f, cur.th); roll(cur.r); } if (gap < .06) hold(); });
+  b.ticks.push(t => { const dt = last == null ? 0 : Math.min(.05, Math.max(0, t - last)); last = t; if (!b.to) return; const e = 1 - Math.exp(-dt * 5); let gap = 0; cur.f.forEach((a, i) => a.forEach((v, j) => { const d = b.to.f[i][j] - v; gap = Math.max(gap, Math.abs(d)); a[j] = v + d * e; })); cur.th.lerp(b.to.t, e); gap = Math.max(gap, cur.th.distanceTo(b.to.t) * 3, Math.abs(b.to.r - cur.r)); cur.r += (b.to.r - cur.r) * e; if (gap > .002) { set(cur.f, cur.th); roll(cur.r); } if (gap < .06) hold(); b.rest = gap <= .002; });
   /* which column a label belongs to, so the lines do not cross the hand: 0 left, 1 right */
   b.sides = { links: 0, wrist: 0, trans: +fore, motors: +(!fore && h.drive !== 'direct'), touch: 1, joints: 1, palm: 1 };
   b.pose('open', true); return b;

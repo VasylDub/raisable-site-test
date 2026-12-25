@@ -1,6 +1,6 @@
 // src/ -> raisable-site/robotics/atlas (English only, Raisable design)
 const fs = require('fs'), strip = require('./strip.js'), rd = f => fs.readFileSync(f, 'utf8'), OUT = fs.existsSync('raisable-site/robotics') ? 'raisable-site/robotics/' : '../', CY = /[\u0400-\u04ff]/;
-const all = fs.readdirSync('src').filter(f => f.endsWith('.js') && f !== '52-layer-pics.js').sort(), odd = [];
+const all = fs.readdirSync('src').filter(f => f.endsWith('.js') && !['52-layer-pics.js', '52-thumbs.js'].includes(f)).sort(), odd = [];
 const pack = re => all.filter(f => re.test(f)).map(f => { let s = rd('src/' + f); if (f === '60-ui.js') s = s.replace('const SITE = false;', 'const SITE = true;'); const [b, o] = strip(s, f); odd.push(...o); return b.trim(); }).join('\n') + '\n';
 const J = { '3d': pack(/^[1-4]/), data: pack(/^5/), ui: pack(/^6/) };
 const note = '/* Robotics Industry Atlas, built from its source files. Data checked on 23 December 2026 */\n';
@@ -10,6 +10,7 @@ fs.writeFileSync(OUT + 'assets/js/atlas-data.js', note + J.data);
 fs.writeFileSync(OUT + 'assets/js/atlas.js', note + '{\n' + J.ui + '}\n');
 fs.copyFileSync('src/site/atlas-forms.js', OUT + 'assets/js/atlas-forms.js');
 fs.mkdirSync(OUT + 'assets/img/atlas', { recursive: true }); for (const f of fs.readdirSync('src/pics').filter(f => f.endsWith('.webp'))) fs.copyFileSync('src/pics/' + f, OUT + 'assets/img/atlas/' + f);
+fs.rmSync(OUT + 'assets/img/atlas/t', { recursive: true, force: true }); fs.cpSync('src/pics/t', OUT + 'assets/img/atlas/t', { recursive: true, filter: f => !/\.DS_Store$/.test(f) });   /* small pictures of the robots, parts and hands */
 /* styles: atlas rules live inside .atlas, so they cannot touch the rest of the site */
 let css = rd('src/style.css').split('\n').filter(l => !/^(:root|html|body)/.test(l)).join('\n');
 const bad = css.match(/light-dark\([^)]*\)/g); if (bad) console.log('light-dark left', bad.length);

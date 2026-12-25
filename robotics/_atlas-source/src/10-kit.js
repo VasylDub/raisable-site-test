@@ -35,6 +35,16 @@ function gPuck(r, h, ax = 'x', c = .008) {
   return g;
 }
 const gSph = (r, sx = 1, sy = 1, sz = 1) => { const g = new THREE.SphereGeometry(r, 36, 24); g.scale(sx, sy, sz); return g; };
+/* many pieces that never move against each other become one: one call to draw them instead of many. list = [[geometry, matrix], ...] */
+function gFuse(list) {
+  let n = 0, k = 0; for (const [g] of list) { n += g.attributes.position.count; k += (g.index || g.attributes.position).count; }
+  const P = new Float32Array(n * 3), N = new Float32Array(n * 3), I = new Uint32Array(k), nm = new THREE.Matrix3(); let v = 0, i = 0;
+  for (const [g, m] of list) {
+    const p = g.attributes.position.clone().applyMatrix4(m), q = g.attributes.normal.clone().applyNormalMatrix(nm.getNormalMatrix(m)), x = g.index, c = (x || p).count;
+    P.set(p.array, v * 3); N.set(q.array, v * 3); for (let j = 0; j < c; j++) I[i++] = v + (x ? x.getX(j) : j); v += p.count;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); return g;
+}
 const gCap = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 16);
 const gTor = (R, r, ax = 'z') => { const g = new THREE.TorusGeometry(R, r, 12, 56); if (ax === 'x') g.rotateY(PI / 2); if (ax === 'y') g.rotateX(PI / 2); return g; };
 const gLathe = (pts, seg = 48) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), seg);

@@ -4,7 +4,7 @@
 const fs = require('fs'), rd = f => fs.readFileSync(f, 'utf8'), CY = /[\u0400-\u04ff]/;
 const OUT = fs.existsSync('raisable-site/robotics') ? 'raisable-site/robotics/' : '../';
 const bad = [], note = [], err = m => bad.push(m), warn = m => note.push(m);
-const D = {}; new Function('g', fs.readdirSync('src').filter(f => /^5.*\.js$/.test(f)).sort().map(f => rd('src/' + f)).join('\n') + ';Object.assign(g,{COMPANIES,CODATA,LAYERS,NEWS,NEWS_DATE,MARKET,SECTORS,ROBOTS,HANDS})')(D);
+const D = {}; new Function('g', fs.readdirSync('src').filter(f => /^5.*\.js$/.test(f)).sort().map(f => rd('src/' + f)).join('\n') + ';Object.assign(g,{COMPANIES,CODATA,LAYERS,NEWS,NEWS_DATE,MARKET,SECTORS,ROBOTS,HANDS,COMPS})')(D);
 const names = new Set(D.COMPANIES.map(c => c[0])), days = (a, b) => (new Date(a) - new Date(b)) / 864e5;
 /* every short text is a pair: Ukrainian first, English second */
 const pair = (p, where) => { if (!Array.isArray(p) || p.length !== 2 || !p[0] || !p[1]) return err(`${where}: needs [ukrainian, english]`); if (CY.test(p[1])) err(`${where}: Cyrillic in the English text`); if (/—/.test(p.join(''))) err(`${where}: em dash`); };
@@ -38,6 +38,10 @@ for (const c of D.COMPANIES) {
   if (q && q.date && q.date.slice(0, 7) > D.NEWS_DATE.slice(0, 7)) err(`${c[0]}: the round is in the future`);
   if (q && q.usd && !q.lead && !q.inv && !q.owner && !/IPO|public|bought/i.test(q.n[1])) warn(`${c[0]}: no investor named`);
 }
+
+/* small pictures of the picker */
+const pics = new Set(fs.readdirSync('src/pics/t')), live = OUT + 'assets/img/atlas/t', site = fs.existsSync(OUT + 'atlas/index.html') ? new Set(fs.existsSync(live) ? fs.readdirSync(live) : []) : pics;
+for (const id of new Set([...D.ROBOTS.map(r => 'r' + r.id), ...Object.values(D.SECTORS).flat().map(x => 't' + x.shape), ...D.COMPS.map(c => 'c' + c.id), ...D.HANDS.map(h => 'h' + h.id)])) if (!pics.has(id + '.webp')) err(`no small picture ${id}.webp: run src/pics/thumbs.js, then build-site.sh`); else if (!site.has(id + '.webp')) err(`${id}.webp is not on the site yet: run build-site.sh`);
 
 /* the page that was built, and the numbers written by hand on the Robotics page */
 const page = OUT + 'atlas/index.html';

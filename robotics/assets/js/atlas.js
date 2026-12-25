@@ -18,6 +18,8 @@ const SX = Object.fromEntries(Object.entries(SECTORS).map(([p, a]) => [p, Object
 const hall = () => S.sec === 'factory' ? S.ft : S.sec, sceneOf = id => FACTORIES[id] || SECTOR_INFO[id], secOf = id => FACTORIES[id] ? 'factory' : id;
 const rowOf = id => FACTORIES[id] ? FACTORIES[id].r.filter(i => SX.factory[i]).map(i => SX.factory[i]) : SECTORS[id], mainsOf = id => ORDER.filter(i => FACTORIES[id] ? FACTORIES[id].r.includes(i) : R[i].place === id);
 const hallHash = () => `robots-${S.sec}${S.sec === 'factory' ? '-' + S.ft : ''}`, hallName = () => X(S.sec === 'factory' ? FACTORIES[S.ft].n : PLACES[S.sec]);
+/* a robot that works in two types of factories carries the type in its address, so a link and the back button lead to the same row */
+const botHash = id => `robots-${S.sec}-${id}` + (S.sec === 'factory' && Object.values(FACTORIES).filter(f => f.r.includes(id)).length > 1 ? '-' + S.ft : '');
 const toHall = id => { if (!FACTORIES[S.ft].r.includes(id)) S.ft = Object.keys(FACTORIES).find(f => FACTORIES[f].r.includes(id)) || S.ft; };
 /* pictures of the layers: files on the site, inside the page in the private version */
 const layPic = k => SITE ? `../assets/img/atlas/${k}.webp` : LAYER_PICS[k];
@@ -55,11 +57,15 @@ const desk = () => innerWidth >= 700;
 /* does the card stand beside the 3D stage? Below 960 px there is no room for it and for the labels, so it goes under the stage */
 const beside = () => innerWidth >= ($('lab').classList.contains('scene') ? 700 : 960);
 const WIDE = 560;   /* narrower stages show only the selected label */
-let stage = null, bots = {}, thumbs = {}, layoutDue = false, tags = [], shown = '';
+let stage = null, bots = {}, layoutDue = false, tags = [], shown = '';
 try { stage = new Stage($('gl'), $('stage'), onPick); } catch (e) { console.warn('3D is unavailable', e); }
 const is3D = () => S.tab === 'robots' || S.tab === 'parts' || S.tab === 'hands';
 const FIG3 = { r: id => ROBOT_3D[id](), t: id => T3[id](), s: id => SCENE_3D(sceneOf(id).s.map(i => [i, SX[secOf(id)][i].shape])), c: id => PART_3D[id](), h: id => HAND_3D(H[id].fig) };
-const build = (k, id) => bots[k + id] ||= FIG3[k](id);
+const build = (k, id) => {
+  const n = k + id, b = bots[n] || FIG3[k](id); delete bots[n]; bots[n] = b;   /* the last one used stands last */
+  if (PHONE && stage) for (const o of Object.keys(bots).slice(0, -8)) if (bots[o] !== stage.bot) { bots[o].g.traverse(m => { if (m.geometry) m.geometry.dispose(); }); delete bots[o]; }   /* a phone keeps the last eight models */
+  return b;
+};
 /* what stands on the stage: r a robot in detail, t a robot shown by its type, s a whole sector, c a component */
 const cur = () => S.tab === 'parts' ? ['c', S.comp] : S.tab === 'hands' ? ['h', S.hand] : S.view === 's' ? ['s', hall()] : S.view === 't' ? ['t', xrob().shape] : ['r', S.robot];
 const typeKeys = sh => { const b = build('t', sh); return Object.keys(PARTS).filter(k => b.anchor[k]); };
@@ -90,11 +96,14 @@ const COL = 112;     /* a column of short labels on a phone */
 /* on a phone the labels stay as long as they leave the hand at least half of the size it could have without them */
 const narrow = () => { if (S.tab !== 'hands' || !stage || free.w >= WIDE || free.w < 326) return false; const a = stage.aspect(), h = stage.h - free.t - 40; return Math.min(h, (free.w - 2 * COL) / a) > (S.ex || S.grasp !== 'open' ? .6 : .5) * Math.min(h, free.w / a); };
 const slim = () => free.w < WIDE && !narrow();
+/* the rows above and below set the height of the scene, so they are measured before anything is placed in it */
+const sizes = () => { const lab = $('lab').style; lab.setProperty('--th', $('tray').offsetHeight + 'px'); lab.setProperty('--sh', $('shelf').offsetHeight + $('kinds').offsetHeight + (SITE ? $('whatis').offsetHeight : 0) + 'px'); };
 function insets(reset) {
+  $('lab').classList.toggle('asking', !!S.quiz);
   if (!stage) return;
+  sizes();
   const q = $('stage').getBoundingClientRect(), wide = beside(), h = $('head'), hb = h.offsetTop + h.offsetHeight;
   const over = wide && innerWidth < 1180, scn = $('lab').classList.contains('scene');
-  const lab = $('lab').style; lab.setProperty('--th', $('tray').offsetHeight + 'px'); lab.setProperty('--sh', $('shelf').offsetHeight + $('kinds').offsetHeight + (SITE ? $('whatis').offsetHeight : 0) + 'px');
   if (wide) { const t = $('tray').getBoundingClientRect(), p = $('panel').getBoundingClientRect(), l = t.left - q.left; free = { l, r: scn ? l : q.right - p.left + 20, b: q.bottom - t.top, t: over && !scn ? 16 : 74, rb: over && !scn ? 54 : 0 }; } else { const e = h.offsetLeft; free = desk() ? { l: e, r: e, b: 12, t: 24, rb: 54 } : { l: e, r: e, b: 12, t: 86, rb: S.tab === 'hands' ? 54 : 0 }; }
   if (!wide && !scn && q.width - free.l - free.r >= WIDE) free.rb = 52;   /* the buttons lie in the lower right corner, under the labels */
   free.w = q.width - free.l - free.r; $('stage').classList.toggle('narrow', narrow());
@@ -142,9 +151,9 @@ if (stage) {
   document.addEventListener('pointerdown', e => { if (e.target.id === 'ex') sliding = true; }, true);
   for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, () => { if (sliding) { sliding = false; stage.dirty = Math.max(stage.dirty, 6); } }, true);
   $('gl').style.touchAction = 'pan-y';   /* a vertical swipe scrolls the page, a sideways one turns the robot */
-  stage.ctl.addEventListener('end', () => { layoutDue = true; });
+  stage.ctl.addEventListener('end', () => { layoutDue = true; stage.dirty = Math.max(stage.dirty, 6); });
   { const o = new ResizeObserver(() => { insets(); layoutDue = true; stage.dirty = 6; }); for (const i of ['stage', 'tray', 'head', 'shelf', 'kinds', 'panel']) o.observe($(i)); }
-  new IntersectionObserver(e => { stage.inView = e[0].isIntersecting; stage.on = is3D() && stage.inView; if (stage.on) stage.dirty = 6; }).observe($('stage'));
+  new IntersectionObserver(e => { stage.inView = e[0].isIntersecting; stage.on = is3D() && stage.inView; if (stage.on) { stage.woke = performance.now() - 900; stage.dirty = 6; } }).observe($('stage'));   /* back in view: the show goes on, after the page has stopped scrolling */
 }
 const slide = v => { const e = $('ex'); if (e) { e.value = v * 100; e.style.setProperty('--v', v * 100 + '%'); } };
 /* once, on arrival: the robots open and close by themselves, so it is clear what the slider does */
@@ -157,7 +166,7 @@ function playIntro() {
 }
 function onPick(k) {
   if (S.quiz) return quizPick(k);
-  if (S.tab === 'robots' && S.view === 's') { if (k) go(`robots-${S.sec}-${k}`); return; }
+  if (S.tab === 'robots' && S.view === 's') { if (k) go(botHash(k)); return; }
   if (k === selNow()) k = null;
   pick(k);
 }
@@ -181,7 +190,7 @@ function drawTags() {
     if (x) return `<button class="tag" data-a="xr" data-v="${S.sec}-${k}"><b>${X(x.n)}</b><span>${X(SHAPES[x.shape])}</span></button>`;
     return `<button class="tag ${q ? kind(q) : ''}" data-a="part" data-v="${k}"><b>${X(kd === 'c' ? C[S.comp].sub[k] : kd === 'h' ? HPART[k].n : PARTS[k].n)}</b>${q ? `<span>${esc(supplier(q))}</span>` : ''}</button>`;
   }).join('');
-  $('lines').innerHTML = list.map(() => '<g><path/><circle r="3.5"/></g>').join('');
+  $('lines').innerHTML = list.map(() => '<g><path class="halo"/><path/><circle r="3.5"/></g>').join('');
   const g = $('lines').children;
   tags = [...$('tags').children].map((el, i) => ({ el, k: list[i], g: g[i], x: 0, y: 0, side: 0 }));
   markTags(); placeTags();
@@ -218,13 +227,16 @@ function placeTags() {
   /* a line that would run over the headline or the slider goes to the other side */
   const x1 = hd.offsetLeft + insets.tw + 10, over = t => { const a = free.l + t.w + 10; return insets.tw && t.p[0] > x1 && x1 > a && hb + 24 + (t.p[1] - hb - 24) * (x1 - a) / (t.p[0] - a) < hb - 4; }, mv = lf.filter(over);
   mv.forEach(t => near(t, 1)); rt.push(...mv); lf = lf.filter(t => !mv.includes(t));
-  /* no room on the right: the nearest labels go to the left */
-  rt.sort((a, b) => a.p[0] - b.p[0]); while (rt.length && rt.reduce((a, t) => a + t.h + 8, -8) > low - free.rb - top + 4) lf.push(rt.shift());
+  /* no room on one side: the nearest labels go to the other */
+  let gap = 8; const need = l => l.reduce((a, t) => a + t.h + gap, -gap), room = low - free.rb - top + 4, left = low - hb - 8;
+  if (need([...lf, ...rt]) + gap > room + left) gap = 3;   /* a low window: the labels stand closer */
+  rt.sort((a, b) => a.p[0] - b.p[0]); while (rt.length && need(rt) > room) lf.push(rt.shift());
+  lf.sort((a, b) => b.p[0] - a.p[0]); while (lf.length > 1 && need(lf) > left && need(rt) + lf[0].h + gap <= room) rt.push(lf.shift());
   column(lf, 0, hb + 12, low); column(rt, 1, top, low - free.rb);
   drawLines();
   function column(list, side, top, bot) {
     list.sort((a, b) => a.p[1] - b.p[1]);
-    const gap = 8, need = list.reduce((a, t) => a + t.h + gap, 0) - gap; bot = Math.max(bot, top + need);
+    bot = Math.max(bot, top + need(list));
     const spread = () => {
       let y = top; for (const t of list) { t.y = Math.max(y, t.p[1] - t.h / 2); y = t.y + t.h + gap; }
       y = bot; for (const t of [...list].reverse()) { t.y = Math.min(t.y, y - t.h); y = t.y - gap; }
@@ -305,7 +317,7 @@ function drawLines() {
       const v = t.off ? null : t.at(), [x, y] = v ? stage.project(v) : [-1, -1], on = x > 0 && y > 0 && x < stage.w && y < stage.h;   /* a part that left the picture takes its name along */
       t.el.style.visibility = t.g.style.visibility = on ? '' : 'hidden'; if (!on) continue;
       const [hx, hy] = t.hub ? stage.project(t.hub()) : [x, y], a = clampN(hx + t.dx, 4, stage.w - t.w - 4), b = clampN(hy + t.dy, 4, stage.h - t.h - 4); t.el.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`;
-      t.g.firstChild.setAttribute('d', `M${a + t.w / 2} ${b + t.h / 2}L${x} ${y}`); t.g.lastChild.setAttribute('cx', x); t.g.lastChild.setAttribute('cy', y); up.push([a, b, t.w, t.h]);
+      const d = `M${a + t.w / 2} ${b + t.h / 2}L${x} ${y}`; t.g.children[0].setAttribute('d', d); t.g.children[1].setAttribute('d', d); t.g.lastChild.setAttribute('cx', x); t.g.lastChild.setAttribute('cy', y); up.push([a, b, t.w, t.h]);
     }
     /* a part that moves can carry its name onto another one or under the slider: then every name looks for a new place, at most four times a second */
     const now = performance.now(), on = (p, q) => p[0] < q[0] + q[2] && q[0] < p[0] + p[2] && p[1] < q[1] + q[3] && q[1] < p[1] + p[3], fix = solid.map(b => [b.x, b.y, b.w, b.h]);
@@ -319,39 +331,17 @@ function drawLines() {
     const [x, y] = stage.project(p); let d;
     if (t.side === 2) d = `M${t.x + 24} ${t.y}L${x} ${y}`;
     else { const a = t.side ? t.x + 2 : t.x + t.w - 2, e = narrow() ? 6 : 18, b = a + (t.side ? -e : e), m = t.y + t.h / 2; d = `M${a} ${m}H${t.side ? b : bend(b, m, x, y)}L${x} ${y}`; }
-    t.g.firstChild.setAttribute('d', d); t.g.lastChild.setAttribute('cx', x); t.g.lastChild.setAttribute('cy', y);
+    t.g.children[1].setAttribute('d', d); t.g.lastChild.setAttribute('cx', x); t.g.lastChild.setAttribute('cy', y);
   }
 }
 
-/* small pictures for the picker, drawn once in a spare renderer */
-let tr = null;
-function thumb(k, id) {
-  if (thumbs[k + id]) return;
-  if (!tr) {
-    const c = document.createElement('canvas'), r = new THREE.WebGLRenderer({ canvas: c, alpha: true, antialias: true, preserveDrawingBuffer: true });
-    r.setSize(132, 132, false); r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .85;
-    const s = new THREE.Scene(); s.environment = makeEnv(r); const l = new THREE.DirectionalLight('#fff', 1.3); l.position.set(2, 4, 3); s.add(l);
-    tr = { c, r, s, cam: new THREE.PerspectiveCamera(24, 1, .02, 60) };
-  }
-  const bot = FIG3[k](id), v = k === 'c' ? C[id] : k === 'r' ? VIEW[id] || {} : k === 'h' ? { az: -.5 } : {};
-  tr.s.add(bot.g); bot.g.updateMatrixWorld(true);
-  const b = new THREE.Box3(); for (const m of bot.meshes) if (inSight(m)) b.expandByObject(m);
-  const c = b.getCenter(new THREE.Vector3()), z = b.getSize(new THREE.Vector3()), d = Math.max(z.y, Math.hypot(z.x, z.z) * .86) / 2 / Math.tan(12 * PI / 180) * 1.1 + z.z * .3, a = v.az ?? .55;
-  tr.cam.position.set(c.x + Math.sin(a) * d, c.y + d * .16, c.z + Math.cos(a) * d); tr.cam.lookAt(c);
-  if (k === 'h') {   /* the fingers fill the picture, the forearm runs out of it at the bottom */
-    const dir = new THREE.Vector3(Math.sin(-.5) * .985, .17, Math.cos(-.5) * .985).normalize(), q = fitPoints(corners(bot, m => m.userData.part !== 'fore' && m.userData.part !== 'motors' || H[id].fig.motors === 'hand'), dir, 66 / Math.tan(12 * PI / 180), 122, 124);
-    tr.cam.position.copy(q.t).addScaledVector(dir, q.d); tr.cam.lookAt(q.t);
-  }
-  tr.r.render(tr.s, tr.cam);
-  thumbs[k + id] = tr.c.toDataURL('image/png'); tr.s.remove(bot.g);
-  bot.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
-}
-function makeThumbs() {
-  if (!stage) return;
-  const ids = [...new Set([...document.querySelectorAll('#picker [data-th]')].map(i => i.dataset.th))].filter(i => !thumbs[i]);
-  const next = () => { if (!is3D() || !ids.length) return; const id = ids.shift(); try { thumb(id[0], id.slice(1)); for (const im of document.querySelectorAll(`[data-th="${id}"]`)) { im.src = thumbs[id]; im.hidden = false; } } catch (e) { return; } setTimeout(next, 30); };
-  setTimeout(next, 250);
-}
+/* small pictures for the picker are made in advance by src/pics/thumbs.js, so a phone does not have to draw every robot of the row */
+const picOf = id => SITE ? `../assets/img/atlas/t/${id}.webp` : THUMBS[id];
+/* the same row with another robot chosen: only the mark moves, the pictures stay and the row does not jump */
+const fillRow = (e, h) => {
+  const bare = h.replace(/aria-pressed="\w+"/g, ''); if (e.bare !== bare) { e.bare = bare; e.innerHTML = h; return; }
+  const on = [...h.matchAll(/aria-pressed="(\w+)"/g)]; e.querySelectorAll('[aria-pressed]').forEach((b, i) => b.setAttribute('aria-pressed', on[i][1]));
+};
 
 /* ---------- 3D screen around the canvas ---------- */
 /* the headline is the control: its last word falls apart with the robot */
@@ -376,18 +366,18 @@ function drawStage() {
   if (!stage && !$('stage').querySelector('.nogl')) $('stage').insertAdjacentHTML('beforeend', '<div class="nogl"></div>');
   if (!stage) $('stage').querySelector('.nogl').textContent = ('3D did not start here: it needs internet and WebGL. Parts and suppliers are still in the list.');
   drawQuiz();
-  const bt = (k, id, name, on, a, v) => `<button data-a="${a || (k === 'r' ? 'robot' : 'comp')}" data-v="${v || id}" aria-pressed="${on}"><i><img alt="" data-th="${k + id}" ${thumbs[k + id] ? `src="${thumbs[k + id]}"` : 'hidden'}></i><span title="${name}">${String(name).replace(/\u00a0/g, ' ').replace(/([a-z]{3})([A-Z][a-z]{6})/g, '$1<wbr>$2')}</span></button>`;
+  const bt = (k, id, name, on, a, v) => `<button data-a="${a || (k === 'r' ? 'robot' : 'comp')}" data-v="${v || id}" aria-pressed="${on}"><i><img alt="" src="${picOf(k + id)}" width="58" height="58" decoding="async"></i><span title="${name}">${String(name).replace(/\u00a0/g, ' ').replace(/([a-z]{3})([A-Z][a-z]{6})/g, '$1<wbr>$2')}</span></button>`;
   const rb = id => bt('r', id, esc(R[id].name.replace(' + 2F-85', '')), id === S.robot && kd === 'r');
   $('secs').hidden = !(kd === 'h' && stage); $('secs').innerHTML = kd === 'h' && stage ? graspBar() : '';
   const pk = $('picker'); pk.className = 'picker';
-  if (kd === 'h') { pk.innerHTML = handPicker(bt); rails(); return makeThumbs(); }
+  if (kd === 'h') { fillRow(pk, handPicker(bt)); return rails(); }
   if (rob) {
     const h = hall(), a = rowOf(h), m = mainsOf(h), f = FACTORIES[h];
-    pk.innerHTML = `<section>${kd === 's' ? `<h2>${X(f ? f.in : INSIDE[h])} <small>${a.length + m.length}</small></h2>` : ''}<div>${a.map(q => bt('t', q.shape, X(q.n), q.id === S.xr && kd === 't', 'xr', S.sec + '-' + q.id)).join('')}${m.map(rb).join('')}</div></section>`;
+    fillRow(pk, `<section>${kd === 's' ? `<h2>${X(f ? f.in : INSIDE[h])} <small>${a.length + m.length}</small></h2>` : ''}<div>${a.map(q => bt('t', q.shape, X(q.n), q.id === S.xr && kd === 't', 'xr', S.sec + '-' + q.id)).join('')}${m.map(rb).join('')}</div></section>`);
   } else {
-    pk.innerHTML = [4, 3, 2].map(l => { const a = COMPS.filter(c => c.layer === l); return `<section style="flex-grow:${a.length}"><h2>${X(LAYERS[l].n)}</h2><div>${a.map(c => bt('c', c.id, X(c.n), c.id === S.comp)).join('')}</div></section>`; }).join('');
+    fillRow(pk, [4, 3, 2].map(l => { const a = COMPS.filter(c => c.layer === l); return `<section style="flex-grow:${a.length}"><h2>${X(LAYERS[l].n)}</h2><div>${a.map(c => bt('c', c.id, X(c.n), c.id === S.comp)).join('')}</div></section>`; }).join(''));
   }
-  rails(); makeThumbs();
+  rails();
 }
 const legend = () => `<div class="key"><span><i class="dot own"></i>${('in-house')}</span><span><i class="dot ext"></i>${('bought in')}</span><span><i class="dot"></i>${('not disclosed')}</span></div>`;
 const modelCard = r => { const m = r.model; return `<section class="stack"><h2>${('What it thinks with')}</h2><p class="big">${X(m.name)}</p><p>${ownBadge(m)}</p><p>${X(m.how)}</p><p><b>${('What it learns from.')}</b> ${X(m.data)}</p>${m.ids.length ? `<div class="btns">${m.ids.map(i => `<a class="btn" href="#models-${i}">${('Model')} ${esc(T(M[i].n) === 'Large Behavior Model' ? 'LBM' : T(M[i].n))}</a>`).join('')}</div>` : ''}</section>`; };
@@ -629,9 +619,9 @@ function draw() {
   const nm = id => X(TABS.find(t => t[0] === id).slice(1)), at = (id, on, v) => `href="#${id}"${on ? ` aria-current="${v}"` : ''}`, mine = NAV.find(g => g[1] && g[1].includes(S.tab));
   $('tabs').innerHTML = NAV.map(g => g.length < 2 ? `<a ${at(g[0], g[0] === S.tab, 'page')}>${nm(g[0])}</a>` : `<a ${at(g[1][0], g === mine, 'true')}>${X(g[0])}</a>`).join('');
   drawShelf(mine);
-  const scn = S.tab === 'robots' && S.view === 's' && !S.quiz; if (SITE) $('whatis').hidden = !scn; drawKinds(scn && S.sec === 'factory'); $('lab').className = 'lab' + (scn ? ' scene' : S.tab === 'hands' ? ' hands' : S.tab === 'parts' ? ' comps' : ''); $('lays').hidden = !scn; $('lays').innerHTML = scn ? layerRow() + newsRow() : ''; $('lab').hidden = !is3D(); $('page').hidden = is3D() && S.tab !== 'hands';
+  const scn = S.tab === 'robots' && S.view === 's' && !S.quiz; if (SITE) $('whatis').hidden = !scn; drawKinds(S.tab === 'robots' && S.sec === 'factory', !scn); $('lab').className = 'lab' + (scn ? ' scene' : S.tab === 'hands' ? ' hands' : S.tab === 'parts' ? ' comps' : '') + (S.quiz ? ' asking' : ''); $('lays').hidden = !scn; $('lays').innerHTML = scn ? layerRow() + newsRow() : ''; $('lab').hidden = !is3D(); $('page').hidden = is3D() && S.tab !== 'hands';
   if (stage) stage.on = is3D() && stage.inView !== false;
-  if (is3D()) { $('page').innerHTML = S.tab === 'hands' ? handsPage() : ''; drawStage(); drawPanel(); if (stage) stage.resize(); show(); drawTags(); }
+  if (is3D()) { $('page').innerHTML = S.tab === 'hands' ? handsPage() : ''; drawStage(); drawPanel(); if (stage) { sizes(); stage.resize(); } show(); drawTags(); }
   else { $('page').innerHTML = PAGES[S.tab](); wireNet(); }
   reveal(); save();
 }
@@ -646,14 +636,16 @@ function drawShelf(mine) {
   $('shelf').hidden = !a.length; $('shelf').className = 'shelf rail' + (env ? ' env' : '') + (a.length < 5 ? ' few' : a.length > 9 ? ' many' : '');
   e.setAttribute('aria-label', S.tab === 'startup' && S.sl ? ('Layers') : mine ? T(mine[0]) : '');
   const card = ([h, p, n, on, more, sep]) => `<a href="#${h}"${sep ? ' class="sep"' : ''}${on ? ' aria-current="page"' : ''}><i><img src="${layPic(p)}" width="200" height="150" alt=""></i><span>${X(n)}${more ? `<small>${more}</small>` : ''}</span></a>`;
-  e.innerHTML = env ? [[('Environments'), a.slice(0, -2)], [('Up close'), a.slice(-2)]].map(([t, b]) => `<div class="eg" role="group" aria-label="${t}"><h2>${t}</h2><div>${b.map(card).join('')}</div></div>`).join('') : a.map(card).join('');
+  fill(e, env ? [[('Environments'), a.slice(0, -2)], [('Up close'), a.slice(-2)]].map(([t, b]) => `<div class="eg" role="group" aria-label="${t}"><h2>${t}</h2><div>${b.map(card).join('')}</div></div>`).join('') : a.map(card).join(''));
   rails();
 }
-/* the types of factories stand in plain view between the environments and the scene */
-function drawKinds(on) {
-  const e = $('kinds'); e.hidden = !on; if (!on) return;
-  e.innerHTML = `<h2>${('Type of factory')}</h2><div>${Object.entries(FACTORIES).map(([k, f]) => `<a href="#robots-factory-${k}"${k === S.ft ? ' aria-current="true"' : ''}>${X(f.n)} <small>${rowOf(k).length + mainsOf(k).length}</small></a>`).join('')}</div><p>${X(FACTORIES[S.ft].d)}${FACTORIES[S.ft].src ? ' ' + src(FACTORIES[S.ft].src) : ''}</p>`;
+/* the types of factories stand in plain view between the environments and the scene, and stay there when a robot is open */
+function drawKinds(on, lite) {
+  const e = $('kinds'); e.hidden = !on; e.className = 'ftypes' + (on && lite ? ' lite' : ''); if (!on) return;
+  fill(e, `<h2>${('Type of factory')}</h2><div>${Object.entries(FACTORIES).map(([k, f]) => `<a href="#robots-factory-${k}"${k === S.ft ? ' aria-current="true"' : ''}>${X(f.n)} <small>${rowOf(k).length + mainsOf(k).length}</small></a>`).join('')}</div>${lite ? '' : `<p>${X(FACTORIES[S.ft].d)}${FACTORIES[S.ft].src ? ' ' + src(FACTORIES[S.ft].src) : ''}</p>`}`);
 }
+/* rows that did not change are left alone: pictures do not blink and a row keeps its place */
+const fill = (e, h) => { if (e.was !== h) { e.was = h; e.innerHTML = h; } };
 const CNT = {
   companies: () => { const n = coTotal(); return `${n} ${('companies')}`; }, suppliers: () => ('Who buys what'),
   startup: () => ('13 layers, 6 to 18 months'), lean: () => (`A first test from $${num(setSum(LEANSETS[0]), 0)}`),
@@ -676,17 +668,23 @@ function save() {
 /* the place a reader is looking at, in words: goes into the feedback form */
 const where = () => { const t = TABS.find(t => t[0] === S.tab), p = selNow() && is3D() && cur()[0] !== 's' ? S.tab === 'parts' ? C[S.comp].sub[S.sub] : S.tab === 'hands' ? HPART[S.hp].n : PARTS[S.part].n : null; return [S.tab === 'companies' ? ('Companies') : (t[2]), S.tab === 'robots' ? S.view === 'r' ? R[S.robot].name : S.view === 't' ? T(xrob().n) : T(PLACES[S.sec]) + (S.sec === 'factory' ? ', ' + T(FACTORIES[S.ft].n) : '') : S.tab === 'hands' ? T(H[S.hand].name) : S.tab === 'parts' ? T(C[S.comp].n) : S.tab === 'companies' && S.cp ? T((S.cp === 'tdk' ? 'TDK' : MARKET[S.cp].n)) : S.tab === 'models' && S.model ? T(M[S.model].n) : S.tab === 'layers' ? T(LAYERS[S.layer].n) : S.tab === 'startup' && S.sl ? T(LAYERS[S.sl].n) : '', p ? T(p) : ''].filter(Boolean).join(', '); };
 
-function hash() { return S.tab === 'robots' ? S.view === 's' ? hallHash() : S.view === 't' ? `robots-${S.sec}-${S.xr}` : `robots-${S.robot}${S.part ? '-' + S.part : ''}` : S.tab === 'parts' ? `parts-${S.comp}` : S.tab === 'hands' ? `hands-${S.hand}` : S.tab === 'startup' ? 'startup' + (S.sl ? `-${S.sl}${S.sv === 'map' ? '' : '-' + S.sv}` : '') : S.tab === 'models' ? 'models' + (S.model && !S.who ? '-' + S.model : '') : S.tab === 'layers' ? `layers-${S.layer}` : S.tab === 'companies' && S.cp ? `companies-${S.cp}` : S.tab; }
+function hash() { return S.tab === 'robots' ? S.view === 's' ? hallHash() : S.view === 't' ? botHash(S.xr) : `robots-${S.robot}${S.part ? '-' + S.part : ''}` : S.tab === 'parts' ? `parts-${S.comp}` : S.tab === 'hands' ? `hands-${S.hand}` : S.tab === 'startup' ? 'startup' + (S.sl ? `-${S.sl}${S.sv === 'map' ? '' : '-' + S.sv}` : '') : S.tab === 'models' ? 'models' + (S.model && !S.who ? '-' + S.model : '') : S.tab === 'layers' ? `layers-${S.layer}` : S.tab === 'companies' && S.cp ? `companies-${S.cp}` : S.tab; }
 function setHash() { try { history.replaceState(null, '', '#' + hash()); } catch (e) { } }
 /* the page starts at the tab bar; on the site a header stands above it */
 const topY = () => SITE ? Math.round($('atlas').getBoundingClientRect().top + scrollY) : 0;
 const toTop = () => scrollTo({ top: Math.min(scrollY, topY()), behavior: 'instant' });
+/* On a phone, also one held sideways, the types of factories, the robot and the row to choose the next one share one screen right under the menu.
+   Going from one robot to the next moves nothing as long as the robot is in view. */
+const roomy = () => desk() && innerHeight >= 600, labY = () => ($('kinds').hidden ? $('lab') : $('kinds')).getBoundingClientRect().top + scrollY - barH();
+const land = () => scrollTo({ top: labY(), behavior: 'instant' });
+const inView = () => { const r = $('stage').getBoundingClientRect(); return Math.min(r.bottom, innerHeight) - Math.max(r.top, barH()) > Math.min(r.height, innerHeight - barH()) * .6; };
 function route(first) {
-  const [tab, a, b] = decodeURIComponent(location.hash.slice(1)).split('-'), was = S.tab, had = cur().join() + S.xr, sl = S.sl, sv = S.sv;
+  const [tab, a, b, f] = decodeURIComponent(location.hash.slice(1) || (first ? '' : 'robots-factory-' + Object.keys(FACTORIES)[0])).split('-'),   /* back to the address without a name: the first screen */
+    was = S.tab, had = cur().join() + S.xr, sec = S.sec, whole = S.view === 's', sl = S.sl, sv = S.sv;
   if (TABS.some(t => t[0] === tab)) {
     S.tab = tab; if (S.quiz) endQuiz();
     if (tab === 'robots') {
-      if (SX[a]) { S.sec = a; S.xr = SX[a][b] ? b : null; if (a === 'factory') { if (FACTORIES[b]) S.ft = b; else if (S.xr) toHall(b); } S.view = S.xr ? 't' : 's'; S.part = null; }
+      if (SX[a]) { S.sec = a; S.xr = SX[a][b] ? b : null; if (a === 'factory') { if (FACTORIES[b]) S.ft = b; else if (S.xr) { if (FACTORIES[f]) S.ft = f; toHall(b); } } S.view = S.xr ? 't' : 's'; S.part = null; }
       else if (R[a]) { S.view = 'r'; S.xr = null; S.robot = a; S.part = R[a].parts[b] ? b : null; S.sec = R[a].place; if (S.sec === 'factory') toHall(a); }
       else { S.view = 's'; S.xr = S.part = null; }                      /* no name in the address: the sector seen last */
     }
@@ -696,18 +694,19 @@ function route(first) {
     if (tab === 'models' && M[a]) { S.model = a; S.who = null; }
     if (tab === 'layers' && LAYERS[a]) S.layer = +a;
     if (tab === 'companies') { const p = MARKET[a] || a === 'tdk' ? a : ''; if (p !== S.cp && was === tab) toTop(); S.cp = p; }
-    if (is3D() && (was !== tab || had !== cur().join() + S.xr)) { S.ex = 0; if (stage) stage.exT = 0; if (was !== tab) shown = ''; }
+    if (is3D() && (was !== tab || had !== cur().join() + S.xr)) { S.ex = 0; if (stage) stage.explode(0); if (was !== tab) shown = ''; }
   }
   const go = () => { draw(); if (is3D() && stage && stage.sel !== selNow()) { stage.select(selNow()); if (slim() && stage.hold) insets(); layoutDue = true; markTags(); } };
   if (was === S.tab && !first) keep(go); else { go(); if (!first) toTop(); $('panel').scrollTop = 0; }
   if (S.tab === 'startup' && was === S.tab) { if (sl !== S.sl) toTop(); else if (sv !== S.sv) subTop(); }
   if (is3D()) {
-    $('panel').scrollTop = 0; if (!beside() && had !== cur().join() + S.xr) toTop();
+    $('panel').scrollTop = 0; if ((!beside() || innerWidth < 960 && !roomy()) && had !== cur().join() + S.xr) { if (first || roomy() || was !== S.tab || S.tab === 'robots' && sec !== S.sec) toTop(); else if (S.tab === 'robots' && whole !== (S.view === 's') || !inView()) land(); else scrollTo({ top: scrollY, behavior: 'instant' }); }   /* the last one stops the browser from going back to the old place in a longer card */
+    if (S.tab === 'robots' && S.view === 't' && location.hash.slice(1) !== hash()) setHash();   /* a link without the type of factory gets it */
     for (const pk of [$('picker'), $('secs')]) { const b = pk.querySelector('[aria-pressed=true]'); if (!b) { pk.scrollLeft = 0; continue; } const x = b.getBoundingClientRect(), y = pk.getBoundingClientRect(); if (x.left < y.left + 44 || x.right > y.right - 44) pk.scrollLeft += x.left - y.left - y.width / 2 + x.width / 2; }
   }
   const to = tab === 'terms' && a === 'types' ? 'types' : tab === 'lean' && a ? 'lean-' + a : tab === 'layers' && b === 'world' ? 'world' : '';
   if (to) setTimeout(() => { const e = $(to); if (e) scrollTo({ top: e.getBoundingClientRect().top + scrollY - barH() - (to === 'types' ? 24 : 0) }); }, 60);
-  for (const t of [$('tabs'), $('subs')]) { const b = t.querySelector('[aria-current]'); if (b && t.scrollWidth > t.clientWidth) t.scrollLeft = b.offsetLeft - t.offsetLeft - t.clientWidth / 2 + b.offsetWidth / 2; }
+  for (const t of [$('tabs'), $('subs'), $('kinds').querySelector('div')]) { const b = t && t.querySelector('[aria-current]'); if (b && t.scrollWidth > t.clientWidth) t.scrollLeft = b.offsetLeft - t.offsetLeft - t.clientWidth / 2 + b.offsetWidth / 2; }
 }
 function endQuiz() { S.quiz = null; S.ex = 0; if (stage) { insets(); stage.explode(0); stage.select(null); } }
 const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
@@ -716,7 +715,7 @@ const barH = () => document.querySelector('.bar').offsetHeight;
 /* a new sub-tab starts from its tab row, never from the middle */
 const subTop = () => { const e = document.querySelector('#page .svs'); if (e) { const y = e.getBoundingClientRect().top + scrollY - barH(); if (scrollY > y) scrollTo(0, y); } };
 /* on a phone the answer sits below the diagram, so bring it up */
-const glide = e => scrollTo({ top: e.id === 'lab' ? topY() : e.getBoundingClientRect().top + scrollY - barH() - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+const glide = e => scrollTo({ top: e.id === 'lab' ? roomy() ? topY() : labY() : e.getBoundingClientRect().top + scrollY - barH() - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 const toDetail = () => { const e = $('mdetail'); if (e && !desk()) glide(e); };
 
 const ACT = {
@@ -739,14 +738,14 @@ const ACT = {
   down: () => glide($('page')),
   rates: () => glide($('rates')),
   torates: () => setTimeout(() => $('rates') && glide($('rates')), 60),
-  xr: v => { if (S.quiz) endQuiz(); go('robots-' + v); },
+  xr: v => { if (S.quiz) endQuiz(); const [s, id] = v.split('-'); go(s === S.sec ? botHash(id) : 'robots-' + v); },
   comp: v => { S.ex = 0; go('parts-' + v); },
   part: v => {
     if (S.quiz) return;
     const small = !beside(), same = v && v === selNow();
     if (small && same) return glide($('panel'));          /* on a phone the label opens the details below */
     keep(() => pick(v && !same ? v : null)); $('panel').scrollTop = 0;
-    if (small) glide(v ? $('lab') : $('panel'));
+    if (small) { if (!v) glide($('panel')); else if (!inView()) glide($('lab')); }
   },
   zoom: v => stage.zoom(+v),
   fit: () => { if (selNow() && !stage.hold) keep(() => pick(null)); else { stage.frame(false); stage.dirty = 30; } },

@@ -23,7 +23,7 @@ Write in our own words. Say who reported it if the company has not confirmed it.
 | A new company | `COMPANIES.push(...)` and `CODATA[name]` |
 | A contract or a pilot | `CODATA[name].dep` |
 | A price or a product | `MARKET[part].rows` |
-| A robot | `SECTORS[place]` |
+| A robot | `SECTORS[place]`. With a new 3D shape: also its small picture, `node src/pics/thumbs.js` (how to run it is written at the top of the file), then `bash build-site.sh` |
 | A model or a benchmark score | `MODELS`, `BENCH` |
 
 ## 4. Check

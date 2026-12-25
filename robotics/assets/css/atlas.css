@@ -216,7 +216,11 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .ftypes p{flex:1 1 0;min-width:0;margin:0;font-size:14px;line-height:1.4;color:var(--mut);text-wrap:pretty}.ftypes p a{color:inherit;white-space:nowrap}
 @media(max-width:1239px){.ftypes{flex-wrap:wrap}.ftypes p{flex:1 0 100%}}
 @media(max-width:820px){.ftypes>div{flex:1 1 100%}.ftypes>div a{flex:1 1 auto;padding:6px 8px}}
-@media(max-width:699px){.ftypes>div{flex-wrap:wrap}.ftypes>div a{min-height:42px;font-size:14px;padding:6px 9px}.ftypes small{font-size:13px}}
+/* with a robot open only the names stay, on a phone in one row that scrolls */
+.ftypes.lite{padding-top:12px}
+@media(max-width:699px){.ftypes>div{flex-wrap:wrap}.ftypes>div a{min-height:42px;font-size:14px;padding:6px 9px}.ftypes small{font-size:13px}
+.ftypes.lite h2{display:none}.ftypes.lite>div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ftypes.lite>div::-webkit-scrollbar{display:none}.ftypes.lite>div a{flex:none}.ftypes.lite+.lab:not(.asking) .stage{height:clamp(370px,54svh,620px)}}
+@media(min-width:700px) and (max-width:959px) and (max-height:600px){.ftypes.lite h2{display:none}}
 /* an environment: robots stand under the scene without boxes, layers are a block of their own below */
 .lab.scene{--pw:0px;--pr:var(--edge);height:calc(100dvh - var(--bar) - var(--sh,126px) - 84px);min-height:520px;max-height:860px}.scene .panel{display:none}
 .scene .head{width:max-content;max-width:min(640px,calc(100% - 2*var(--edge) - 110px))}
@@ -517,12 +521,15 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .stage.near .tag{max-width:210px;padding:4px 8px;background:var(--card);box-shadow:0 1px 5px rgba(15,48,41,.24);transition:opacity .2s}
 .stage.near .tag b{font-size:14px;line-height:1.2;white-space:nowrap}.stage.near .tag.dim{opacity:1}.stage.near .tag.sel{background:var(--ink)}
 .stage.near .lines path{stroke-width:1.5;opacity:.85}.stage.near .lines .dim{opacity:1}.stage.near .lines .sel path{stroke-width:2}
-.stage.near .lines g{filter:drop-shadow(0 0 1px var(--card))}
+.lines .halo{display:none}.stage.near .lines g .halo{display:inline;stroke:var(--card);stroke-width:4;opacity:.55}
 .stage.near.slimv .tag:not(.sel) span{display:none}
 .take .asked{display:none}.stage.close.slimv .take .asked{display:block}
 .stage.close.slimv .head{transform:translateY(calc(-1*var(--up,0px)))}.stage.close.slimv .head h1,.stage.close.slimv .head p{opacity:0}
 .stage.close.slimv .take{background:var(--card);box-shadow:0 0 0 6px var(--card);border-radius:4px}
 @media(max-width:560px){.close .tools .fit{display:block}.close .tools [data-a=quiz]{display:none}}
+/* a low window: the row of types gives its height back, so the robot and the names under it stay on one screen */
+@media(min-width:960px) and (max-height:860px){.ftypes.lite{padding-top:8px}.ftypes.lite>div{padding:3px}.ftypes.lite>div a{min-height:34px;padding-block:4px}}
+@media(min-width:960px) and (max-height:800px){.env .subs{padding-top:8px}.env .subs a{padding-top:4px;padding-bottom:8px;gap:3px}.env .subs i,.env .subs img{height:42px}}
 h1,h2,h3,.h1{font-weight:500;font-variation-settings:normal;letter-spacing:-.02em;line-height:1.12;color:inherit}
 .h1{font-size:clamp(28px,3.6vw,42px);margin:0}
 a{text-decoration:underline}a.btn,.tabs a,.brand,.rows a.r,.mx a,.subs a,.ped,.wide1,.dep a,.stk a,a.btn:hover,.tabs a:hover,.brand:hover,.subs a:hover,.ped:hover,.wide1:hover,.stk a:hover{text-decoration:none}
