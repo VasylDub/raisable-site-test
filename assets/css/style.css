@@ -3137,8 +3137,8 @@ p { text-wrap: pretty; }
 @media (max-width: 900px) { .values-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .values-grid { grid-template-columns: 1fr; gap: 18px; } }
 
-/* ambassadors: five across, same card language as everyone else */
-.amb-grid { grid-template-columns: repeat(5, 1fr); }
+/* ambassadors: four across, same card language as everyone else */
+.amb-grid { grid-template-columns: repeat(4, 1fr); }
 .amb-grid h3 { font-size: 1rem; }
 @media (max-width: 1000px) { .amb-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .amb-grid { grid-template-columns: repeat(2, 1fr); } }
