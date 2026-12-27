@@ -8,13 +8,14 @@ fs.mkdirSync(OUT + 'atlas', { recursive: true });
 fs.writeFileSync(OUT + 'assets/js/atlas-3d.js', note + J['3d']);
 fs.writeFileSync(OUT + 'assets/js/atlas-data.js', note + J.data);
 fs.writeFileSync(OUT + 'assets/js/atlas.js', note + '{\n' + J.ui + '}\n');
+{ const [m, o] = strip(rd('src/map/2-map.js'), '2-map.js'); odd.push(...o); fs.writeFileSync(OUT + 'assets/js/atlas-map.js', '/* The Bay Area map of the Robotics Industry Atlas. Loaded only when the map is opened */\n' + rd('src/map/1-base.js') + m.trim() + '\n'); }
 fs.copyFileSync('src/site/atlas-forms.js', OUT + 'assets/js/atlas-forms.js');
 fs.mkdirSync(OUT + 'assets/img/atlas', { recursive: true }); for (const f of fs.readdirSync('src/pics').filter(f => f.endsWith('.webp'))) fs.copyFileSync('src/pics/' + f, OUT + 'assets/img/atlas/' + f);
 fs.rmSync(OUT + 'assets/img/atlas/t', { recursive: true, force: true }); fs.cpSync('src/pics/t', OUT + 'assets/img/atlas/t', { recursive: true, filter: f => !/\.DS_Store$/.test(f) });   /* small pictures of the robots, parts and hands */
 /* styles: atlas rules live inside .atlas, so they cannot touch the rest of the site */
 let css = rd('src/style.css').split('\n').filter(l => !/^(:root|html|body)/.test(l)).join('\n');
 const bad = css.match(/light-dark\([^)]*\)/g); if (bad) console.log('light-dark left', bad.length);
-fs.writeFileSync(OUT + 'assets/css/atlas.css', rd('src/site/site.css').trim() + '\n\n.atlas {\n' + rd('src/site/theme.css').trim() + '\n' + css.trim() + '\n' + rd('src/site/tail.css').trim() + '\n}\n');
+fs.writeFileSync(OUT + 'assets/css/atlas.css', rd('src/site/site.css').trim() + '\n\n.atlas {\n' + rd('src/site/theme.css').trim() + '\n' + css.trim() + '\n' + rd('src/map/map.css').trim() + '\n' + rd('src/site/tail.css').trim() + '\n}\n');
 /* the page */
 const g = {}; new Function('g', J.data + ';Object.assign(g,{ROBOTS,SECTORS,HANDS,COMPANIES,LAYERS,MARKET,CODATA,BUYS,NEWS,NEWS_DATE,FACTORIES})')(g);
 const en = x => Array.isArray(x) ? x[1] : x, esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -35,6 +36,6 @@ const page = rd('src/site/page.html').replace('<!--GA-->', () => ga).replace(/%(
 /* each file carries a short print of its content, so a reader never gets an old copy after an update */
 const stamped = page.replace(/\.\.\/(assets\/(?:css|js)\/atlas[\w-]*\.(?:css|js))\?v=\w+/g, (m, f) => `../${f}?v=${require('crypto').createHash('md5').update(fs.readFileSync(OUT + f)).digest('hex').slice(0, 8)}`);
 fs.writeFileSync(OUT + 'atlas/index.html', stamped);
-for (const f of ['atlas/index.html', 'assets/js/atlas-3d.js', 'assets/js/atlas-data.js', 'assets/js/atlas.js', 'assets/js/atlas-forms.js', 'assets/css/atlas.css']) { const s = rd(OUT + f); console.log(f, Math.round(s.length / 1024) + ' KB', CY.test(s) ? 'CYRILLIC: ' + s.match(/.{20}[\u0400-\u04ff]+.{20}/)?.[0] : ''); }
+for (const f of ['atlas/index.html', 'assets/js/atlas-3d.js', 'assets/js/atlas-data.js', 'assets/js/atlas.js', 'assets/js/atlas-map.js', 'assets/js/atlas-forms.js', 'assets/css/atlas.css']) { const s = rd(OUT + f); console.log(f, Math.round(s.length / 1024) + ' KB', CY.test(s) ? 'CYRILLIC: ' + s.match(/.{20}[\u0400-\u04ff]+.{20}/)?.[0] : ''); }
 if (odd.length) console.log('check these:', odd.slice(0, 10));
 console.log(V.ROBOTS, 'robots', V.COMPANIES, 'companies', V.DEALS, 'deals');

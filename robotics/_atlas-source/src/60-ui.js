@@ -3,9 +3,9 @@ const $ = id => document.getElementById(id);
 /* the build for raisable.vc turns this on: English only, feedback form, no language switch */
 const SITE = false;
 const S = { lang: 'uk', tab: 'robots', robot: 'figure', part: null, comp: 'actuator', sub: null, ex: 0, model: null, who: null, bench: 'table30', br: 'program', layer: 7, tour: -1, q: '', cl: 0, cp: '', mp: 'battery', il: 7, bc: '', ck: '', clay: 0, cn: 40, cm: 40, cs: 'new', nk: '', tq: '', view: 's', sec: 'factory', ft: Object.keys(FACTORIES)[0], xr: null, hand: 'shadow', grasp: 'open', hp: null, hv: 'all', sl: 0, sv: 'map', cat: '', bcat: '', hz: 12, place: 'us', own: {}, openK: ['C'], inv: '', hide: false, open: [], quiz: null, term: null };
-const TABS = [['robots', 'Роботи', 'Robots'], ['hands', 'Кисті', 'Hands'], ['parts', 'Деталі', 'Parts'], ['layers', 'Шари', 'Layers'], ['models', 'AI-моделі', 'AI models'], ['companies', 'Довідник', 'Directory'], ['suppliers', 'Постачальники', 'Suppliers'], ['contracts', 'Контракти', 'Contracts'], ['investors', 'Інвестори', 'Investors'], ['startup', 'Бюджет стартапу', 'Startup budget'], ['lean', 'Дешевий старт', 'Lean start'], ['terms', 'Словник', 'Glossary'], ['news', 'Новини', 'News']];
+const TABS = [['robots', 'Роботи', 'Robots'], ['hands', 'Кисті', 'Hands'], ['parts', 'Деталі', 'Parts'], ['layers', 'Шари', 'Layers'], ['models', 'AI-моделі', 'AI models'], ['companies', 'Довідник', 'Directory'], ['map', 'Мапа', 'Map'], ['suppliers', 'Постачальники', 'Suppliers'], ['contracts', 'Контракти', 'Contracts'], ['investors', 'Інвестори', 'Investors'], ['startup', 'Бюджет стартапу', 'Startup budget'], ['lean', 'Дешевий старт', 'Lean start'], ['terms', 'Словник', 'Glossary'], ['news', 'Новини', 'News']];
 /* the top menu: six blocks that are always in view. A block with several sections shows them in the row below */
-const NAV = [[['Залізо', 'Hardware'], ['robots', 'hands', 'parts']], ['layers'], ['models'], [['Компанії', 'Companies'], ['companies', 'suppliers', 'contracts', 'investors']], [['Бюджет стартапу', 'Startup budget'], ['startup', 'lean']], ['terms'], ['news']];
+const NAV = [[['Залізо', 'Hardware'], ['robots', 'hands', 'parts']], ['layers'], ['models'], [['Компанії', 'Companies'], ['companies', 'map', 'suppliers', 'contracts', 'investors']], [['Бюджет стартапу', 'Startup budget'], ['startup', 'lean']], ['terms'], ['news']];
 const ORDER = ['figure', 'optimus', 'atlas', 'digit', 'stretch', 'locus', 'neo', 'g1', 'ur', 'anymal', 'serve', 'zipline'];
 /* one calm backdrop for every place: the robot is the only thing in colour. [backdrop, light behind the robot] */
 const TONE = SITE ? [['#dcebe4', '#f3f9f6']] : [['#e3dfee', '#f5f3fa'], ['#1f1c29', '#363046']];
@@ -392,7 +392,7 @@ const layerRow = () => `<div class="lays-h"><div><h2>${L('Шари', 'Layers')}<
 function typePanel() {
   const x = xrob(), a = rowOf(hall()), i = a.indexOf(x), nx = a[(i + 1) % a.length];
   return `<button class="back" data-a="sector" data-v="${hallHash().slice(7)}">← ${hallName()}</button>
-  <section class="stack">${who1(X(x.n), `${esc(x.maker)}, ${esc(x.hq)}`)}<p>${X(x.does)}</p><p>${X(x.edge)}</p></section>
+  <section class="stack">${who1(X(x.n), `${esc(x.maker)}, ${esc(x.hq.split(' / ')[0])}`)}<p>${X(x.does)}</p><p>${X(x.edge)}</p></section>
   <section class="stack"><h2>${L('Чим думає', 'What it thinks with')}</h2><p><span class="badge ${x.brain === 'learned' ? 'own' : ''}">${X(BRAIN[x.brain].slice(0, 2))}</span></p><p>${X(x.bn)}</p></section>
   <section class="stack"><h2>${L('Чи справді працює', 'Is it really at work')}</h2><p><span class="badge ${x.st === 'pilot' ? '' : 'own'}">${X(STATUS[x.st])}</span></p><p>${X(x.proof)}</p></section>
   <section class="stack"><h2>${L('Ціна', 'Price')}</h2><p class="big">${x.usd ? '$' + num(x.usd, 0) : L('За запитом', 'On request')}</p>${x.pn ? `<p>${X(x.pn)}</p>` : ''}<p class="sm">${src(x.src)}${x.src2 ? ', ' + src(x.src2, L('ще одне', 'another')) : ''}</p></section>
@@ -470,7 +470,18 @@ function quizPanel() {
 
 /* ---------- pages ---------- */
 const band = (h, lead, more = '') => `<div class="band"><div class="in"><h1>${h}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${more}</div></div>`;
-const PAGES = { startup, lean, investors, models, suppliers, layers, companies, contracts, terms };
+const PAGES = { startup, lean, investors, models, suppliers, layers, companies, contracts, terms, map: () => `<div id="bay" class="bm-load"><p>${L('Відкриваю мапу', 'Opening the map')}</p></div>` };
+/* the map is heavy, so the site loads it only when somebody opens it */
+let bayAsked = false;
+function bay() {
+  const e = $('bay'); if (!e) return;
+  if (window.atlasMap) { e.className = ''; bayFit(); atlasMap.mount(e, { lang: S.lang, site: SITE, pic: picOf, track: (n, d) => { if (window.gtag) window.gtag('event', n, { track: 'robotics', ...d }); } }, bayAt()); return; }
+  if (!bayAsked) { bayAsked = true; const s = document.createElement('script'); s.src = $('atlas').dataset.map; s.onload = bay; s.onerror = () => { bayAsked = false; s.remove(); const p = $('bay') && $('bay').querySelector('p'); if (p) p.textContent = L('Мапа не завантажилась. Онови сторінку.', 'The map did not load. Reload the page.'); }; document.head.append(s); }
+}
+const bayAt = () => { const h = decodeURIComponent(location.hash.slice(1)); return h.startsWith('map-') ? h.slice(4) : ''; };
+/* the map takes what is left of the screen under the menu */
+const bayFit = () => { const e = $('bay'); if (e) e.style.setProperty('--bmh', Math.max(500, Math.min(900, innerHeight - Math.round(e.getBoundingClientRect().top + scrollY))) + 'px'); };
+addEventListener('resize', () => { if (S.tab === 'map') bayFit(); });
 
 const MO = ['helix', 'optimus', 'redwood', 'unifolm', 'lbm', 'sage', 'rfm', 'dyna', 'gen', 'gemini', 'skild', 'groot', 'pi', 'openvla'];
 const OPEN = { closed: ['Закрита', 'Closed'], partial: ['Відкрита частково', 'Partly open'], open: ['Відкриті ваги', 'Open weights'] };
@@ -620,7 +631,7 @@ function draw() {
   const scn = S.tab === 'robots' && S.view === 's' && !S.quiz; if (SITE) $('whatis').hidden = !scn; drawKinds(S.tab === 'robots' && S.sec === 'factory', !scn); $('lab').className = 'lab' + (scn ? ' scene' : S.tab === 'hands' ? ' hands' : S.tab === 'parts' ? ' comps' : '') + (S.quiz ? ' asking' : ''); $('lays').hidden = !scn; $('lays').innerHTML = scn ? layerRow() + newsRow() : ''; $('lab').hidden = !is3D(); $('page').hidden = is3D() && S.tab !== 'hands';
   if (stage) stage.on = is3D() && stage.inView !== false;
   if (is3D()) { $('page').innerHTML = S.tab === 'hands' ? handsPage() : ''; drawStage(); drawPanel(); if (stage) { sizes(); stage.resize(); } show(); drawTags(); }
-  else { $('page').innerHTML = PAGES[S.tab](); wireNet(); }
+  else { $('page').innerHTML = PAGES[S.tab](); wireNet(); if (S.tab === 'map') bay(); }
   reveal(); save();
 }
 /* the shelf under the top menu: every section of a block is an object that stands on it */
@@ -631,7 +642,7 @@ function drawShelf(mine) {
   const env = is3D(), a = env ? [...Object.keys(PLACES).map(p => ['robots-' + p, 'n-' + p, SHORT[p] || PLACES[p], S.tab === 'robots' && S.sec === p]), ...['hands', 'parts'].map(k => [k, 'n-' + k, nm(k), S.tab === k])]
     : S.tab === 'startup' && S.sl ? [['startup', 'n-all', ['Усі шари', 'All layers']], ...GROUPS.flatMap(g => g.l).map((i, k) => [`startup-${i}${S.sv === 'map' ? '' : '-' + S.sv}`, 'l' + i, LAYERS[i].n, S.sl === i, '', !k])]
     : mine ? mine[1].map(k => [k, k === 'startup' ? 'n-budget' : 'n-' + k, SHORT[k] || nm(k), S.tab === k, CNT[k]()]) : [];
-  $('shelf').hidden = !a.length; $('shelf').className = 'shelf rail' + (env ? ' env' : '') + (a.length < 5 ? ' few' : a.length > 9 ? ' many' : '');
+  $('shelf').hidden = !a.length; $('shelf').className = 'shelf rail' + (env ? ' env' : '') + (a.length < 6 ? ' few' : a.length > 9 ? ' many' : '');
   e.setAttribute('aria-label', S.tab === 'startup' && S.sl ? L('Шари', 'Layers') : mine ? T(mine[0]) : '');
   const card = ([h, p, n, on, more, sep]) => `<a href="#${h}"${sep ? ' class="sep"' : ''}${on ? ' aria-current="page"' : ''}><i><img src="${layPic(p)}" width="200" height="150" alt=""></i><span>${X(n)}${more ? `<small>${more}</small>` : ''}</span></a>`;
   fill(e, env ? [[L('Середовища', 'Environments'), a.slice(0, -2)], [L('Зблизька', 'Up close'), a.slice(-2)]].map(([t, b]) => `<div class="eg" role="group" aria-label="${t}"><h2>${t}</h2><div>${b.map(card).join('')}</div></div>`).join('') : a.map(card).join(''));
@@ -645,7 +656,7 @@ function drawKinds(on, lite) {
 /* rows that did not change are left alone: pictures do not blink and a row keeps its place */
 const fill = (e, h) => { if (e.was !== h) { e.was = h; e.innerHTML = h; } };
 const CNT = {
-  companies: () => { const n = coTotal(); return `${n} ${L(plural(n, 'компанія', 'компанії', 'компаній'), 'companies')}`; }, suppliers: () => L('Хто що купує', 'Who buys what'),
+  companies: () => { const n = coTotal(); return `${n} ${L(plural(n, 'компанія', 'компанії', 'компаній'), 'companies')}`; }, map: () => L('Хто де в Bay Area', 'In the Bay Area'), suppliers: () => L('Хто що купує', 'Who buys what'),
   startup: () => L('13 шарів, від 6 до 18 місяців', '13 layers, 6 to 18 months'), lean: () => L(`Перший дослід від $${num(setSum(LEANSETS[0]), 0)}`, `A first test from $${num(setSum(LEANSETS[0]), 0)}`),
   contracts: () => `${ALLDEP.length} ${L(plural(ALLDEP.length, 'угода', 'угоди', 'угод'), 'deals')}`, investors: () => `${INVESTORS.length} ${L(plural(INVESTORS.length, 'інвестор', 'інвестори', 'інвесторів'), 'investors')}`,
 };
@@ -666,7 +677,7 @@ function save() {
 /* the place a reader is looking at, in words: goes into the feedback form */
 const where = () => { const t = TABS.find(t => t[0] === S.tab), p = selNow() && is3D() && cur()[0] !== 's' ? S.tab === 'parts' ? C[S.comp].sub[S.sub] : S.tab === 'hands' ? HPART[S.hp].n : PARTS[S.part].n : null; return [S.tab === 'companies' ? L('Компанії', 'Companies') : L(t[1], t[2]), S.tab === 'robots' ? S.view === 'r' ? R[S.robot].name : S.view === 't' ? T(xrob().n) : T(PLACES[S.sec]) + (S.sec === 'factory' ? ', ' + T(FACTORIES[S.ft].n) : '') : S.tab === 'hands' ? T(H[S.hand].name) : S.tab === 'parts' ? T(C[S.comp].n) : S.tab === 'companies' && S.cp ? T((S.cp === 'tdk' ? 'TDK' : MARKET[S.cp].n)) : S.tab === 'models' && S.model ? T(M[S.model].n) : S.tab === 'layers' ? T(LAYERS[S.layer].n) : S.tab === 'startup' && S.sl ? T(LAYERS[S.sl].n) : '', p ? T(p) : ''].filter(Boolean).join(', '); };
 
-function hash() { return S.tab === 'robots' ? S.view === 's' ? hallHash() : S.view === 't' ? botHash(S.xr) : `robots-${S.robot}${S.part ? '-' + S.part : ''}` : S.tab === 'parts' ? `parts-${S.comp}` : S.tab === 'hands' ? `hands-${S.hand}` : S.tab === 'startup' ? 'startup' + (S.sl ? `-${S.sl}${S.sv === 'map' ? '' : '-' + S.sv}` : '') : S.tab === 'models' ? 'models' + (S.model && !S.who ? '-' + S.model : '') : S.tab === 'layers' ? `layers-${S.layer}` : S.tab === 'companies' && S.cp ? `companies-${S.cp}` : S.tab; }
+function hash() { return S.tab === 'robots' ? S.view === 's' ? hallHash() : S.view === 't' ? botHash(S.xr) : `robots-${S.robot}${S.part ? '-' + S.part : ''}` : S.tab === 'parts' ? `parts-${S.comp}` : S.tab === 'hands' ? `hands-${S.hand}` : S.tab === 'startup' ? 'startup' + (S.sl ? `-${S.sl}${S.sv === 'map' ? '' : '-' + S.sv}` : '') : S.tab === 'models' ? 'models' + (S.model && !S.who ? '-' + S.model : '') : S.tab === 'layers' ? `layers-${S.layer}` : S.tab === 'companies' && S.cp ? `companies-${S.cp}` : S.tab === 'map' && bayAt() ? `map-${bayAt()}` : S.tab; }
 function setHash() { try { history.replaceState(null, '', '#' + hash()); } catch (e) { } }
 /* the page starts at the tab bar; on the site a header stands above it */
 const topY = () => SITE ? Math.round($('atlas').getBoundingClientRect().top + scrollY) : 0;
@@ -679,6 +690,7 @@ const inView = () => { const r = $('stage').getBoundingClientRect(); return Math
 function route(first) {
   const [tab, a, b, f] = decodeURIComponent(location.hash.slice(1) || (first ? '' : 'robots-factory-' + Object.keys(FACTORIES)[0])).split('-'),   /* back to the address without a name: the first screen */
     was = S.tab, had = cur().join() + S.xr, sec = S.sec, whole = S.view === 's', sl = S.sl, sv = S.sv;
+  if (tab === 'map' && was === tab && window.atlasMap && atlasMap.now) { atlasMap.open(bayAt()); return save(); }
   if (TABS.some(t => t[0] === tab)) {
     S.tab = tab; if (S.quiz) endQuiz();
     if (tab === 'robots') {

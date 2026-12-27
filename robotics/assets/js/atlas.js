@@ -5,9 +5,9 @@ const $ = id => document.getElementById(id);
 /* the build for raisable.vc turns this on: English only, feedback form, no language switch */
 const SITE = true;
 const S = { lang: 'uk', tab: 'robots', robot: 'figure', part: null, comp: 'actuator', sub: null, ex: 0, model: null, who: null, bench: 'table30', br: 'program', layer: 7, tour: -1, q: '', cl: 0, cp: '', mp: 'battery', il: 7, bc: '', ck: '', clay: 0, cn: 40, cm: 40, cs: 'new', nk: '', tq: '', view: 's', sec: 'factory', ft: Object.keys(FACTORIES)[0], xr: null, hand: 'shadow', grasp: 'open', hp: null, hv: 'all', sl: 0, sv: 'map', cat: '', bcat: '', hz: 12, place: 'us', own: {}, openK: ['C'], inv: '', hide: false, open: [], quiz: null, term: null };
-const TABS = [['robots', 0, 'Robots'], ['hands', 0, 'Hands'], ['parts', 0, 'Parts'], ['layers', 0, 'Layers'], ['models', 0, 'AI models'], ['companies', 0, 'Directory'], ['suppliers', 0, 'Suppliers'], ['contracts', 0, 'Contracts'], ['investors', 0, 'Investors'], ['startup', 0, 'Startup budget'], ['lean', 0, 'Lean start'], ['terms', 0, 'Glossary'], ['news', 0, 'News']];
+const TABS = [['robots', 0, 'Robots'], ['hands', 0, 'Hands'], ['parts', 0, 'Parts'], ['layers', 0, 'Layers'], ['models', 0, 'AI models'], ['companies', 0, 'Directory'], ['map', 0, 'Map'], ['suppliers', 0, 'Suppliers'], ['contracts', 0, 'Contracts'], ['investors', 0, 'Investors'], ['startup', 0, 'Startup budget'], ['lean', 0, 'Lean start'], ['terms', 0, 'Glossary'], ['news', 0, 'News']];
 /* the top menu: six blocks that are always in view. A block with several sections shows them in the row below */
-const NAV = [[[0, 'Hardware'], ['robots', 'hands', 'parts']], ['layers'], ['models'], [[0, 'Companies'], ['companies', 'suppliers', 'contracts', 'investors']], [[0, 'Startup budget'], ['startup', 'lean']], ['terms'], ['news']];
+const NAV = [[[0, 'Hardware'], ['robots', 'hands', 'parts']], ['layers'], ['models'], [[0, 'Companies'], ['companies', 'map', 'suppliers', 'contracts', 'investors']], [[0, 'Startup budget'], ['startup', 'lean']], ['terms'], ['news']];
 const ORDER = ['figure', 'optimus', 'atlas', 'digit', 'stretch', 'locus', 'neo', 'g1', 'ur', 'anymal', 'serve', 'zipline'];
 /* one calm backdrop for every place: the robot is the only thing in colour. [backdrop, light behind the robot] */
 const TONE = SITE ? [['#dcebe4', '#f3f9f6']] : [['#e3dfee', '#f5f3fa'], ['#1f1c29', '#363046']];
@@ -26,7 +26,7 @@ const layPic = k => SITE ? `../assets/img/atlas/${k}.webp` : LAYER_PICS[k];
 const CO = new Set(COMPANIES.map(c => c[0]));
 
 /* language: every text is [ukrainian, english] or one shared string */
-const nb = s => typeof s === 'string' ? s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d) (?=)/g, '$1\u00a0') : s;   /* keep 50 000 on one line */
+const nb = s => typeof s === 'string' ? s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d) (?=(USD))/g, '$1\u00a0') : s;   /* keep 50 000 on one line */
 const T = x => nb(Array.isArray(x) ? x[S.lang === 'uk' ? 0 : 1] : x ?? '');
 const L = (uk, en) => S.lang === 'uk' ? uk : en;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -394,7 +394,7 @@ const layerRow = () => `<div class="lays-h"><div><h2>${('Layers')}</h2><p>${('Wh
 function typePanel() {
   const x = xrob(), a = rowOf(hall()), i = a.indexOf(x), nx = a[(i + 1) % a.length];
   return `<button class="back" data-a="sector" data-v="${hallHash().slice(7)}">← ${hallName()}</button>
-  <section class="stack">${who1(X(x.n), `${esc(x.maker)}, ${esc(x.hq)}`)}<p>${X(x.does)}</p><p>${X(x.edge)}</p></section>
+  <section class="stack">${who1(X(x.n), `${esc(x.maker)}, ${esc(x.hq.split(' / ')[0])}`)}<p>${X(x.does)}</p><p>${X(x.edge)}</p></section>
   <section class="stack"><h2>${('What it thinks with')}</h2><p><span class="badge ${x.brain === 'learned' ? 'own' : ''}">${X(BRAIN[x.brain].slice(0, 2))}</span></p><p>${X(x.bn)}</p></section>
   <section class="stack"><h2>${('Is it really at work')}</h2><p><span class="badge ${x.st === 'pilot' ? '' : 'own'}">${X(STATUS[x.st])}</span></p><p>${X(x.proof)}</p></section>
   <section class="stack"><h2>${('Price')}</h2><p class="big">${x.usd ? '$' + num(x.usd, 0) : ('On request')}</p>${x.pn ? `<p>${X(x.pn)}</p>` : ''}<p class="sm">${src(x.src)}${x.src2 ? ', ' + src(x.src2, ('another')) : ''}</p></section>
@@ -472,7 +472,18 @@ function quizPanel() {
 
 /* ---------- pages ---------- */
 const band = (h, lead, more = '') => `<div class="band"><div class="in"><h1>${h}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${more}</div></div>`;
-const PAGES = { startup, lean, investors, models, suppliers, layers, companies, contracts, terms };
+const PAGES = { startup, lean, investors, models, suppliers, layers, companies, contracts, terms, map: () => `<div id="bay" class="bm-load"><p>${('Opening the map')}</p></div>` };
+/* the map is heavy, so the site loads it only when somebody opens it */
+let bayAsked = false;
+function bay() {
+  const e = $('bay'); if (!e) return;
+  if (window.atlasMap) { e.className = ''; bayFit(); atlasMap.mount(e, { lang: S.lang, site: SITE, pic: picOf, track: (n, d) => { if (window.gtag) window.gtag('event', n, { track: 'robotics', ...d }); } }, bayAt()); return; }
+  if (!bayAsked) { bayAsked = true; const s = document.createElement('script'); s.src = $('atlas').dataset.map; s.onload = bay; s.onerror = () => { bayAsked = false; s.remove(); const p = $('bay') && $('bay').querySelector('p'); if (p) p.textContent = ('The map did not load. Reload the page.'); }; document.head.append(s); }
+}
+const bayAt = () => { const h = decodeURIComponent(location.hash.slice(1)); return h.startsWith('map-') ? h.slice(4) : ''; };
+/* the map takes what is left of the screen under the menu */
+const bayFit = () => { const e = $('bay'); if (e) e.style.setProperty('--bmh', Math.max(500, Math.min(900, innerHeight - Math.round(e.getBoundingClientRect().top + scrollY))) + 'px'); };
+addEventListener('resize', () => { if (S.tab === 'map') bayFit(); });
 
 const MO = ['helix', 'optimus', 'redwood', 'unifolm', 'lbm', 'sage', 'rfm', 'dyna', 'gen', 'gemini', 'skild', 'groot', 'pi', 'openvla'];
 const OPEN = { closed: [0, 'Closed'], partial: [0, 'Partly open'], open: [0, 'Open weights'] };
@@ -622,7 +633,7 @@ function draw() {
   const scn = S.tab === 'robots' && S.view === 's' && !S.quiz; if (SITE) $('whatis').hidden = !scn; drawKinds(S.tab === 'robots' && S.sec === 'factory', !scn); $('lab').className = 'lab' + (scn ? ' scene' : S.tab === 'hands' ? ' hands' : S.tab === 'parts' ? ' comps' : '') + (S.quiz ? ' asking' : ''); $('lays').hidden = !scn; $('lays').innerHTML = scn ? layerRow() + newsRow() : ''; $('lab').hidden = !is3D(); $('page').hidden = is3D() && S.tab !== 'hands';
   if (stage) stage.on = is3D() && stage.inView !== false;
   if (is3D()) { $('page').innerHTML = S.tab === 'hands' ? handsPage() : ''; drawStage(); drawPanel(); if (stage) { sizes(); stage.resize(); } show(); drawTags(); }
-  else { $('page').innerHTML = PAGES[S.tab](); wireNet(); }
+  else { $('page').innerHTML = PAGES[S.tab](); wireNet(); if (S.tab === 'map') bay(); }
   reveal(); save();
 }
 /* the shelf under the top menu: every section of a block is an object that stands on it */
@@ -633,7 +644,7 @@ function drawShelf(mine) {
   const env = is3D(), a = env ? [...Object.keys(PLACES).map(p => ['robots-' + p, 'n-' + p, SHORT[p] || PLACES[p], S.tab === 'robots' && S.sec === p]), ...['hands', 'parts'].map(k => [k, 'n-' + k, nm(k), S.tab === k])]
     : S.tab === 'startup' && S.sl ? [['startup', 'n-all', [0, 'All layers']], ...GROUPS.flatMap(g => g.l).map((i, k) => [`startup-${i}${S.sv === 'map' ? '' : '-' + S.sv}`, 'l' + i, LAYERS[i].n, S.sl === i, '', !k])]
     : mine ? mine[1].map(k => [k, k === 'startup' ? 'n-budget' : 'n-' + k, SHORT[k] || nm(k), S.tab === k, CNT[k]()]) : [];
-  $('shelf').hidden = !a.length; $('shelf').className = 'shelf rail' + (env ? ' env' : '') + (a.length < 5 ? ' few' : a.length > 9 ? ' many' : '');
+  $('shelf').hidden = !a.length; $('shelf').className = 'shelf rail' + (env ? ' env' : '') + (a.length < 6 ? ' few' : a.length > 9 ? ' many' : '');
   e.setAttribute('aria-label', S.tab === 'startup' && S.sl ? ('Layers') : mine ? T(mine[0]) : '');
   const card = ([h, p, n, on, more, sep]) => `<a href="#${h}"${sep ? ' class="sep"' : ''}${on ? ' aria-current="page"' : ''}><i><img src="${layPic(p)}" width="200" height="150" alt=""></i><span>${X(n)}${more ? `<small>${more}</small>` : ''}</span></a>`;
   fill(e, env ? [[('Environments'), a.slice(0, -2)], [('Up close'), a.slice(-2)]].map(([t, b]) => `<div class="eg" role="group" aria-label="${t}"><h2>${t}</h2><div>${b.map(card).join('')}</div></div>`).join('') : a.map(card).join(''));
@@ -647,7 +658,7 @@ function drawKinds(on, lite) {
 /* rows that did not change are left alone: pictures do not blink and a row keeps its place */
 const fill = (e, h) => { if (e.was !== h) { e.was = h; e.innerHTML = h; } };
 const CNT = {
-  companies: () => { const n = coTotal(); return `${n} ${('companies')}`; }, suppliers: () => ('Who buys what'),
+  companies: () => { const n = coTotal(); return `${n} ${('companies')}`; }, map: () => ('In the Bay Area'), suppliers: () => ('Who buys what'),
   startup: () => ('13 layers, 6 to 18 months'), lean: () => (`A first test from $${num(setSum(LEANSETS[0]), 0)}`),
   contracts: () => `${ALLDEP.length} ${('deals')}`, investors: () => `${INVESTORS.length} ${('investors')}`,
 };
@@ -668,7 +679,7 @@ function save() {
 /* the place a reader is looking at, in words: goes into the feedback form */
 const where = () => { const t = TABS.find(t => t[0] === S.tab), p = selNow() && is3D() && cur()[0] !== 's' ? S.tab === 'parts' ? C[S.comp].sub[S.sub] : S.tab === 'hands' ? HPART[S.hp].n : PARTS[S.part].n : null; return [S.tab === 'companies' ? ('Companies') : (t[2]), S.tab === 'robots' ? S.view === 'r' ? R[S.robot].name : S.view === 't' ? T(xrob().n) : T(PLACES[S.sec]) + (S.sec === 'factory' ? ', ' + T(FACTORIES[S.ft].n) : '') : S.tab === 'hands' ? T(H[S.hand].name) : S.tab === 'parts' ? T(C[S.comp].n) : S.tab === 'companies' && S.cp ? T((S.cp === 'tdk' ? 'TDK' : MARKET[S.cp].n)) : S.tab === 'models' && S.model ? T(M[S.model].n) : S.tab === 'layers' ? T(LAYERS[S.layer].n) : S.tab === 'startup' && S.sl ? T(LAYERS[S.sl].n) : '', p ? T(p) : ''].filter(Boolean).join(', '); };
 
-function hash() { return S.tab === 'robots' ? S.view === 's' ? hallHash() : S.view === 't' ? botHash(S.xr) : `robots-${S.robot}${S.part ? '-' + S.part : ''}` : S.tab === 'parts' ? `parts-${S.comp}` : S.tab === 'hands' ? `hands-${S.hand}` : S.tab === 'startup' ? 'startup' + (S.sl ? `-${S.sl}${S.sv === 'map' ? '' : '-' + S.sv}` : '') : S.tab === 'models' ? 'models' + (S.model && !S.who ? '-' + S.model : '') : S.tab === 'layers' ? `layers-${S.layer}` : S.tab === 'companies' && S.cp ? `companies-${S.cp}` : S.tab; }
+function hash() { return S.tab === 'robots' ? S.view === 's' ? hallHash() : S.view === 't' ? botHash(S.xr) : `robots-${S.robot}${S.part ? '-' + S.part : ''}` : S.tab === 'parts' ? `parts-${S.comp}` : S.tab === 'hands' ? `hands-${S.hand}` : S.tab === 'startup' ? 'startup' + (S.sl ? `-${S.sl}${S.sv === 'map' ? '' : '-' + S.sv}` : '') : S.tab === 'models' ? 'models' + (S.model && !S.who ? '-' + S.model : '') : S.tab === 'layers' ? `layers-${S.layer}` : S.tab === 'companies' && S.cp ? `companies-${S.cp}` : S.tab === 'map' && bayAt() ? `map-${bayAt()}` : S.tab; }
 function setHash() { try { history.replaceState(null, '', '#' + hash()); } catch (e) { } }
 /* the page starts at the tab bar; on the site a header stands above it */
 const topY = () => SITE ? Math.round($('atlas').getBoundingClientRect().top + scrollY) : 0;
@@ -681,6 +692,7 @@ const inView = () => { const r = $('stage').getBoundingClientRect(); return Math
 function route(first) {
   const [tab, a, b, f] = decodeURIComponent(location.hash.slice(1) || (first ? '' : 'robots-factory-' + Object.keys(FACTORIES)[0])).split('-'),   /* back to the address without a name: the first screen */
     was = S.tab, had = cur().join() + S.xr, sec = S.sec, whole = S.view === 's', sl = S.sl, sv = S.sv;
+  if (tab === 'map' && was === tab && window.atlasMap && atlasMap.now) { atlasMap.open(bayAt()); return save(); }
   if (TABS.some(t => t[0] === tab)) {
     S.tab = tab; if (S.quiz) endQuiz();
     if (tab === 'robots') {
@@ -810,7 +822,7 @@ function handPanel() {
     <section><h2>${('Compare with')}</h2><ul class="rows">${HANDS.filter(o => o !== h && (k === 'trans' ? o.drive === h.drive : k === 'touch' ? o.fig.touch : k === 'motors' ? o.motors === h.motors : false)).slice(0, 6).map(o => `<li><a class="r" href="#hands-${o.id}"><i class="dot ext"></i><b>${X(o.name)}</b><em>${esc(o.maker)}</em></a></li>`).join('') || `<li class="mut" style="padding:10px 4px">${('Pick another hand below.')}</li>`}</ul></section>`;
   }
   const f = [[('Driven joints'), h.active], [('Total joints'), h.dof], [('Fingers'), h.fingers], [('Fingertip force'), h.tipN && num(h.tipN) + ' N'], [('Holds'), h.loadKg && num(h.loadKg) + (' kg')], [('Weighs'), h.massG && num(h.massG / 1000, 2) + (' kg')]].filter(x => x[1]);
-  return `<section class="stack">${who1(X(h.name), `${esc(h.maker)}, ${esc(h.hq)}`)}<p class="big">${usdOr(h)}</p>${h.priceNote ? `<p class="mut">${X(h.priceNote)}</p>` : ''}<p>${X(h.edge)}</p></section>
+  return `<section class="stack">${who1(X(h.name), `${esc(h.maker)}, ${esc(h.hq.split(' / ')[0])}`)}<p class="big">${usdOr(h)}</p>${h.priceNote ? `<p class="mut">${X(h.priceNote)}</p>` : ''}<p>${X(h.edge)}</p></section>
   <section class="stack" id="gnote" aria-live="polite">${graspNote()}</section>
   <section><h2>${('In numbers')}</h2><dl class="facts">${f.map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join('')}</dl></section>
   <section><dl class="def">${d ? `<dt>${('How it moves the fingers')}</dt><dd>${X(d.n)}. ${X(d.short || d.how)}</dd>` : ''}${h.touchNote ? `<dt>${('What it feels')}</dt><dd>${X(h.touchNote)}</dd>` : ''}${h.life ? `<dt>${('Lifetime')}</dt><dd>${X(h.life)}</dd>` : ''}${h.used ? `<dt>${('Who uses it')}</dt><dd>${X(h.used)}</dd>` : ''}</dl><p class="sm" style="margin-top:12px;display:flex;gap:18px">${h.kind === 'inhouse' ? '' : src(h.buy, ('Where to buy'))}${src(h.src)}</p></section>
@@ -908,7 +920,7 @@ function money(l, place = S.place) {
 }
 /* the same budget twice, line by line: everything in the US and with R&D outside */
 const pct = v => `${v < 0 ? '−' : '+'}${Math.abs(Math.round(v * 100))}%`, less = l => { const u = money(l, 'us').need, o = money(l, 'out').need; return { u, o, d: u - o, p: (o - u) / u }; };
-const names = a => { const m = new Map(); for (const o of a) { const k = X(o.n).replace(/, (|hours)$/, ''); m.set(k, (m.get(k) || 0) + heads(o)); } return [...m].map(([n, q]) => n + (Math.round(q) > 1 ? ` (${Math.round(q)})` : '')).join(', '); };
+const names = a => { const m = new Map(); for (const o of a) { const k = X(o.n).replace(/, (hours)$/, ''); m.set(k, (m.get(k) || 0) + heads(o)); } return [...m].map(([n, q]) => n + (Math.round(q) > 1 ? ` (${Math.round(q)})` : '')).join(', '); };
 function cmpView(l) {
   const u = money(l, 'us'), o = money(l, 'out'), add = (d, f) => d.rs.filter(f).reduce((s, r) => s + r.sum, 0), act = r => r.k === 'P' && r.a <= S.hz, mv = o.rs.filter(r => r.out && act(r)), st = o.rs.filter(r => !r.out && act(r)), keep = OUT.keep.includes(l), sq = o.rs.find(r => /sq ft/.test(r.lab)), ds = o.rs.find(r => r.i === 'desk'), w = less(l);
   const mvU = add(u, r => r.role && r.role !== 'stay'), mvO = add(o, r => r.out && r.k === 'P'), stU = add(u, r => r.role === 'stay'), lbU = add(u, r => r.lab), lbO = add(o, r => r.lab), xO = add(o, r => r.x);
@@ -951,7 +963,7 @@ function ratesView(l = 0) {
   const c = CATS, span = (o, f) => { const p = v => o.hour ? '$' + (v * f).toFixed(2).replace('.', ('.')) : usd(Math.round(v * f / 10) * 10); return o.lo === o.hi ? p(o.lo) : `${p(o.lo)}–${p(o.hi).slice(1)}`; };
   const row = (n, why, us, out, sh) => `<tr><th>${n}${why ? `<small>${why}</small>` : ''}</th><td>${us}</td><td>${out}<small>${sh}</small></td></tr>`;
   const rs = rateRows(l), lab = BUDGET[l || 9].rows.some(r => /sq ft/.test(r[1][1])) && !OUT.keep.includes(l), out = rs.filter(o => o.role !== 'stay');
-  const per = o => o.hour ? ('per hour') : ('per month'), nm = o => [...o.names.values()].map(n => X(n).replace(/, (|hours)$/, '')).join(', ');
+  const per = o => o.hour ? ('per hour') : ('per month'), nm = o => [...o.names.values()].map(n => X(n).replace(/, (hours)$/, '')).join(', ');
   const cut = v => `−${Math.round((1 - v) * 100)}%`, same = ('no change');
   const body = rs.map(o => o.role === 'stay'
     ? row(l ? nm(o) : ('Founders, sales, engineer at the customer'), ('Per month. They stay in the US.'), span(o, 1), span(o, 1), same)
@@ -1200,17 +1212,20 @@ const many = x => /, /.test(T(x)), backed = r => r.owner ? `${('Owner')}: ${X(r.
 const listed = r => r && /IPO/.test(T(r.n)) && +(r.date || '').slice(0, 4) < 2016;
 const roundC = r => { if (!r) return `<p class="mut sm nd">${('No public data found')}</p>`; if (listed(r)) return `<p><b>${('Public company')}</b></p><p class="mut sm">${('listed since')} ${r.date.slice(0, 4)}. ${src(r.src)}</p>`; const w = [r.usd ? X(r.n) : '', date(r.date)].filter(Boolean).join(', '), b = backed(r).replace(/Y Combinator/g, 'Y&nbsp;Combinator'); return `<p><b>${r.usd ? cash(r.usd) : X(r.n)}</b></p>${w || !b ? `<p class="mut sm">${w ? w + '. ' : ''}${src(r.src)}</p>` : ''}${b ? `<p class="sm">${b}. ${r.isrc ? src(r.isrc) : w ? '' : src(r.src)}</p>` : ''}`; };
 const inM = n => INMARKET[n] ? `<p class="sm">${INMARKET[n].map(k => `<a href="#companies-${k}">${X(MARKET[k].n)}</a>`).join(', ')}</p>` : '';
+/* the first city is the head office; a company with offices in two cities shows both */
+const mapId = n => n.replace(/ \(.*\)$/, '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const cities = (s, n) => { const [a, ...b] = String(s || '').split(' / '); return a ? `<p class="mut sm">${b.length ? `<b>${esc(a)}</b>, ${('head office')}<br>${b.map(esc).join('<br>')}` : esc(a)}</p>${SPOT[n] ? `<p class="sm"><a href="#map-${mapId(n)}">${('On the map')}</a></p>` : ''}` : ''; };
 const coRow = c => {
   const v = CODATA[c[0]] || {}, d = v.dep || [];
-  return [`<b class="cob">${esc(c[0])}</b>${v.hq || c[1] ? `<p class="mut sm">${esc(v.hq || c[1])}</p>` : ''}${v.note ? `<p class="sm">${X(v.note)} ${src(v.noteSrc)}</p>` : ''}`,
+  return [`<b class="cob">${esc(c[0])}</b>${cities(v.hq || c[1], c[0])}${v.note ? `<p class="sm">${X(v.note)} ${src(v.noteSrc)}</p>` : ''}`,
     `<p><b class="w5">${X(c[3])}.</b> ${X(c[4])}</p><p class="sm"><a href="#layers-${c[2]}">${X(LAYERS[c[2]].n)}</a></p>${MAKERS[c[0]] ? `<p class="mut sm">${('In 3D')}: ${in3D(c[0])}</p>` : ''}${inM(c[0])}${c[0] === 'TDK' ? `<p class="sm"><a href="#companies-tdk">${('All TDK sensors with prices')}</a></p>` : ''}`,
     d.length ? d.slice(0, 2).map(x => `<p class="dp"><b>${X(x.b)}</b>${x.n ? `, ${X(x.n)}` : ''}<span class="mut sm">${X(KD[x.k])}${x.d ? ', ' + date(x.d) : ''}. ${src(x.u)}</span></p>`).join('') : `<p class="mut sm nd">${('No named customers found')}</p>`,
     roundC(v.round), `<p class="lk">${src(c[7], c[7] === c[8] ? ('Source') : ('Website'))}</p>`];
 };
 const MKCOLS = [[0, 'Company', 22], [0, 'Robot or hand in 3D', 24], [0, 'What it does', 32], [0, 'Status', 12], [0, 'Links']];
-const mkRow = m => [`<b class="cob">${esc(m.n)}</b><p class="mut sm">${esc(m.hq)}</p>`, `<p>${in3D(m.n)}</p><p class="sm"><a href="#layers-${m.layer}">${X(LAYERS[m.layer].n)}</a></p>`, X(m.what), m.st ? X(m.st) : '', `<p class="lk">${src(m.url, ('Source'))}</p>`];
+const mkRow = m => [`<b class="cob">${esc(m.n)}</b>${cities(m.hq, m.n)}`, `<p>${in3D(m.n)}</p><p class="sm"><a href="#layers-${m.layer}">${X(LAYERS[m.layer].n)}</a></p>`, X(m.what), m.st ? X(m.st) : '', `<p class="lk">${src(m.url, ('Source'))}</p>`];
 const PMCOLS = [[0, 'Who makes it', 18], [0, 'What exactly', 24], [0, 'Whose robots use it', 24], [0, 'Example and price', 18], [0, 'Where to buy and who to ask']];
-const pmRow = r => [`<b class="cob">${esc(r.n)}</b><p class="mut sm">${esc(r.hq || '')}</p>${r.pg ? `<p class="sm"><a href="#${r.pg}">${('All sensors from')} ${esc(r.n)}</a></p>` : ''}`, X(r.what),
+const pmRow = r => [`<b class="cob">${esc(r.n)}</b>${cities(r.hq, r.n)}${r.pg ? `<p class="sm"><a href="#${r.pg}">${('All sensors from')} ${esc(r.n)}</a></p>` : ''}`, X(r.what),
   r.robots && r.robots.length ? r.robots.slice(0, 4).map(q => `<p class="dp"><b>${esc(q[0])}</b>${q[1] ? `<span class="sm">${X(q[1])}</span>` : ''}<span class="mut sm">${YES(q[3])}${q[4] ? ', ' + date(q[4]) : ''}. ${src(q[2])}</span></p>`).join('') : r.use ? `<p>${X(r.use)}</p>` : `<p class="mut sm">${('Not named publicly')}</p>`,
   r.ex ? `<p>${X(r.ex)}</p><p class="big">${r.price ? '$' + num(r.price, r.price < 100 ? 2 : 0) : r.eur ? '€' + num(r.eur, r.eur < 100 ? 2 : 0) : r.np ? ('See the site') : ('On request')}</p>${r.pn ? `<p class="mut sm">${X(r.pn)}</p>` : ''}` : '',
   `<p>${r.ask ? X(r.ask) : ''}</p>${r.small ? `<p class="sm">${('Sells small quantities')}</p>` : ''}<p class="lk">${r.buy ? src(r.buy, ('Buy or write')) : ''}${r.src && r.src !== r.buy ? src(r.src) : ''}</p>`];
@@ -1244,7 +1259,7 @@ function coList() {
   const n = hit.length + more.length + pa.length, cut = S.cm < n && hit.length > S.cm;
   const A = hit.length ? tbl(COCOLS, (cut ? hit.slice(0, S.cm) : hit).map(coRow), 'co') + (cut ? `<div class="btns"><button class="btn" data-a="coall">${(`Show all ${n}`)}</button></div>` : '') : '';
   const B = !cut && more.length ? `<h2 class="cosub">${('Makers of robots and hands')} <span class="cnt">${more.length}</span></h2>${tbl(MKCOLS, more.map(mkRow), 'co')}` : '';
-  const P = !cut && pa.length ? `<h2 class="cosub">${('Makers of parts')} <span class="cnt">${pa.length}</span></h2>${tbl([[0, 'Company', 22], [0, 'Parts', 20], [0, 'What exactly', 42], [0, 'Links']], pa.map(({ r, ks }) => [`<b class="cob">${esc(r.n)}</b><p class="mut sm">${esc(r.hq || '')}</p>`, [...new Set(ks)].map(k => `<a href="#companies-${k}">${X(MARKET[k].n)}</a>`).join(', '), X(r.what), `<p class="lk">${src(r.buy, ('Buy or write'))}</p>`]), 'co')}` : '';
+  const P = !cut && pa.length ? `<h2 class="cosub">${('Makers of parts')} <span class="cnt">${pa.length}</span></h2>${tbl([[0, 'Company', 22], [0, 'Parts', 20], [0, 'What exactly', 42], [0, 'Links']], pa.map(({ r, ks }) => [`<b class="cob">${esc(r.n)}</b>${cities(r.hq, r.n)}`, [...new Set(ks)].map(k => `<a href="#companies-${k}">${X(MARKET[k].n)}</a>`).join(', '), X(r.what), `<p class="lk">${src(r.buy, ('Buy or write'))}</p>`]), 'co')}` : '';
   const exact = q && (more.some(m => m.n.toLowerCase() === q) ? B + A + P : pa.some(p => p.r.n.toLowerCase() === q) ? P + A + B : '');
   return `<p class="mut" aria-live="polite">${n ? cut ? (`Showing ${S.cm} of ${n}`) : (`${n} ${n === 1 ? 'company' : 'companies'}`) : ('Nothing found. Try a shorter word or choose “All layers”.')}</p>${exact || A + B + P}`;
 }

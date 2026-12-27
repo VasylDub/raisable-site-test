@@ -4,7 +4,7 @@
 const fs = require('fs'), rd = f => fs.readFileSync(f, 'utf8'), CY = /[\u0400-\u04ff]/;
 const OUT = fs.existsSync('raisable-site/robotics') ? 'raisable-site/robotics/' : '../';
 const bad = [], note = [], err = m => bad.push(m), warn = m => note.push(m);
-const D = {}; new Function('g', fs.readdirSync('src').filter(f => /^5.*\.js$/.test(f)).sort().map(f => rd('src/' + f)).join('\n') + ';Object.assign(g,{COMPANIES,CODATA,LAYERS,NEWS,NEWS_DATE,MARKET,SECTORS,ROBOTS,HANDS,COMPS})')(D);
+const D = {}; new Function('g', fs.readdirSync('src').filter(f => /^5.*\.js$/.test(f)).sort().map(f => rd('src/' + f)).join('\n') + ';Object.assign(g,{COMPANIES,CODATA,LAYERS,NEWS,NEWS_DATE,MARKET,SECTORS,ROBOTS,HANDS,COMPS,SPOT})')(D);
 const names = new Set(D.COMPANIES.map(c => c[0])), days = (a, b) => (new Date(a) - new Date(b)) / 864e5;
 /* every short text is a pair: Ukrainian first, English second */
 const pair = (p, where) => { if (!Array.isArray(p) || p.length !== 2 || !p[0] || !p[1]) return err(`${where}: needs [ukrainian, english]`); if (CY.test(p[1])) err(`${where}: Cyrillic in the English text`); if (/—/.test(p.join(''))) err(`${where}: em dash`); };
@@ -37,6 +37,28 @@ for (const c of D.COMPANIES) {
   if (q && q.usd && !q.src) err(`${c[0]}: a round with no source`);
   if (q && q.date && q.date.slice(0, 7) > D.NEWS_DATE.slice(0, 7)) err(`${c[0]}: the round is in the future`);
   if (q && q.usd && !q.lead && !q.inv && !q.owner && !/IPO|public|bought/i.test(q.n[1])) warn(`${c[0]}: no investor named`);
+}
+
+/* head offices: every company and every maker was looked up, and the map agrees with the directory. The record is src/map/offices.json: name, head office, page that proves it, day */
+const OFF = JSON.parse(rd('src/map/offices.json')), TOWNS = Object.keys(new Function('return ' + rd('src/map/2-map.js').match(/const TOWN = (\{[\s\S]*?\});/)[1])());
+const HQOF = Object.fromEntries(D.COMPANIES.map(c => [c[0], (D.CODATA[c[0]] || {}).hq || c[1] || '']));
+for (const r of Object.values(D.SECTORS).flat()) if (r.maker || r.n) HQOF[r.maker || r.n] ??= r.hq || '';
+for (const m of Object.values(D.MARKET)) for (const r of m.rows) HQOF[r.n] ??= r.hq || '';
+for (const h of D.HANDS) HQOF[h.maker] ??= h.hq || '';
+const NICK1 = { 'Figure AI': 'Figure', '1X Technologies': '1X', 'Sunday Robotics': 'Sunday' };   /* the same company under a longer name */
+for (const c of Object.keys(HQOF).filter(n => !(n in NICK1)).map(n => [n])) {
+  const o = OFF[c[0]], hq = HQOF[c[0]], bay = hq.split(/ \/ | and /).filter(s => / CA$/.test(s)).map(s => s.replace(/, CA$/, '')).filter(s => TOWNS.includes(s));
+  if (!o) { err(`${c[0]}: nobody checked the head office, add it to src/map/offices.json`); continue; }
+  if (o.hq !== hq) err(`${c[0]}: the atlas says "${hq}", the checked record says "${o.hq}"`);
+  if (!o.src && !o.open) err(`${c[0]}: no source for the head office`);
+  if (bay.length && !D.SPOT[c[0]] && !Object.keys(D.SPOT).some(n => c[0].startsWith(n + ' '))) err(`${c[0]}: has an office in ${bay[0]} but is not on the map`);
+}
+for (const n in D.SPOT) {
+  const s = D.SPOT[n];
+  if (!(n in HQOF)) err(`map: ${n} is not in the atlas`);
+  if (!TOWNS.includes(s.c)) err(`map: ${n}: unknown city ${s.c}`);
+  if (!(HQOF[n] || '').split(/ \/ | and /).some(x => x === s.c + ', CA')) err(`map: ${n} stands in ${s.c}, the directory says "${HQOF[n]}"`);
+  if (!/^https:\/\//.test(s.src || '')) err(`map: ${n}: no source for the office`);
 }
 
 /* small pictures of the picker */

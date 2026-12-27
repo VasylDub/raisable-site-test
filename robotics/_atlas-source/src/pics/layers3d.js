@@ -57,6 +57,15 @@ const L3 = {
     b.add(null, gBox(.46, .8, .5, .02), y, 'a', { p: [1.02, .4, .16] }); for (let r = 0; r < 3; r++) b.add(null, gBox(.34, .08, .02, .004), w, 'a', { p: [1.02, .2 + r * .2, .415] });
     return b;
   },
+  /* the Bay Area map: a folded sheet with a bay and three pins */
+  map() {
+    const b = new Bot(), land = mat('#eef3f0', { rough: .55 }), sea = mat('#1d3f38', { rough: .4 }), road = mat('#a9bdb4', { rough: .6 }), W = .5, D = 1.25, t = .3;
+    for (let i = 0; i < 4; i++) { const s = i % 2 ? -1 : 1, x = (i - 1.5) * W * Math.cos(t), y = .16, r = [0, 0, s * t]; b.add(null, gBox(W + .012, .035, D, .006), land, 'a', { p: [x, y, 0], r });
+      const up = (dx, dz, w, d, m, h = .02) => b.add(null, gBox(w, .012, d, .004), m, 'a', { p: [x + dx * Math.cos(s * t) - h * Math.sin(s * t), y + dx * Math.sin(s * t) + h * Math.cos(s * t), dz], r });
+      if (i === 0) up(-.09, 0, W * .62, D * .96, sea); if (i === 1) { up(.1, -.22, W * .55, D * .5, sea); up(-.13, 0, .035, D * .96, road, .022); } if (i === 2) { up(-.06, .02, W * .74, D * .42, sea); up(.02, .43, W * .9, .035, road, .022); } if (i === 3) { up(.06, 0, .035, D * .96, road, .022); up(.05, .1, W * .8, .035, road, .022); } }
+    for (const [x, z, h, c] of [[-.24, .3, .62, '#f0b429'], [.3, .42, .5, '#12b594'], [.72, -.1, .74, '#E8590C']]) { b.add(null, gCyl(.022, .012, h), MT.steel(), 'a', { p: [x, .12 + h / 2, z] }); b.add(null, gSph(.15), mat(c, { rough: .3, clear: 1 }), 'a', { p: [x, .14 + h, z] }); }
+    return b;
+  },
   /* suppliers: an open crate with a motor, a sensor and a battery */
   suppliers() {
     const b = new Bot(), c = mat('#d9a866', { rough: .7 }), W = 1.5, D = 1, H = .52;
@@ -102,7 +111,7 @@ const L3 = {
   },
 };
 /* turn of the figure on the plate, and the height or width it is brought to */
-const POSE = { budget: { h: 1.15, r: .1 }, lean: { h: 1.25, r: .15 }, 1: { h: 1.1 }, 2: { w: 1.15, r: .1 }, 3: { h: .95 }, 4: { h: 1.25, r: .2 }, 5: { w: 1.1, r: 0 }, 6: { h: 1.2, r: -.2 }, 7: { h: 1.15, r: .1 }, 8: { h: 1.1, r: .15 }, 9: { h: 1.32, r: .35 }, digit: { h: 1.32, r: .6 }, dog: { w: 1.15, r: .9 }, 10: { h: 1.15 }, 11: { w: 1.25, r: .7 }, 12: { w: 1.35, r: .8 }, 13: { w: 1.45 }, factory: { h: 1.3, r: .1 }, warehouse: { h: 1.2, r: .6 }, home: { w: 1.2, r: .4 }, lab: { h: 1.2 }, plant: { w: 1.2, r: .9 }, street: { w: 1.3, r: 1.15 }, all: { h: 1.2 }, air: { w: 1.3, r: .4 }, hands: { h: 1.3, r: .2 }, parts: { h: 1.1, r: -.3 }, companies: { w: 1.4 }, suppliers: { w: 1.3 }, contracts: { w: 1.2, r: .1 }, investors: { w: 1.3 } };
+const POSE = { budget: { h: 1.15, r: .1 }, lean: { h: 1.25, r: .15 }, 1: { h: 1.1 }, 2: { w: 1.15, r: .1 }, 3: { h: .95 }, 4: { h: 1.25, r: .2 }, 5: { w: 1.1, r: 0 }, 6: { h: 1.2, r: -.2 }, 7: { h: 1.15, r: .1 }, 8: { h: 1.1, r: .15 }, 9: { h: 1.32, r: .35 }, digit: { h: 1.32, r: .6 }, dog: { w: 1.15, r: .9 }, 10: { h: 1.15 }, 11: { w: 1.25, r: .7 }, 12: { w: 1.35, r: .8 }, 13: { w: 1.45 }, factory: { h: 1.3, r: .1 }, warehouse: { h: 1.2, r: .6 }, home: { w: 1.2, r: .4 }, lab: { h: 1.2 }, plant: { w: 1.2, r: .9 }, street: { w: 1.3, r: 1.15 }, all: { h: 1.2 }, air: { w: 1.3, r: .4 }, hands: { h: 1.3, r: .2 }, parts: { h: 1.1, r: -.3 }, companies: { w: 1.4 }, map: { w: 1.45, r: .1 }, suppliers: { w: 1.3 }, contracts: { w: 1.2, r: .1 }, investors: { w: 1.3 } };
 function body(id) {
   const q = POSE[id], f = L3[id](), g = new THREE.Group(), t = new THREE.Group(); f.explode(0); for (const k of f.ticks) k(.6, true);
   for (const m of f.meshes) { m.material.opacity = id === 6 ? m.material.opacity : m.userData.op ?? 1; m.material.transparent = m.material.opacity < .985; if (m.userData.part === 'beam') m.visible = false; }

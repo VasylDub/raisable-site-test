@@ -21,10 +21,14 @@ Write in our own words. Say who reported it if the company has not confirmed it.
 | --- | --- |
 | A new round | `CODATA[name].round`, last file of the `5*` group wins |
 | A new company | `COMPANIES.push(...)` and `CODATA[name]` |
+| A head office or a second city | `HQ[name]` in `src/5p-data-map.js`, the head office first: `London, UK / San Francisco, CA`. The proof goes to `src/map/offices.json` |
+| An office in the Bay Area | `SPOT[name]` in the same file: the city, the page that says so, and the coordinates only if the company itself publishes the street address |
 | A contract or a pilot | `CODATA[name].dep` |
 | A price or a product | `MARKET[part].rows` |
 | A robot | `SECTORS[place]`. With a new 3D shape: also its small picture, `node src/pics/thumbs.js` (how to run it is written at the top of the file), then `bash build-site.sh` |
 | A model or a benchmark score | `MODELS`, `BENCH` |
+
+A head office is never guessed from a press dateline, an investor or the city of a founder. Open the company's own contact page, a filing or a job ad. If the company works in two cities, show both and put the head office first. If the sources disagree, write that down in `offices.json` and keep the company off the map until it is clear.
 
 ## 4. Check
 ```
