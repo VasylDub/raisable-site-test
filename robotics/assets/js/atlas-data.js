@@ -432,6 +432,12 @@ const RUNS = [
   { who: 'Formic', l: [['pi', 'partner']] },
 ];
 const BENCH = [
+  { id: 'horizon', n: [0, 'π1 and task length'], h: [0, 'Task length: the company’s own test'], ax: [0, 'The longest job a model can still cope with'], vn: [0, 'Time'], fmt: 'time', own: 1,
+    foot: [0, 'This is not how long the robot works but how long the job is: the time a person needs for it when driving the same robot. Next to each model is the length at which it gets through half of the steps on average. The scale ends at 7 minutes because nobody here goes further.'],
+    real: 1, unit: '', max: 420, date: '2026-12', src: 'https://www.humanoidsdaily.com/news/physical-intelligence-pi1-physical-task-horizon',
+    d: [0, 'More than 300 written requests in unfamiliar rooms with new objects, from tidying paint brushes to packing a box. Five models did the same jobs. With the trial versions of π1 that makes over 10,000 attempts and 600 hours.'],
+    lim: [0, 'Physical Intelligence ran this test itself, and nobody outside has repeated it yet. GPT-6.2 Astra and Claude Fable 5.2 understood the requests but slipped on precise movements. The newer GPT-6.3 Astra was not tested. Some short jobs resembled the training data, but none of those over 2.5 minutes did.'],
+    s: [['π1', 413, 'pi'], ['π0.7', 39, 'pi'], ['GPT-6.2 Astra', 32], ['Claude Fable 5.2', 20], ['π0.5', 8, 'pi']] },
   { id: 'robolab', n: 'RoboLab-120', ax: [0, 'Attempts that succeeded'], vn: [0, 'Success, %'],
     foot: [0, 'The share of attempts that succeeded. The model tries each of the 120 tasks several times. 54.6% means slightly more than every second attempt worked. The scale ends at 60% because no model shown here scores higher.'],
     real: 0, unit: '%', max: 60, date: '2026-12-23', src: 'https://research.nvidia.com/labs/srl/projects/robolab/leaderboard.html',
@@ -454,7 +460,7 @@ const BENCH = [
     foot: [0, 'Rating points, not percentages. Two models do the same task, a person picks the better one, and all such pairs add up to a rating, as in chess. The number alone means nothing, only the distance between models does. The scale starts at 700 because nobody here is lower.'],
     real: 1, unit: '', min: 700, max: 1800, date: '2026-12-23', src: 'https://robo-arena.github.io/leaderboard',
     d: [0, 'Labs run two hidden models on the same robot and vote for the better one. The result is a chess-style rating.'],
-    lim: [0, 'A relative rating, not a percentage. One arm type, no humanoids. The leader DreamZero has only 190 comparisons.'],
+    lim: [0, 'A relative rating, not a percentage. One arm type, no humanoids. The leader DreamZero has only 190 comparisons. The authors of the board include Sergey Levine and Chelsea Finn, co-founders of Physical Intelligence, which makes π.'],
     s: [['DreamZero', 1735], ['π0.5', 1608, 'pi'], ['π0-FAST', 1582, 'pi'], ['PaliGemma VQ', 1546], ['PaliGemma Diffusion', 1533], ['PaliGemma FAST', 1516], ['π0', 1461, 'pi'], ['PaliGemma Binning', 786]] },
   { id: 'libero', n: 'LIBERO → LIBERO-Plus', ax: [0, 'Attempts that succeeded before and after the scene changed'], vn: [0, 'Before → after, %'],
     foot: [0, 'The share of attempts that succeeded in simulation. The empty circle is the familiar scene, the full one is the same task after the camera, light or layout changed. The longer the line between them, the more the model gets lost in a new place.'],
@@ -2353,7 +2359,7 @@ const DEMO = {
 
 /* what outside tests say about the models that have them */
 const OUTSIDE = {
-  pi: [0, 'There are no outside results for π1 yet. The older open versions, π0, π0-FAST and π0.5, are in four of the tables below.'],
+  pi: [0, 'There are no outside results for π1 yet, only the company’s own test below. The older open versions, π0, π0-FAST and π0.5, are in four of the other tables.'],
   groot: [0, 'There are no outside results for GR00T 2 yet. Older versions score low: N1.6 gets 7.2% on RoboLab-120, run by NVIDIA itself, and an early GR00T gets 14.3% on the real robots of RoboChallenge.'],
   openvla: [0, 'It is in the LIBERO table. RoboChallenge tested a later version, OpenVLA-OFT: 5%.'],
 };

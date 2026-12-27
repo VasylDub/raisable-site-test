@@ -42,7 +42,7 @@ const DEMO = {
 
 /* what outside tests say about the models that have them */
 const OUTSIDE = {
-  pi: ['Незалежних результатів π1 ще немає. Старші відкриті версії, π0, π0-FAST і π0.5, є в чотирьох таблицях нижче.', 'There are no outside results for π1 yet. The older open versions, π0, π0-FAST and π0.5, are in four of the tables below.'],
+  pi: ['Незалежних результатів π1 ще немає, нижче лише тест самої компанії. Старші відкриті версії, π0, π0-FAST і π0.5, є в чотирьох інших таблицях.', 'There are no outside results for π1 yet, only the company’s own test below. The older open versions, π0, π0-FAST and π0.5, are in four of the other tables.'],
   groot: ['Незалежних результатів GR00T 2 ще немає. Старші версії слабкі: N1.6 має 7,2% на RoboLab-120, який веде сама NVIDIA, а рання GR00T 14,3% на справжніх роботах RoboChallenge.', 'There are no outside results for GR00T 2 yet. Older versions score low: N1.6 gets 7.2% on RoboLab-120, run by NVIDIA itself, and an early GR00T gets 14.3% on the real robots of RoboChallenge.'],
   openvla: ['Є в таблиці LIBERO. На RoboChallenge перевіряли пізнішу версію, OpenVLA-OFT: 5%.', 'It is in the LIBERO table. RoboChallenge tested a later version, OpenVLA-OFT: 5%.'],
 };
