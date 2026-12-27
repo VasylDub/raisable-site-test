@@ -601,7 +601,7 @@
         status.textContent = '';
         showSuccess(type, tags, data);
       }).catch(function () {
-        status.textContent = 'Something went wrong — please try again or email og@raisable.vc';
+        status.textContent = 'Something went wrong — please try again or email ops@raisable.vc';
         status.className = 'form-status err';
         track('form_error', { type: type, reason: 'network' });
       }).finally(function () {

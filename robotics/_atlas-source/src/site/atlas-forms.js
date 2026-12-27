@@ -177,7 +177,7 @@
         KEEP.forEach(function (k) { if (d[k]) me[k] = d[k]; });
         form.reset(); self.startedAt = 0; self.sid = ''; self.refilled = false; status.textContent = ''; o.after(d); success(d);
       }).catch(function () {
-        status.className = 'form-status err'; status.textContent = 'It did not go through. Your text is still here, so try again, or write to og@raisable.vc.';
+        status.className = 'form-status err'; status.textContent = 'It did not go through. Your text is still here, so try again, or write to ops@raisable.vc.';
         track('form_error', { type: o.stats(d, self).type, reason: 'network' });
       }).then(function () { btn.disabled = false; if (modal.open && !form.hidden && document.activeElement === document.body) btn.focus({ preventScroll: true }); });
     });
