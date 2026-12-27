@@ -16,8 +16,6 @@
     'Figure': { note: ['У вересні 2026 частку в компанії купив її хмарний постачальник Nscale. Розмір не названо.', 'In September 2026 its cloud supplier Nscale bought a stake. The size was not disclosed.'], noteSrc: 'https://thenextweb.com/news/nscale-figure-3-5bn-compute-equity-stake' },
   };
   for (const k in upd) Object.assign(CODATA[k], upd[k]);
-  const wm = CODATA.Zipline.dep.find(x => /Walmart/.test(x.b));
-  Object.assign(wm, { w: ['Багаторічний договір: до 21 точки доставки дронами додадуть ще до 300.', 'A multi-year contract: up to 300 delivery sites are added to the 21 running now.'], n: ['до 300 точок', 'up to 300 sites'] });
 
   /* ---- companies that were missing: [name, city, layer, product, what stands out, round, $M, date, lead, other backers, site, source] ---- */
   const NEW = [

@@ -35,14 +35,16 @@ const num = (n, d = 1) => Number(n).toLocaleString(S.lang === 'uk' ? 'uk-UA' : '
 const MON = [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']];
 const date = d => { if (!d) return ''; const [y, m] = d.split('-'); return m ? MON[S.lang === 'uk' ? 0 : 1][m - 1] + ' ' + y : y; };
 const plural = (n, a, b, c) => { const x = n % 100, y = n % 10; return x > 10 && x < 20 ? c : y === 1 ? a : y > 1 && y < 5 ? b : c; };
+/* u2: a second page, when one page does not show the whole row */
+const srcs = x => src(x.u) + (x.u2 ? ', ' + src(x.u2, ('source&nbsp;2')) : '');
 const src = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t || ('Source')}</a>` : '';
 const dark = () => { if (SITE) return false; const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
 
 /* supplier of a part in words */
 const kind = p => p.s === 'own' ? 'own' : p.s ? 'ext' : '';
-const supplier = p => p.s === 'own' ? ('in-house') : p.s || ('not disclosed');
-const said = p => esc(supplier(p)) + (p.s && p.c === 'r' ? `<small>${('press report')}</small>` : '');
-const sure = p => !p.s ? ('The maker does not say who supplies this part.') : p.c === 'c' ? ('Confirmed by the maker or the supplier.') : ('Reported by press or a teardown. Not confirmed by the maker.');
+const supplier = p => p.s === 'own' ? ('in-house') : p.s || ('no public name');
+const said = p => esc(supplier(p)) + (p.s && p.c === 'r' ? `<small>${('press report')}</small>` : p.c === 'o' ? `<small>${('another version')}</small>` : '');
+const sure = p => !p.s ? ('We found no public name for the supplier of this part.') : p.c === 'c' ? ('Confirmed by the maker or the supplier.') : p.c === 'o' ? ('The maker or the supplier named it for another version of this robot.') : ('Reported by press or a teardown. Not confirmed by the maker.');
 const ownBadge = m => m.own === 'none' ? `<span class="badge">${('No model of its own')}</span>` : m.own === 'mixed' ? `<span class="badge own">${('Own')}</span> <span class="badge ext">${('+ partner’s')}</span>` : `<span class="badge own">${m.ids.length ? ('Own model') : ('Own software')}</span>`;
 /* a table with named columns: [uk, en, width %]. On a phone every cell carries its column name */
 const tbl = (cols, rows, cls = '') => `<table class="gt ${cls}">${thead(cols)}<tbody>${rows.map(r => `<tr>${r.map((c, i) => td(cols[i], c)).join('')}</tr>`).join('')}</tbody></table>`;
@@ -379,9 +381,10 @@ function drawStage() {
   }
   rails();
 }
-const legend = () => `<div class="key"><span><i class="dot own"></i>${('in-house')}</span><span><i class="dot ext"></i>${('bought in')}</span><span><i class="dot"></i>${('not disclosed')}</span></div>`;
+const legend = () => `<div class="key"><span><i class="dot own"></i>${('in-house')}</span><span><i class="dot ext"></i>${('bought in')}</span><span><i class="dot"></i>${('no public name')}</span></div>`;
 const modelCard = r => { const m = r.model; return `<section class="stack"><h2>${('What it thinks with')}</h2><p class="big">${X(m.name)}</p><p>${ownBadge(m)}</p><p>${X(m.how)}</p><p><b>${('What it learns from.')}</b> ${X(m.data)}</p>${m.ids.length ? `<div class="btns">${m.ids.map(i => `<a class="btn" href="#models-${i}">${('Model')} ${esc(T(M[i].n) === 'Large Behavior Model' ? 'LBM' : T(M[i].n))}</a>`).join('')}</div>` : ''}</section>`; };
-const STG = { production: [0, 'In use'], pilot: [0, 'Pilot'], announced: [0, 'Announced'] };
+/* where a robot works: the same rows as on the Contracts page, so a customer can never have two statuses. ROBOTS keeps only the maker's own sites, which are not a deal */
+const worksOf = r => [...((CODATA[r.maker] || {}).dep || []).filter(x => x.r === r.id), ...r.works];
 const specs = p => [['h', [0, 'Height'], [0, 'cm']], ['w', [0, 'Weight'], [0, 'kg']], ['load', [0, 'Lifts'], [0, 'kg']], ['dof', [0, 'Degrees of freedom'], '', 1], ['v', [0, 'Speed'], [0, 'm/s']], ['t', [0, 'Per charge'], [0, 'h']], ['km', [0, 'Range'], [0, 'km']], ['usd', [0, 'Price from'], '$']].filter(s => p[s[0]] != null).map(([k, n, u]) => `<div><dt>${X(n)}</dt><dd>${u === '$' ? '$' + num(p[k], 0) : num(p[k]) + ' ' + X(u)}</dd></div>`).join('');
 
 function drawPanel() {
@@ -415,10 +418,10 @@ function robotPanel() {
   return `<section class="stack">${who1(esc(r.name), `${X(r.maker)}, ${X(PLACES[r.place]).toLowerCase()}`)}<p>${X(r.edge || r.status)}</p>${sp ? `<dl class="facts">${sp}</dl>` : ''}</section>
   <section><h2>${('What it is made of')}</h2>${legend()}${rowHead(('Part'), ('Who supplies it'))}<ul class="rows">${Object.entries(r.parts).map(([k, p]) => `<li><button data-a="part" data-v="${k}"><i class="dot ${kind(p)}"></i><b>${X(PARTS[k].n)}</b><em>${said(p)}</em></button></li>`).join('')}</ul></section>
   ${modelCard(r)}
-  <section><h2>${('Where it works')}</h2>${r.edge ? `<p style="margin-bottom:12px">${X(r.status)}</p>` : ''}<ul class="jobs">${r.works.map(w => `<li><div class="top"><b>${X(w[0])}</b><span class="badge ${w[3] === 'production' ? 'own' : ''}">${X(STG[w[3]])}</span></div><p>${X(w[2])}</p><p class="mut sm">${[X(w[1]), date(w[4])].filter(Boolean).join(', ')}. ${src(w[5])}</p></li>`).join('')}</ul></section>
+  <section><h2>${('Where it works')}</h2>${r.edge ? `<p style="margin-bottom:12px">${X(r.status)}</p>` : ''}<ul class="jobs">${worksOf(r).map(w => `<li><div class="top"><b>${X(w.b)}</b>${kd(w.k)}</div><p>${X(w.w)}${w.n ? ` <b>${X(w.n)}</b>` : ''}</p><p class="mut sm">${when(w)}. ${srcs(w)}</p></li>`).join('')}</ul></section>
   ${r.team && r.team.length ? `<section><h2>${('Team')}</h2><ul class="stack">${r.team.map(t => `<li><b>${X(t[0])}</b><br><span class="mut">${X(t[1])}</span></li>`).join('')}</ul></section>` : ''}
   <div class="btns" style="margin:0"><button class="btn alt" data-a="sector" data-v="${hallHash().slice(7)}">${hallName()}: ${(n => (`${n} more robots`))(rowOf(hall()).length + mainsOf(hall()).length - 1)}</button></div>
-  <p class="mut sm">${('The 3D model is simplified: shaped after public photos, not the maker’s drawings. Facts checked 23 December 2026.')} ${src(r.src, ('Robot page'))}</p>`;
+  <p class="mut sm">${('The 3D model is simplified: shaped after public photos, not the maker’s drawings. Facts checked 23 December 2026, customers and computer 27 December.')} ${src(r.src, ('Robot page'))}</p>`;
 }
 function partPanel() {
   const r = R[S.robot], k = S.part, p = r.parts[k], P = PARTS[k], c = P.comp && C[P.comp];
@@ -426,7 +429,7 @@ function partPanel() {
   const same = ROBOTS.filter(o => o !== r && o.parts[k] && o.parts[k].s);
   return `<button class="back" data-a="part" data-v="">← ${esc(r.name)}: ${('all parts')}</button>
   <section class="stack"><h2>${X(P.n)}</h2><p class="mut">${p.s === 'own' ? ('Made in-house by') : ('Supplier')}</p>
-  <p class="big">${p.s === 'own' ? X(r.maker) : p.s ? esc(p.s) : ('Not disclosed')}</p><p class="mut sm">${sure(p)}</p><p>${X(p.w)}</p>${p.u ? `<p>${src(p.u)}</p>` : ''}
+  <p class="big">${p.s === 'own' ? X(r.maker) : p.s ? esc(p.s) : ('No public name')}</p><p class="mut sm">${sure(p)}</p><p>${X(p.w)}</p>${p.u ? `<p>${srcs(p)}</p>` : ''}
   ${names.some(n => CO.has(n)) ? `<div class="btns">${names.filter(n => CO.has(n)).map(n => `<button class="btn alt" data-a="co" data-v="${esc(n)}">${('About')} ${esc(n)}</button>`).join('')}</div>` : ''}</section>
   ${k === 'compute' ? modelCard(r) : ''}
   <section class="stack"><h2>${('What this part is for')}</h2><p>${X(P.d)}</p><div class="btns">${c ? `<a class="btn" href="#parts-${c.id}">${('Look inside')}</a>` : ''}<a class="btn alt" href="#layers-${P.layer}">${('Layer')}: ${X(LAYERS[P.layer].n)}</a></div></section>
@@ -466,7 +469,7 @@ function drawQuiz() {
 }
 function quizPanel() {
   const q = S.quiz, r = R[S.robot];
-  if (q.ok && q.k) { const p = r.parts[q.k]; return `<section class="stack"><h2>${X(PARTS[q.k].n)}</h2><p>${X(PARTS[q.k].d)}</p><p class="big">${p.s === 'own' ? X(r.maker) : p.s ? esc(p.s) : ('Not disclosed')}</p><p class="mut sm">${sure(p)}</p><p>${X(p.w)}</p></section>`; }
+  if (q.ok && q.k) { const p = r.parts[q.k]; return `<section class="stack"><h2>${X(PARTS[q.k].n)}</h2><p>${X(PARTS[q.k].d)}</p><p class="big">${p.s === 'own' ? X(r.maker) : p.s ? esc(p.s) : ('No public name')}</p><p class="mut sm">${sure(p)}</p><p>${X(p.w)}</p></section>`; }
   return `<section class="stack"><h2>${('Test yourself')}</h2><p>${('Labels are hidden. When you find a part, its supplier appears here.')}</p></section>`;
 }
 
@@ -480,7 +483,7 @@ function bay() {
   if (window.atlasMap) { e.className = ''; bayFit(); atlasMap.mount(e, { lang: S.lang, site: SITE, pic: picOf, track: (n, d) => { if (window.gtag) window.gtag('event', n, { track: 'robotics', ...d }); } }, bayAt()); return; }
   if (!bayAsked) { bayAsked = true; const s = document.createElement('script'); s.src = $('atlas').dataset.map; s.onload = bay; s.onerror = () => { bayAsked = false; s.remove(); const p = $('bay') && $('bay').querySelector('p'); if (p) p.textContent = ('The map did not load. Reload the page.'); }; document.head.append(s); }
 }
-const bayAt = () => { const h = decodeURIComponent(location.hash.slice(1)); return h.startsWith('map-') ? h.slice(4) : ''; };
+const bayAt = () => { const h = addr(); return h.startsWith('map-') ? h.slice(4) : ''; };
 /* the map takes what is left of the screen under the menu */
 const bayFit = () => { const e = $('bay'); if (e) e.style.setProperty('--bmh', Math.max(500, Math.min(900, innerHeight - Math.round(e.getBoundingClientRect().top + scrollY))) + 'px'); };
 addEventListener('resize', () => { if (S.tab === 'map') bayFit(); });
@@ -660,7 +663,7 @@ const fill = (e, h) => { if (e.was !== h) { e.was = h; e.innerHTML = h; } };
 const CNT = {
   companies: () => { const n = coTotal(); return `${n} ${('companies')}`; }, map: () => ('In the Bay Area'), suppliers: () => ('Who buys what'),
   startup: () => ('13 layers, 6 to 18 months'), lean: () => (`A first test from $${num(setSum(LEANSETS[0]), 0)}`),
-  contracts: () => `${ALLDEP.length} ${('deals')}`, investors: () => `${INVESTORS.length} ${('investors')}`,
+  contracts: () => `${ALLDEP.length} ${('entries')}`, investors: () => `${INVESTORS.length} ${('investors')}`,
 };
 /* a row that does not fit gets arrows, since a mouse cannot scroll it sideways */
 const RAILS = [$('subs'), $('picker')];
@@ -679,7 +682,10 @@ function save() {
 /* the place a reader is looking at, in words: goes into the feedback form */
 const where = () => { const t = TABS.find(t => t[0] === S.tab), p = selNow() && is3D() && cur()[0] !== 's' ? S.tab === 'parts' ? C[S.comp].sub[S.sub] : S.tab === 'hands' ? HPART[S.hp].n : PARTS[S.part].n : null; return [S.tab === 'companies' ? ('Companies') : (t[2]), S.tab === 'robots' ? S.view === 'r' ? R[S.robot].name : S.view === 't' ? T(xrob().n) : T(PLACES[S.sec]) + (S.sec === 'factory' ? ', ' + T(FACTORIES[S.ft].n) : '') : S.tab === 'hands' ? T(H[S.hand].name) : S.tab === 'parts' ? T(C[S.comp].n) : S.tab === 'companies' && S.cp ? T((S.cp === 'tdk' ? 'TDK' : MARKET[S.cp].n)) : S.tab === 'models' && S.model ? T(M[S.model].n) : S.tab === 'layers' ? T(LAYERS[S.layer].n) : S.tab === 'startup' && S.sl ? T(LAYERS[S.sl].n) : '', p ? T(p) : ''].filter(Boolean).join(', '); };
 
-function hash() { return S.tab === 'robots' ? S.view === 's' ? hallHash() : S.view === 't' ? botHash(S.xr) : `robots-${S.robot}${S.part ? '-' + S.part : ''}` : S.tab === 'parts' ? `parts-${S.comp}` : S.tab === 'hands' ? `hands-${S.hand}` : S.tab === 'startup' ? 'startup' + (S.sl ? `-${S.sl}${S.sv === 'map' ? '' : '-' + S.sv}` : '') : S.tab === 'models' ? 'models' + (S.model && !S.who ? '-' + S.model : '') : S.tab === 'layers' ? `layers-${S.layer}` : S.tab === 'companies' && S.cp ? `companies-${S.cp}` : S.tab === 'map' && bayAt() ? `map-${bayAt()}` : S.tab; }
+/* what is open, then after a slash the filters that change the numbers on the page: contracts/deployment/11, startup-5/18m/out */
+const filters = () => (S.tab === 'contracts' ? [S.ck, S.clay] : S.tab === 'startup' ? [S.hz + 'm', S.place === 'us' ? '' : S.place] : []).filter(Boolean).map(x => '/' + x).join('');
+function hash() { return spot() + filters(); }
+function spot() { return S.tab === 'robots' ? S.view === 's' ? hallHash() : S.view === 't' ? botHash(S.xr) : `robots-${S.robot}${S.part ? '-' + S.part : ''}` : S.tab === 'parts' ? `parts-${S.comp}` : S.tab === 'hands' ? `hands-${S.hand}` : S.tab === 'startup' ? 'startup' + (S.sl ? `-${S.sl}${S.sv === 'map' ? '' : '-' + S.sv}` : '') : S.tab === 'models' ? 'models' + (S.model && !S.who ? '-' + S.model : '') : S.tab === 'layers' ? `layers-${S.layer}` : S.tab === 'companies' && S.cp ? `companies-${S.cp}` : S.tab === 'map' && bayAt() ? `map-${bayAt()}` : S.tab; }
 function setHash() { try { history.replaceState(null, '', '#' + hash()); } catch (e) { } }
 /* the page starts at the tab bar; on the site a header stands above it */
 const topY = () => SITE ? Math.round($('atlas').getBoundingClientRect().top + scrollY) : 0;
@@ -689,8 +695,10 @@ const toTop = () => scrollTo({ top: Math.min(scrollY, topY()), behavior: 'instan
 const roomy = () => desk() && innerHeight >= 600, labY = () => ($('kinds').hidden ? $('lab') : $('kinds')).getBoundingClientRect().top + scrollY - barH();
 const land = () => scrollTo({ top: labY(), behavior: 'instant' });
 const inView = () => { const r = $('stage').getBoundingClientRect(); return Math.min(r.bottom, innerHeight) - Math.max(r.top, barH()) > Math.min(r.height, innerHeight - barH()) * .6; };
+/* an address with a broken percent sign must not stop the page */
+function addr() { const h = location.hash.slice(1); try { return decodeURIComponent(h); } catch (e) { return h; } }
 function route(first) {
-  const [tab, a, b, f] = decodeURIComponent(location.hash.slice(1) || (first ? '' : 'robots-factory-' + Object.keys(FACTORIES)[0])).split('-'),   /* back to the address without a name: the first screen */
+  const [at, ...flt] = (addr() || (first ? '' : 'robots-factory-' + Object.keys(FACTORIES)[0])).split('/'), [tab, a, b, f] = at.split('-'),   /* back to the address without a name: the first screen */
     was = S.tab, had = cur().join() + S.xr, sec = S.sec, whole = S.view === 's', sl = S.sl, sv = S.sv;
   if (tab === 'map' && was === tab && window.atlasMap && atlasMap.now) { atlasMap.open(bayAt()); return save(); }
   if (TABS.some(t => t[0] === tab)) {
@@ -702,7 +710,8 @@ function route(first) {
     }
     if (tab === 'parts' && C[a] && a !== S.comp) { S.comp = a; S.sub = null; }
     if (tab === 'hands' && H[a] && a !== S.hand) { S.hand = a; S.hp = null; }
-    if (tab === 'startup') { const l = LAYERS[a] ? +a : 0; if (l !== S.sl) S.bcat = ''; S.sl = l; S.sv = SV.some(v => v[0] === b) ? b : 'map'; }
+    if (tab === 'startup') { const l = LAYERS[a] ? +a : 0; if (l !== S.sl) S.bcat = ''; S.sl = l; S.sv = SV.some(v => v[0] === b) ? b : 'map'; const m = flt.find(x => /^(6|12|18)m$/.test(x)); if (flt.length) { S.hz = m ? parseInt(m) : 12; S.place = flt.includes('out') ? 'out' : 'us'; } if (location.hash.slice(1) !== hash()) setHash(); }
+    if (tab === 'contracts') { const k = flt.find(x => Object.hasOwn(KD, x)) || '', y = +flt.find(x => LAYERS[x]) || 0; if (k !== S.ck || y !== S.clay) S.cn = 40; S.ck = k; S.clay = y; }
     if (tab === 'models' && M[a]) { S.model = a; S.who = null; }
     if (tab === 'layers' && LAYERS[a]) S.layer = +a;
     if (tab === 'companies') { const p = MARKET[a] || a === 'tdk' ? a : ''; if (p !== S.cp && was === tab) toTop(); S.cp = p; }
@@ -742,8 +751,8 @@ const ACT = {
   inv: v => { S.inv = v; pageOnly(); },
   slayer: v => go(+v ? `startup-${v}` : 'startup'),
   sv: v => go(`startup-${S.sl}${v === 'map' ? '' : '-' + v}`),
-  hz: v => { S.hz = +v; regrow(pageOnly); },
-  place: v => { S.place = v; regrow(pageOnly); },
+  hz: v => { S.hz = +v; setHash(); regrow(pageOnly); },
+  place: v => { S.place = v; setHash(); regrow(pageOnly); },
   fold: v => { S.openK = S.openK.includes(v) ? S.openK.filter(x => x !== v) : [...S.openK, v]; pageOnly(); },
   reset: v => { delete S.own[v]; pageOnly(); },
   hv: v => { S.hv = v; pageOnly(); subTop(); },
@@ -778,7 +787,7 @@ const ACT = {
   bc: v => { S.bc = v; pageOnly(); },
   mp: v => { S.mp = v; pageOnly(); },
   il: v => { S.il = +v; pageOnly(); },
-  ck: v => { S.ck = v; S.cn = 40; pageOnly(); },
+  ck: v => { S.ck = v; S.cn = 40; setHash(); pageOnly(); },
   more: () => { S.cn = 1e4; pageOnly(); },
   coall: () => { S.cm = 1e4; $('colist').innerHTML = coList(); },
   jump: v => { const e = $(v); if (e) glide(e); },
@@ -1164,18 +1173,18 @@ function partSwitch() {
     <div class="btns"><a class="btn" href="#companies-${mkey(c[0]) || ''}">${('Who else makes these')}</a></div></div>`;
 }
 function suppliers() {
-  const all = ROBOTS.flatMap(r => Object.values(r.parts)), un = all.filter(p => !p.s).length, nv = ROBOTS.filter(r => r.parts.compute && r.parts.compute.c === 'c' && /NVIDIA/.test(r.parts.compute.s)).length;
+  const all = ROBOTS.flatMap(r => Object.values(r.parts)), un = all.filter(p => !p.s).length, nv = ROBOTS.map(r => r.parts.compute).filter(p => p && /NVIDIA/.test(p.s)), nr = nv.filter(p => p.c !== 'c').length, nc = nv.length - nr;
   const cell = (r, [key, ks]) => {
     const k = ks.find(k => r.parts[k]); if (!k) return '<td class="na"></td>';
     const p = r.parts[k], m = mkey(k);
-    if (!p.s) return `<td><a class="mute" href="#${m ? 'companies-' + m : `robots-${r.id}-${k}`}" title="${X(PARTS[k].n)}: ${('who makes these')}">${('not said')}</a></td>`;
-    return `<td><a class="${kind(p)} ${p.c === 'r' ? 'rep' : ''}" href="#robots-${r.id}-${k}" title="${X(PARTS[k].n)}">${p.s === 'own' ? ('in-house') : esc(p.s)}</a></td>`;
+    if (!p.s) return `<td><a class="mute" href="#${m ? 'companies-' + m : `robots-${r.id}-${k}`}" title="${X(PARTS[k].n)}: ${('who makes these')}">${('not found')}</a></td>`;
+    return `<td><a class="${kind(p)} ${p.c === 'c' ? '' : 'rep'}" href="#robots-${r.id}-${k}" title="${X(PARTS[k].n)}">${p.s === 'own' ? ('in-house') : esc(p.s)}</a></td>`;
   };
   const mod = r => { const m = r.model; return `<td><a class="${m.own === 'none' ? '' : 'own'}" href="#${m.ids.length ? 'models-' + m.ids[0] : 'robots-' + r.id}">${m.own === 'none' ? ('none') : m.own === 'mixed' ? ('own + Google') : m.ids.length ? ('own') : ('own software')}</a></td>`; };
   return band((`Who supplies the parts of 12 robots`),
-    (`NVIDIA is in the brain of ${nv} of 12. Makers stay silent on ${un} of ${all.length} parts. Click a part to see who makes it and where to buy one.`),
+    (`An NVIDIA computer is confirmed in ${nc} of the 12 robots. For ${nr} more it is reported by press or known from another version. For ${un} of ${all.length} parts we found no public supplier name. Click a part to see who makes it and where to buy one.`),
     `${partSwitch()}<div class="scroll wideonly" data-keep="mx" tabindex="0"><table class="mx"><thead><tr><th>${('Robot')}</th><th>${('AI model')}</th>${COLS.map(c => `<th><a href="#companies-${c[0]}">${X(c[2] || PARTS[c[0]].n)}</a></th>`).join('')}</tr></thead><tbody>${ORDER.map(id => `<tr><th><a href="#robots-${id}">${mname(R[id])}</a></th>${mod(R[id])}${COLS.map(c => cell(R[id], c)).join('')}</tr>`).join('')}</tbody></table></div>
-    <div class="mkey wideonly"><span><i class="dot own"></i>${('in-house')}</span><span><i class="dot ext"></i>${('named supplier')}</span><span><u class="dotu">${('underlined')}</u> ${('reported by press, or known from an older version')}</span><span>${('blank: the robot has no such part')}</span></div>`)
+    <div class="mkey wideonly"><span><i class="dot own"></i>${('in-house')}</span><span><i class="dot ext"></i>${('named supplier')}</span><span><u class="dotu">${('underlined')}</u> ${('reported by press, or known from another version')}</span><span>${('blank: the robot has no such part')}</span></div>`)
   + `<div class="in">${buys()}</div>`;
 }
 const BCAT = { compute: [0, 'Computers and chips'], cloud: [0, 'Cloud'], sim: [0, 'Simulation'], model: [0, 'Ready models'], data: [0, 'Data'], body: [0, 'Robots and arms'], motor: [0, 'Motors'], hand: [0, 'Grippers'], camera: [0, 'Cameras'], lidar: [0, 'Lidar'], battery: [0, 'Batteries'], factory: [0, 'Manufacturing'], network: [0, 'Connectivity'], other: [0, 'Other'] };
@@ -1205,8 +1214,10 @@ const in3D = k => MAKERS[k] ? MAKERS[k].items.filter((x, i, a) => a.findIndex(y 
 const MORE = Object.values(MAKERS).filter(m => !CO.has(m.n));
 const INMARKET = (() => { const o = {}; for (const k in MARKET) for (const r of MARKET[k].rows) (o[r.n] ||= []).push(k); return o; })();
 const COCOLS = [[0, 'Company', 19], [0, 'What it makes', 25], [0, 'Customers and deployments', 29], [0, 'Latest round', 17], [0, 'Links']];
-const KD = { contract: [0, 'Contract'], deployment: [0, 'Deployed'], pilot: [0, 'Pilot'], partner: [0, 'Joint project'] };
+const KD = { contract: [0, 'Contract'], deployment: [0, 'Deployed'], pilot: [0, 'Pilot'], intent: [0, 'Intent'], partner: [0, 'Joint project'], ended: [0, 'Ended'] };
 const kd = k => `<span class="badge ${k === 'deployment' ? 'own' : k === 'contract' ? 'ext' : ''}">${X(KD[k])}</span>`;
+/* the date is the month of the page that shows the status. A robot at work before 2025 may be gone by now, so the row says that nothing newer was found */
+const aged = x => x.k === 'deployment' && (x.d || '') < '2025', when = x => (date(x.d) || ('no date on the page')) + (aged(x) ? `, <span class="nw">${('nothing newer found')}</span>` : '');
 const cash = v => v >= 1000 ? '$' + num(v / 1000, 2) + ('B') : '$' + num(v, 1) + ('M');
 const many = x => /, /.test(T(x)), backed = r => r.owner ? `${('Owner')}: ${X(r.owner)}` : r.lead ? `${many(r.lead) ? ('Investors') : ('Investor')}: ${X(r.lead)}` : r.inv ? `${('Backers include')}: ${X(r.inv)}` : '';
 const listed = r => r && /IPO/.test(T(r.n)) && +(r.date || '').slice(0, 4) < 2016;
@@ -1219,7 +1230,7 @@ const coRow = c => {
   const v = CODATA[c[0]] || {}, d = v.dep || [];
   return [`<b class="cob">${esc(c[0])}</b>${cities(v.hq || c[1], c[0])}${v.note ? `<p class="sm">${X(v.note)} ${src(v.noteSrc)}</p>` : ''}`,
     `<p><b class="w5">${X(c[3])}.</b> ${X(c[4])}</p><p class="sm"><a href="#layers-${c[2]}">${X(LAYERS[c[2]].n)}</a></p>${MAKERS[c[0]] ? `<p class="mut sm">${('In 3D')}: ${in3D(c[0])}</p>` : ''}${inM(c[0])}${c[0] === 'TDK' ? `<p class="sm"><a href="#companies-tdk">${('All TDK sensors with prices')}</a></p>` : ''}`,
-    d.length ? d.slice(0, 2).map(x => `<p class="dp"><b>${X(x.b)}</b>${x.n ? `, ${X(x.n)}` : ''}<span class="mut sm">${X(KD[x.k])}${x.d ? ', ' + date(x.d) : ''}. ${src(x.u)}</span></p>`).join('') : `<p class="mut sm nd">${('No named customers found')}</p>`,
+    d.length ? d.slice(0, 2).map(x => `<p class="dp"><b>${X(x.b)}</b>${x.n ? `, ${X(x.n)}` : ''}<span class="mut sm">${X(KD[x.k])}, ${when(x)}. ${srcs(x)}</span></p>`).join('') : `<p class="mut sm nd">${('No named customers found')}</p>`,
     roundC(v.round), `<p class="lk">${src(c[7], c[7] === c[8] ? ('Source') : ('Website'))}</p>`];
 };
 const MKCOLS = [[0, 'Company', 22], [0, 'Robot or hand in 3D', 24], [0, 'What it does', 32], [0, 'Status', 12], [0, 'Links']];
@@ -1244,7 +1255,7 @@ function partMarket(k) {
   return band(X(m.h), X(m.d), partChips() + `<div class="btns">${c ? `<a class="btn" href="#parts-${c.id}">${('Look inside')}</a>` : ''}${suggest('company', 0, 'Add a maker')}</div>`)
   + `<div class="in">${m.guide ? `<h2>${('What to know before you buy')}</h2><dl class="gd">${m.guide.map(g => `<div><dt>${X(g[0])}</dt><dd>${X(g[1])} ${src(g[2])}</dd></div>`).join('')}</dl>` : ''}
   ${gs.map(([g, t, d]) => { const a = m.rows.filter(r => !g || r.g === g); return a.length ? `${t ? `<h2 style="margin-top:44px">${X(t)} <span class="cnt">${a.length}</span></h2>${d ? `<p class="lead">${X(d)}</p>` : ''}` : ''}${tbl(PMCOLS, a.map(pmRow), 'pm')}` : ''; }).join('')}
-  ${m.known ? `<h2 style="margin-top:44px">${('Whose battery is in which robot')} <span class="cnt">${m.known.length}</span></h2>${tbl([[0, 'Robot', 22], [0, 'Who supplies it', 26], [0, 'What is known']], m.known.map(r => [`<b class="cob">${esc(r[0])}</b><p class="mut sm">${esc(r[1])}</p>`, r[2] ? `<b>${esc(r[2])}</b><p class="mut sm">${YES(r[3])}</p>` : `<span class="mut">${('not named')}</span>`, `${X(r[4])} ${src(r[5])}`]))}` : rb.length ? `<h2 style="margin-top:44px">${('What is known about the 12 robots')}</h2>${tbl([[0, 'Robot', 22], [0, 'Who supplies it', 26], [0, 'What is known']], rb.map(r => { const x = [k, ...Object.keys(MKEY)].find(q => r.parts[q] && mkey(q) === k), p = r.parts[x]; return [`<a class="cob" href="#robots-${r.id}-${x}">${mname(r)}</a>`, `<span class="nw"><i class="dot ${kind(p)}"></i> ${esc(supplier(p))}</span>${p.s && p.c === 'r' ? `<p class="mut sm">${('press report')}</p>` : ''}`, `${X(p.w)} ${src(p.u)}`]; }))}` : ''}
+  ${m.known ? `<h2 style="margin-top:44px">${('Whose battery is in which robot')} <span class="cnt">${m.known.length}</span></h2>${tbl([[0, 'Robot', 22], [0, 'Who supplies it', 26], [0, 'What is known']], m.known.map(r => [`<b class="cob">${esc(r[0])}</b><p class="mut sm">${esc(r[1])}</p>`, r[2] ? `<b>${esc(r[2])}</b><p class="mut sm">${YES(r[3])}</p>` : `<span class="mut">${('not named')}</span>`, `${X(r[4])} ${src(r[5])}`]))}` : rb.length ? `<h2 style="margin-top:44px">${('What is known about the 12 robots')}</h2>${tbl([[0, 'Robot', 22], [0, 'Who supplies it', 26], [0, 'What is known']], rb.map(r => { const x = [k, ...Object.keys(MKEY)].find(q => r.parts[q] && mkey(q) === k), p = r.parts[x]; return [`<a class="cob" href="#robots-${r.id}-${x}">${mname(r)}</a>`, `<span class="nw"><i class="dot ${kind(p)}"></i> ${esc(supplier(p))}</span>${p.c === 'o' ? `<p class="mut sm">${('another version')}</p>` : p.s && p.c === 'r' ? `<p class="mut sm">${('press report')}</p>` : ''}`, `${X(p.w)} ${srcs(p)}`]; }))}` : ''}
   <p class="mut sm" style="margin-top:18px">${('Prices checked 23 December 2026, without tax and shipping. No named customer does not mean there is none.')}</p></div>`;
 }
 function coList() {
@@ -1271,10 +1282,10 @@ function contracts() {
   const cols = [[0, 'Company', 17], [0, 'Customer or partner', 17], [0, 'What exactly', 29], [0, 'Scale', 14], [0, 'Status', 12], [0, 'When']];
   return band(('Contracts and deployments'), (`${ALLDEP.length} entries with sources: which robotics company sold what, to whom and at what scale.`),
     `<ul class="tops">${TOPDEALS.map(t => `<li><b>${X(t[0])}</b><p>${X(t[1])} ${src(t[2])}</p></li>`).join('')}</ul>`)
-  + `<div class="in"><div class="ctl2"><div class="cats" role="group" aria-label="${('Status')}">${['', 'contract', 'deployment', 'pilot', 'partner'].map(k => `<button data-a="ck" data-v="${k}" aria-pressed="${S.ck === k}">${k ? X(KD[k]) : ('All')} <small>${cnt(k)}</small></button>`).join('')}</div>
+  + `<div class="in"><div class="ctl2 one"><div class="cats" role="group" aria-label="${('Status')}">${['', ...Object.keys(KD)].map(k => `<button data-a="ck" data-v="${k}" aria-pressed="${S.ck === k}">${k ? X(KD[k]) : ('All')} <small>${cnt(k)}</small></button>`).join('')}</div>
     <select id="clay" aria-label="${('Layer')}"><option value="0">${('All layers')}</option>${Object.entries(LAYERS).map(([i, l]) => `<option value="${i}" ${+i === S.clay ? 'selected' : ''}>${X(l.n)}</option>`).join('')}</select>${suggest('contract', 0, 'Add a contract')}</div>
-  <p class="foot">${('<b>Contract</b>: a signed deal or an announced order. <b>Deployed</b>: the system already does daily work for the customer. <b>Pilot</b>: a limited trial or a letter of intent. <b>Joint project</b>: shared development, not a sale. Scale comes from the source, a dash means it was not named. Cloud contracts that have nothing to do with robots are left out.')}</p>
-  ${sh.length ? tbl(cols, sh.map(x => [`<button class="cob" data-a="co" data-v="${esc(x.s)}">${esc(x.s)}</button><p class="mut sm">${x.l ? X(LAYERS[x.l].n) : ''}</p>`, `<b>${X(x.b)}</b>`, X(x.w), x.n ? `<b>${X(x.n)}</b>` : '<span class="nd">–</span>', kd(x.k), `<p>${date(x.d)}</p><p class="sm">${src(x.u)}</p>`]), 'ct') : `<p class="mut">${('Nothing collected here yet.')}</p>`}
+  <p class="foot">${('<b>Contract</b>: a signed deal or an announced order. <b>Deployed</b>: the system already does daily work for the customer. <b>Pilot</b>: a limited trial. <b>Intent</b>: the customer wants to buy (a memorandum, a letter of intent, a preorder), but there is no firm order. <b>Joint project</b>: shared development, not a sale. <b>Ended</b>: the job is done, or the customer moved to another system or closed that business. Scale comes from the source, a dash means it was not named. The date is the month of the source. Cloud contracts that have nothing to do with robots are left out.')}</p>
+  ${sh.length ? tbl(cols, sh.map(x => [`<button class="cob" data-a="co" data-v="${esc(x.s)}">${esc(x.s)}</button><p class="mut sm">${x.l ? X(LAYERS[x.l].n) : ''}</p>`, `<b>${X(x.b)}</b>`, X(x.w), x.n ? `<b>${X(x.n)}</b>` : '<span class="nd">–</span>', kd(x.k), `<p>${date(x.d) || ('No date')}</p>${aged(x) ? `<p class="mut sm">${('nothing newer found')}</p>` : ''}<p class="sm">${srcs(x)}</p>`]), 'ct') : `<p class="mut">${('Nothing collected here yet.')}</p>`}
   ${a.length > sh.length ? `<div class="btns"><button class="btn" data-a="more">${(`Show all ${a.length}`)}</button></div>` : ''}</div>`;
 }
 /* ---------- Lean start: a first test bench for a few hundred dollars ---------- */
@@ -1329,7 +1340,7 @@ document.addEventListener('input', e => {
   if (t.id === 'q') { S.q = t.value; S.cm = 40; $('colist').innerHTML = coList(); }
   if (t.id === 'cs') { S.cs = t.value; S.cm = 40; $('colist').innerHTML = coList(); }
   if (t.id === 'cl') { S.cl = +t.value; S.cm = 40; $('colist').innerHTML = coList(); }
-  if (t.id === 'clay') { S.clay = +t.value; S.cn = 40; pageOnly(); }
+  if (t.id === 'clay') { S.clay = +t.value; S.cn = 40; setHash(); pageOnly(); }
   if (t.dataset.f) {                                     /* a budget cell: recount without redrawing the field being typed in */
     const e = (S.own[S.sl] ||= {})[t.dataset.r] ||= {}; e[t.dataset.f] = Math.max(0, +t.value || 0);
     const d = money(S.sl); $('mchart').innerHTML = moneyChart(d); $('kpi').innerHTML = kpi(d); $('undo').hidden = false;

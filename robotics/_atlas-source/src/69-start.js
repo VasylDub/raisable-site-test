@@ -6,7 +6,7 @@ document.addEventListener('input', e => {
   if (t.id === 'q') { S.q = t.value; S.cm = 40; $('colist').innerHTML = coList(); }
   if (t.id === 'cs') { S.cs = t.value; S.cm = 40; $('colist').innerHTML = coList(); }
   if (t.id === 'cl') { S.cl = +t.value; S.cm = 40; $('colist').innerHTML = coList(); }
-  if (t.id === 'clay') { S.clay = +t.value; S.cn = 40; pageOnly(); }
+  if (t.id === 'clay') { S.clay = +t.value; S.cn = 40; setHash(); pageOnly(); }
   if (t.dataset.f) {                                     /* a budget cell: recount without redrawing the field being typed in */
     const e = (S.own[S.sl] ||= {})[t.dataset.r] ||= {}; e[t.dataset.f] = Math.max(0, +t.value || 0);
     const d = money(S.sl); $('mchart').innerHTML = moneyChart(d); $('kpi').innerHTML = kpi(d); $('undo').hidden = false;

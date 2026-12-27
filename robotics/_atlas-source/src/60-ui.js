@@ -33,14 +33,16 @@ const num = (n, d = 1) => Number(n).toLocaleString(S.lang === 'uk' ? 'uk-UA' : '
 const MON = [['січень', 'лютий', 'березень', 'квітень', 'травень', 'червень', 'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень'], ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']];
 const date = d => { if (!d) return ''; const [y, m] = d.split('-'); return m ? MON[S.lang === 'uk' ? 0 : 1][m - 1] + ' ' + y : y; };
 const plural = (n, a, b, c) => { const x = n % 100, y = n % 10; return x > 10 && x < 20 ? c : y === 1 ? a : y > 1 && y < 5 ? b : c; };
+/* u2: a second page, when one page does not show the whole row */
+const srcs = x => src(x.u) + (x.u2 ? ', ' + src(x.u2, L('джерело&nbsp;2', 'source&nbsp;2')) : '');
 const src = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t || L('Джерело', 'Source')}</a>` : '';
 const dark = () => { if (SITE) return false; const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
 
 /* supplier of a part in words */
 const kind = p => p.s === 'own' ? 'own' : p.s ? 'ext' : '';
-const supplier = p => p.s === 'own' ? L('робить сам', 'in-house') : p.s || L('не розкрито', 'not disclosed');
-const said = p => esc(supplier(p)) + (p.s && p.c === 'r' ? `<small>${L('пише преса', 'press report')}</small>` : '');
-const sure = p => !p.s ? L('Виробник не каже, хто постачає цю деталь.', 'The maker does not say who supplies this part.') : p.c === 'c' ? L('Підтвердив виробник або постачальник.', 'Confirmed by the maker or the supplier.') : L('Пише преса або розбір. Виробник не підтверджував.', 'Reported by press or a teardown. Not confirmed by the maker.');
+const supplier = p => p.s === 'own' ? L('робить сам', 'in-house') : p.s || L('назви не знайдено', 'no public name');
+const said = p => esc(supplier(p)) + (p.s && p.c === 'r' ? `<small>${L('пише преса', 'press report')}</small>` : p.c === 'o' ? `<small>${L('відомо про іншу версію', 'another version')}</small>` : '');
+const sure = p => !p.s ? L('Ми не знайшли публічної назви постачальника цієї деталі.', 'We found no public name for the supplier of this part.') : p.c === 'c' ? L('Підтвердив виробник або постачальник.', 'Confirmed by the maker or the supplier.') : p.c === 'o' ? L('Виробник або постачальник назвав його для іншої версії цього робота.', 'The maker or the supplier named it for another version of this robot.') : L('Пише преса або розбір. Виробник не підтверджував.', 'Reported by press or a teardown. Not confirmed by the maker.');
 const ownBadge = m => m.own === 'none' ? `<span class="badge">${L('Без своєї моделі', 'No model of its own')}</span>` : m.own === 'mixed' ? `<span class="badge own">${L('Своя', 'Own')}</span> <span class="badge ext">${L('+ партнерська', '+ partner’s')}</span>` : `<span class="badge own">${m.ids.length ? L('Своя модель', 'Own model') : L('Свій софт', 'Own software')}</span>`;
 /* a table with named columns: [uk, en, width %]. On a phone every cell carries its column name */
 const tbl = (cols, rows, cls = '') => `<table class="gt ${cls}">${thead(cols)}<tbody>${rows.map(r => `<tr>${r.map((c, i) => td(cols[i], c)).join('')}</tr>`).join('')}</tbody></table>`;
@@ -377,9 +379,10 @@ function drawStage() {
   }
   rails();
 }
-const legend = () => `<div class="key"><span><i class="dot own"></i>${L('робить сам', 'in-house')}</span><span><i class="dot ext"></i>${L('купує', 'bought in')}</span><span><i class="dot"></i>${L('не розкрито', 'not disclosed')}</span></div>`;
+const legend = () => `<div class="key"><span><i class="dot own"></i>${L('робить сам', 'in-house')}</span><span><i class="dot ext"></i>${L('купує', 'bought in')}</span><span><i class="dot"></i>${L('назви не знайдено', 'no public name')}</span></div>`;
 const modelCard = r => { const m = r.model; return `<section class="stack"><h2>${L('Чим думає', 'What it thinks with')}</h2><p class="big">${X(m.name)}</p><p>${ownBadge(m)}</p><p>${X(m.how)}</p><p><b>${L('На чому вчиться.', 'What it learns from.')}</b> ${X(m.data)}</p>${m.ids.length ? `<div class="btns">${m.ids.map(i => `<a class="btn" href="#models-${i}">${L('Модель', 'Model')} ${esc(T(M[i].n) === 'Large Behavior Model' ? 'LBM' : T(M[i].n))}</a>`).join('')}</div>` : ''}</section>`; };
-const STG = { production: ['У роботі', 'In use'], pilot: ['Пілот', 'Pilot'], announced: ['Оголошено', 'Announced'] };
+/* where a robot works: the same rows as on the Contracts page, so a customer can never have two statuses. ROBOTS keeps only the maker's own sites, which are not a deal */
+const worksOf = r => [...((CODATA[r.maker] || {}).dep || []).filter(x => x.r === r.id), ...r.works];
 const specs = p => [['h', ['Зріст', 'Height'], ['см', 'cm']], ['w', ['Вага', 'Weight'], ['кг', 'kg']], ['load', ['Піднімає', 'Lifts'], ['кг', 'kg']], ['dof', ['Ступені свободи', 'Degrees of freedom'], '', 1], ['v', ['Швидкість', 'Speed'], ['м/с', 'm/s']], ['t', ['Без зарядки', 'Per charge'], ['год', 'h']], ['km', ['Дальність', 'Range'], ['км', 'km']], ['usd', ['Ціна від', 'Price from'], '$']].filter(s => p[s[0]] != null).map(([k, n, u]) => `<div><dt>${X(n)}</dt><dd>${u === '$' ? '$' + num(p[k], 0) : num(p[k]) + ' ' + X(u)}</dd></div>`).join('');
 
 function drawPanel() {
@@ -413,10 +416,10 @@ function robotPanel() {
   return `<section class="stack">${who1(esc(r.name), `${X(r.maker)}, ${X(PLACES[r.place]).toLowerCase()}`)}<p>${X(r.edge || r.status)}</p>${sp ? `<dl class="facts">${sp}</dl>` : ''}</section>
   <section><h2>${L('З чого складається', 'What it is made of')}</h2>${legend()}${rowHead(L('Деталь', 'Part'), L('Хто постачає', 'Who supplies it'))}<ul class="rows">${Object.entries(r.parts).map(([k, p]) => `<li><button data-a="part" data-v="${k}"><i class="dot ${kind(p)}"></i><b>${X(PARTS[k].n)}</b><em>${said(p)}</em></button></li>`).join('')}</ul></section>
   ${modelCard(r)}
-  <section><h2>${L('Де працює', 'Where it works')}</h2>${r.edge ? `<p style="margin-bottom:12px">${X(r.status)}</p>` : ''}<ul class="jobs">${r.works.map(w => `<li><div class="top"><b>${X(w[0])}</b><span class="badge ${w[3] === 'production' ? 'own' : ''}">${X(STG[w[3]])}</span></div><p>${X(w[2])}</p><p class="mut sm">${[X(w[1]), date(w[4])].filter(Boolean).join(', ')}. ${src(w[5])}</p></li>`).join('')}</ul></section>
+  <section><h2>${L('Де працює', 'Where it works')}</h2>${r.edge ? `<p style="margin-bottom:12px">${X(r.status)}</p>` : ''}<ul class="jobs">${worksOf(r).map(w => `<li><div class="top"><b>${X(w.b)}</b>${kd(w.k)}</div><p>${X(w.w)}${w.n ? ` <b>${X(w.n)}</b>` : ''}</p><p class="mut sm">${when(w)}. ${srcs(w)}</p></li>`).join('')}</ul></section>
   ${r.team && r.team.length ? `<section><h2>${L('Команда', 'Team')}</h2><ul class="stack">${r.team.map(t => `<li><b>${X(t[0])}</b><br><span class="mut">${X(t[1])}</span></li>`).join('')}</ul></section>` : ''}
   <div class="btns" style="margin:0"><button class="btn alt" data-a="sector" data-v="${hallHash().slice(7)}">${hallName()}: ${(n => L(`ще ${n} ${plural(n, 'робот', 'роботи', 'роботів')}`, `${n} more robots`))(rowOf(hall()).length + mainsOf(hall()).length - 1)}</button></div>
-  <p class="mut sm">${L('3D-модель спрощена: форму відтворено за публічними фото, це не креслення виробника. Факти перевірено 23 грудня 2026.', 'The 3D model is simplified: shaped after public photos, not the maker’s drawings. Facts checked 23 December 2026.')} ${src(r.src, L('Сторінка робота', 'Robot page'))}</p>`;
+  <p class="mut sm">${L('3D-модель спрощена: форму відтворено за публічними фото, це не креслення виробника. Факти перевірено 23 грудня 2026, клієнтів і комп’ютер 27 грудня.', 'The 3D model is simplified: shaped after public photos, not the maker’s drawings. Facts checked 23 December 2026, customers and computer 27 December.')} ${src(r.src, L('Сторінка робота', 'Robot page'))}</p>`;
 }
 function partPanel() {
   const r = R[S.robot], k = S.part, p = r.parts[k], P = PARTS[k], c = P.comp && C[P.comp];
@@ -424,7 +427,7 @@ function partPanel() {
   const same = ROBOTS.filter(o => o !== r && o.parts[k] && o.parts[k].s);
   return `<button class="back" data-a="part" data-v="">← ${esc(r.name)}: ${L('усі деталі', 'all parts')}</button>
   <section class="stack"><h2>${X(P.n)}</h2><p class="mut">${p.s === 'own' ? L('Робить сам виробник', 'Made in-house by') : L('Постачальник', 'Supplier')}</p>
-  <p class="big">${p.s === 'own' ? X(r.maker) : p.s ? esc(p.s) : L('Не розкрито', 'Not disclosed')}</p><p class="mut sm">${sure(p)}</p><p>${X(p.w)}</p>${p.u ? `<p>${src(p.u)}</p>` : ''}
+  <p class="big">${p.s === 'own' ? X(r.maker) : p.s ? esc(p.s) : L('Назви не знайдено', 'No public name')}</p><p class="mut sm">${sure(p)}</p><p>${X(p.w)}</p>${p.u ? `<p>${srcs(p)}</p>` : ''}
   ${names.some(n => CO.has(n)) ? `<div class="btns">${names.filter(n => CO.has(n)).map(n => `<button class="btn alt" data-a="co" data-v="${esc(n)}">${L('Про', 'About')} ${esc(n)}</button>`).join('')}</div>` : ''}</section>
   ${k === 'compute' ? modelCard(r) : ''}
   <section class="stack"><h2>${L('Навіщо ця деталь', 'What this part is for')}</h2><p>${X(P.d)}</p><div class="btns">${c ? `<a class="btn" href="#parts-${c.id}">${L('Подивитись зсередини', 'Look inside')}</a>` : ''}<a class="btn alt" href="#layers-${P.layer}">${L('Шар', 'Layer')}: ${X(LAYERS[P.layer].n)}</a></div></section>
@@ -464,7 +467,7 @@ function drawQuiz() {
 }
 function quizPanel() {
   const q = S.quiz, r = R[S.robot];
-  if (q.ok && q.k) { const p = r.parts[q.k]; return `<section class="stack"><h2>${X(PARTS[q.k].n)}</h2><p>${X(PARTS[q.k].d)}</p><p class="big">${p.s === 'own' ? X(r.maker) : p.s ? esc(p.s) : L('Не розкрито', 'Not disclosed')}</p><p class="mut sm">${sure(p)}</p><p>${X(p.w)}</p></section>`; }
+  if (q.ok && q.k) { const p = r.parts[q.k]; return `<section class="stack"><h2>${X(PARTS[q.k].n)}</h2><p>${X(PARTS[q.k].d)}</p><p class="big">${p.s === 'own' ? X(r.maker) : p.s ? esc(p.s) : L('Назви не знайдено', 'No public name')}</p><p class="mut sm">${sure(p)}</p><p>${X(p.w)}</p></section>`; }
   return `<section class="stack"><h2>${L('Перевір себе', 'Test yourself')}</h2><p>${L('Підписи сховано. Коли знайдеш деталь, тут з’явиться її постачальник.', 'Labels are hidden. When you find a part, its supplier appears here.')}</p></section>`;
 }
 
@@ -478,7 +481,7 @@ function bay() {
   if (window.atlasMap) { e.className = ''; bayFit(); atlasMap.mount(e, { lang: S.lang, site: SITE, pic: picOf, track: (n, d) => { if (window.gtag) window.gtag('event', n, { track: 'robotics', ...d }); } }, bayAt()); return; }
   if (!bayAsked) { bayAsked = true; const s = document.createElement('script'); s.src = $('atlas').dataset.map; s.onload = bay; s.onerror = () => { bayAsked = false; s.remove(); const p = $('bay') && $('bay').querySelector('p'); if (p) p.textContent = L('Мапа не завантажилась. Онови сторінку.', 'The map did not load. Reload the page.'); }; document.head.append(s); }
 }
-const bayAt = () => { const h = decodeURIComponent(location.hash.slice(1)); return h.startsWith('map-') ? h.slice(4) : ''; };
+const bayAt = () => { const h = addr(); return h.startsWith('map-') ? h.slice(4) : ''; };
 /* the map takes what is left of the screen under the menu */
 const bayFit = () => { const e = $('bay'); if (e) e.style.setProperty('--bmh', Math.max(500, Math.min(900, innerHeight - Math.round(e.getBoundingClientRect().top + scrollY))) + 'px'); };
 addEventListener('resize', () => { if (S.tab === 'map') bayFit(); });
@@ -658,7 +661,7 @@ const fill = (e, h) => { if (e.was !== h) { e.was = h; e.innerHTML = h; } };
 const CNT = {
   companies: () => { const n = coTotal(); return `${n} ${L(plural(n, 'компанія', 'компанії', 'компаній'), 'companies')}`; }, map: () => L('Хто де в Bay Area', 'In the Bay Area'), suppliers: () => L('Хто що купує', 'Who buys what'),
   startup: () => L('13 шарів, від 6 до 18 місяців', '13 layers, 6 to 18 months'), lean: () => L(`Перший дослід від $${num(setSum(LEANSETS[0]), 0)}`, `A first test from $${num(setSum(LEANSETS[0]), 0)}`),
-  contracts: () => `${ALLDEP.length} ${L(plural(ALLDEP.length, 'угода', 'угоди', 'угод'), 'deals')}`, investors: () => `${INVESTORS.length} ${L(plural(INVESTORS.length, 'інвестор', 'інвестори', 'інвесторів'), 'investors')}`,
+  contracts: () => `${ALLDEP.length} ${L(plural(ALLDEP.length, 'запис', 'записи', 'записів'), 'entries')}`, investors: () => `${INVESTORS.length} ${L(plural(INVESTORS.length, 'інвестор', 'інвестори', 'інвесторів'), 'investors')}`,
 };
 /* a row that does not fit gets arrows, since a mouse cannot scroll it sideways */
 const RAILS = [$('subs'), $('picker')];
@@ -677,7 +680,10 @@ function save() {
 /* the place a reader is looking at, in words: goes into the feedback form */
 const where = () => { const t = TABS.find(t => t[0] === S.tab), p = selNow() && is3D() && cur()[0] !== 's' ? S.tab === 'parts' ? C[S.comp].sub[S.sub] : S.tab === 'hands' ? HPART[S.hp].n : PARTS[S.part].n : null; return [S.tab === 'companies' ? L('Компанії', 'Companies') : L(t[1], t[2]), S.tab === 'robots' ? S.view === 'r' ? R[S.robot].name : S.view === 't' ? T(xrob().n) : T(PLACES[S.sec]) + (S.sec === 'factory' ? ', ' + T(FACTORIES[S.ft].n) : '') : S.tab === 'hands' ? T(H[S.hand].name) : S.tab === 'parts' ? T(C[S.comp].n) : S.tab === 'companies' && S.cp ? T((S.cp === 'tdk' ? 'TDK' : MARKET[S.cp].n)) : S.tab === 'models' && S.model ? T(M[S.model].n) : S.tab === 'layers' ? T(LAYERS[S.layer].n) : S.tab === 'startup' && S.sl ? T(LAYERS[S.sl].n) : '', p ? T(p) : ''].filter(Boolean).join(', '); };
 
-function hash() { return S.tab === 'robots' ? S.view === 's' ? hallHash() : S.view === 't' ? botHash(S.xr) : `robots-${S.robot}${S.part ? '-' + S.part : ''}` : S.tab === 'parts' ? `parts-${S.comp}` : S.tab === 'hands' ? `hands-${S.hand}` : S.tab === 'startup' ? 'startup' + (S.sl ? `-${S.sl}${S.sv === 'map' ? '' : '-' + S.sv}` : '') : S.tab === 'models' ? 'models' + (S.model && !S.who ? '-' + S.model : '') : S.tab === 'layers' ? `layers-${S.layer}` : S.tab === 'companies' && S.cp ? `companies-${S.cp}` : S.tab === 'map' && bayAt() ? `map-${bayAt()}` : S.tab; }
+/* what is open, then after a slash the filters that change the numbers on the page: contracts/deployment/11, startup-5/18m/out */
+const filters = () => (S.tab === 'contracts' ? [S.ck, S.clay] : S.tab === 'startup' ? [S.hz + 'm', S.place === 'us' ? '' : S.place] : []).filter(Boolean).map(x => '/' + x).join('');
+function hash() { return spot() + filters(); }
+function spot() { return S.tab === 'robots' ? S.view === 's' ? hallHash() : S.view === 't' ? botHash(S.xr) : `robots-${S.robot}${S.part ? '-' + S.part : ''}` : S.tab === 'parts' ? `parts-${S.comp}` : S.tab === 'hands' ? `hands-${S.hand}` : S.tab === 'startup' ? 'startup' + (S.sl ? `-${S.sl}${S.sv === 'map' ? '' : '-' + S.sv}` : '') : S.tab === 'models' ? 'models' + (S.model && !S.who ? '-' + S.model : '') : S.tab === 'layers' ? `layers-${S.layer}` : S.tab === 'companies' && S.cp ? `companies-${S.cp}` : S.tab === 'map' && bayAt() ? `map-${bayAt()}` : S.tab; }
 function setHash() { try { history.replaceState(null, '', '#' + hash()); } catch (e) { } }
 /* the page starts at the tab bar; on the site a header stands above it */
 const topY = () => SITE ? Math.round($('atlas').getBoundingClientRect().top + scrollY) : 0;
@@ -687,8 +693,10 @@ const toTop = () => scrollTo({ top: Math.min(scrollY, topY()), behavior: 'instan
 const roomy = () => desk() && innerHeight >= 600, labY = () => ($('kinds').hidden ? $('lab') : $('kinds')).getBoundingClientRect().top + scrollY - barH();
 const land = () => scrollTo({ top: labY(), behavior: 'instant' });
 const inView = () => { const r = $('stage').getBoundingClientRect(); return Math.min(r.bottom, innerHeight) - Math.max(r.top, barH()) > Math.min(r.height, innerHeight - barH()) * .6; };
+/* an address with a broken percent sign must not stop the page */
+function addr() { const h = location.hash.slice(1); try { return decodeURIComponent(h); } catch (e) { return h; } }
 function route(first) {
-  const [tab, a, b, f] = decodeURIComponent(location.hash.slice(1) || (first ? '' : 'robots-factory-' + Object.keys(FACTORIES)[0])).split('-'),   /* back to the address without a name: the first screen */
+  const [at, ...flt] = (addr() || (first ? '' : 'robots-factory-' + Object.keys(FACTORIES)[0])).split('/'), [tab, a, b, f] = at.split('-'),   /* back to the address without a name: the first screen */
     was = S.tab, had = cur().join() + S.xr, sec = S.sec, whole = S.view === 's', sl = S.sl, sv = S.sv;
   if (tab === 'map' && was === tab && window.atlasMap && atlasMap.now) { atlasMap.open(bayAt()); return save(); }
   if (TABS.some(t => t[0] === tab)) {
@@ -700,7 +708,8 @@ function route(first) {
     }
     if (tab === 'parts' && C[a] && a !== S.comp) { S.comp = a; S.sub = null; }
     if (tab === 'hands' && H[a] && a !== S.hand) { S.hand = a; S.hp = null; }
-    if (tab === 'startup') { const l = LAYERS[a] ? +a : 0; if (l !== S.sl) S.bcat = ''; S.sl = l; S.sv = SV.some(v => v[0] === b) ? b : 'map'; }
+    if (tab === 'startup') { const l = LAYERS[a] ? +a : 0; if (l !== S.sl) S.bcat = ''; S.sl = l; S.sv = SV.some(v => v[0] === b) ? b : 'map'; const m = flt.find(x => /^(6|12|18)m$/.test(x)); if (flt.length) { S.hz = m ? parseInt(m) : 12; S.place = flt.includes('out') ? 'out' : 'us'; } if (location.hash.slice(1) !== hash()) setHash(); }
+    if (tab === 'contracts') { const k = flt.find(x => Object.hasOwn(KD, x)) || '', y = +flt.find(x => LAYERS[x]) || 0; if (k !== S.ck || y !== S.clay) S.cn = 40; S.ck = k; S.clay = y; }
     if (tab === 'models' && M[a]) { S.model = a; S.who = null; }
     if (tab === 'layers' && LAYERS[a]) S.layer = +a;
     if (tab === 'companies') { const p = MARKET[a] || a === 'tdk' ? a : ''; if (p !== S.cp && was === tab) toTop(); S.cp = p; }
@@ -740,8 +749,8 @@ const ACT = {
   inv: v => { S.inv = v; pageOnly(); },
   slayer: v => go(+v ? `startup-${v}` : 'startup'),
   sv: v => go(`startup-${S.sl}${v === 'map' ? '' : '-' + v}`),
-  hz: v => { S.hz = +v; regrow(pageOnly); },
-  place: v => { S.place = v; regrow(pageOnly); },
+  hz: v => { S.hz = +v; setHash(); regrow(pageOnly); },
+  place: v => { S.place = v; setHash(); regrow(pageOnly); },
   fold: v => { S.openK = S.openK.includes(v) ? S.openK.filter(x => x !== v) : [...S.openK, v]; pageOnly(); },
   reset: v => { delete S.own[v]; pageOnly(); },
   hv: v => { S.hv = v; pageOnly(); subTop(); },
@@ -776,7 +785,7 @@ const ACT = {
   bc: v => { S.bc = v; pageOnly(); },
   mp: v => { S.mp = v; pageOnly(); },
   il: v => { S.il = +v; pageOnly(); },
-  ck: v => { S.ck = v; S.cn = 40; pageOnly(); },
+  ck: v => { S.ck = v; S.cn = 40; setHash(); pageOnly(); },
   more: () => { S.cn = 1e4; pageOnly(); },
   coall: () => { S.cm = 1e4; $('colist').innerHTML = coList(); },
   jump: v => { const e = $(v); if (e) glide(e); },

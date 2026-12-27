@@ -25,7 +25,7 @@ for (const c of g.COMPANIES) add(c[0], en(g.LAYERS[c[2]].n)); for (const p in g.
 for (const k in g.MARKET) for (const r of g.MARKET[k].rows) add(r.n, 'Makers of parts');
 const by = {}; for (const [n, k] of names) (by[k] ||= []).push(n);
 const list = Object.entries(by).map(([k, a]) => `<h3>${esc(k)}</h3><p>${a.map(esc).join(', ')}</p>`).join('\n          ');
-const deals = Object.values(g.CODATA).flatMap(v => v.dep || []).filter(d => !d.o).length, robots = new Set([...g.ROBOTS.map(r => en(r.maker) + en(r.name)), ...Object.values(g.SECTORS).flat().map(x => x.maker + en(x.n))]).size;
+const deals = Object.values(g.CODATA).flatMap(v => v.dep || []).filter(d => !d.o && ['deployment', 'contract', 'pilot'].includes(d.k)).length, robots = new Set([...g.ROBOTS.map(r => en(r.maker) + en(r.name)), ...Object.values(g.SECTORS).flat().map(x => x.maker + en(x.n))]).size;
 const idx = rd(OUT + 'index.html'), ga = idx.slice(idx.indexOf('  <!-- Google Analytics (GA4)'), idx.indexOf('  <script type="application/ld+json">')).replace("content_group: 'robotics'", "content_group: 'robotics_atlas'").trimEnd();
 if (!ga.includes('robotics_atlas')) throw new Error('GA snippet not found');
 const long = s => new Date(s + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -35,7 +35,10 @@ const V = { ROBOTS: robots, HANDS: g.HANDS.length, COMPANIES: names.size, DEALS:
 const page = rd('src/site/page.html').replace('<!--GA-->', () => ga).replace(/%([A-Z]{2,}\d?)%/g, (m, k) => { if (!(k in V)) throw new Error('no value for ' + m); return V[k]; });
 /* each file carries a short print of its content, so a reader never gets an old copy after an update */
 const stamped = page.replace(/\.\.\/(assets\/(?:css|js)\/atlas[\w-]*\.(?:css|js))\?v=\w+/g, (m, f) => `../${f}?v=${require('crypto').createHash('md5').update(fs.readFileSync(OUT + f)).digest('hex').slice(0, 8)}`);
+const before = fs.existsSync(OUT + 'atlas/index.html') ? rd(OUT + 'atlas/index.html') : '';
 fs.writeFileSync(OUT + 'atlas/index.html', stamped);
+/* the list of pages for search engines: the day of the atlas moves only when the atlas has changed */
+const SM = OUT + '../sitemap.xml'; if (before !== stamped && fs.existsSync(SM)) fs.writeFileSync(SM, rd(SM).replace(/(robotics\/atlas\/<\/loc><lastmod>)[\d-]+/, '$1' + new Date().toLocaleDateString('sv')));
 for (const f of ['atlas/index.html', 'assets/js/atlas-3d.js', 'assets/js/atlas-data.js', 'assets/js/atlas.js', 'assets/js/atlas-map.js', 'assets/js/atlas-forms.js', 'assets/css/atlas.css']) { const s = rd(OUT + f); console.log(f, Math.round(s.length / 1024) + ' KB', CY.test(s) ? 'CYRILLIC: ' + s.match(/.{20}[\u0400-\u04ff]+.{20}/)?.[0] : ''); }
 if (odd.length) console.log('check these:', odd.slice(0, 10));
 console.log(V.ROBOTS, 'robots', V.COMPANIES, 'companies', V.DEALS, 'deals');

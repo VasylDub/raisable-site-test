@@ -93,7 +93,8 @@
         "publisher": { "@id": "https://raisable.vc/#organization" },
         "hasPart": [
           { "@type": "WebPage", "name": "Raisable Global", "url": "https://raisable.vc/global/" },
-          { "@type": "WebPage", "name": "Raisable Robotics", "url": "https://raisable.vc/robotics/" }
+          { "@type": "WebPage", "name": "Raisable Robotics", "url": "https://raisable.vc/robotics/" },
+          { "@type": "WebPage", "name": "Robotics Industry Atlas", "url": "https://raisable.vc/robotics/atlas/" }
         ]
       }
     ]
@@ -335,6 +336,24 @@
       .gw-door-body { transition: opacity 0.4s ease; }
     }
 
+    /* ---------- the free atlas: one line under the doors ---------- */
+    .gw-top-links { display: flex; align-items: center; gap: 26px; }
+    .gw-atlas {
+      display: flex;
+      align-items: center;
+      gap: 6px 22px;
+      margin-top: 16px;
+      padding: 17px 26px;
+      border-radius: 16px;
+      box-shadow: inset 0 0 0 1px var(--hair);
+      background: rgba(6, 26, 22, 0.45);
+      transition: box-shadow 0.3s ease, background-color 0.3s ease;
+    }
+    .gw-atlas b { font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; letter-spacing: -0.01em; color: #FFFFFF; white-space: nowrap; }
+    .gw-atlas-line { font-size: 1rem; line-height: 1.45; color: var(--soft); }
+    .gw-atlas-go { margin-left: auto; font-weight: 500; font-size: 0.98rem; color: var(--teal); white-space: nowrap; }
+    .gw-atlas:hover { box-shadow: inset 0 0 0 1px rgba(0, 189, 151, 0.7); background: rgba(6, 26, 22, 0.75); }
+
     /* ---------- footer line (banner style) ---------- */
     .gw-foot {
       display: flex;
@@ -367,6 +386,10 @@
       .gw-door { min-height: 440px; }
       .gw-door-go { top: 16px; right: 16px; width: 40px; height: 40px; }
       .gw-foot { flex-direction: column; align-items: flex-start; }
+      .gw-top-links { gap: 18px; }
+      .gw-wide { display: none; }
+      .gw-atlas { flex-direction: column; align-items: flex-start; padding: 22px; }
+      .gw-atlas-go { margin: 6px 0 0; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -380,7 +403,10 @@
   <div class="gw">
     <header class="gw-top">
       <a href="/" aria-label="Raisable — home"><img src="/assets/img/logo.png" alt="Raisable" width="122" height="28"></a>
-      <a class="gw-top-link" href="https://luma.com/raisable" target="_blank" rel="noopener">Events ↗</a>
+      <div class="gw-top-links">
+        <a class="gw-top-link" href="/robotics/atlas/" data-carry><span class="gw-wide">Robotics </span>Atlas</a>
+        <a class="gw-top-link" href="https://luma.com/raisable" target="_blank" rel="noopener">Events ↗</a>
+      </div>
     </header>
 
     <main id="main">
@@ -445,6 +471,12 @@
           </li>
         </ul>
       </nav>
+
+      <a class="gw-atlas" href="/robotics/atlas/" data-carry>
+        <b>Robotics Industry Atlas</b>
+        <span class="gw-atlas-line">Look it up before you buy, build or fund a robot.</span>
+        <span class="gw-atlas-go">Open the free atlas <span aria-hidden="true">→</span></span>
+      </a>
     </main>
 
     <footer class="gw-foot">
@@ -474,6 +506,8 @@
       var doors = document.querySelectorAll('.gw-door');
       var motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var saveData = navigator.connection && navigator.connection.saveData;
+
+      if (qs) document.querySelectorAll('[data-carry]').forEach(function (a) { a.href = a.getAttribute('href') + '?' + qs; });
 
       doors.forEach(function (door) {
         if (qs) door.href = door.getAttribute('href') + '?' + qs;

@@ -61,6 +61,23 @@ for (const n in D.SPOT) {
   if (!/^https:\/\//.test(s.src || '')) err(`map: ${n}: no source for the office`);
 }
 
+/* contracts: one list feeds the Contracts page, the directory, the map and the cards of the 12 robots, so a customer has one status everywhere */
+const KINDS = ['contract', 'deployment', 'pilot', 'intent', 'partner', 'ended'], TALK = /letter of intent|memorandum|not a firm order|not binding/i;
+for (const n in D.CODATA) for (const x of D.CODATA[n].dep || []) {
+  const w = `${n} and ${(Array.isArray(x.b) ? x.b[1] : x.b)}`, t = [x.w, x.n].flat().join(' ');
+  if (!KINDS.includes(x.k)) err(`${w}: unknown status ${x.k}`);
+  if (x.k !== 'intent' && x.k !== 'partner' && TALK.test(t) && !(x.k === 'pilot' && /\bpilot\b/i.test(t))) err(`${w}: the text speaks of an intent, the status says ${x.k}`);
+  if (x.d && !/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(x.d)) err(`${w}: bad date ${x.d}`);
+  if (x.d && x.d > D.NEWS_DATE.slice(0, x.d.length)) err(`${w}: the date is in the future`);
+  if (!/^https?:\/\//.test(x.u || '') || (x.u2 && !/^https?:\/\//.test(x.u2))) err(`${w}: no source`);
+  if (x.r && !D.ROBOTS.some(r => r.id === x.r && r.maker === n)) err(`${w}: robot ${x.r} is not made by ${n}`);
+}
+for (const r of D.ROBOTS) {
+  const a = ((D.CODATA[r.maker] || {}).dep || []).filter(x => x.r === r.id);
+  if (!a.length && !r.works.length) err(`${r.name}: no word on where it works`);
+  for (const x of r.works) { if (!KINDS.includes(x.k)) err(`${r.name}: unknown status ${x.k}`); if (a.some(y => String(y.b) === String(x.b))) err(`${r.name}: ${x.b} stands both on the card and in the contracts`); }
+}
+
 /* small pictures of the picker */
 const pics = new Set(fs.readdirSync('src/pics/t')), live = OUT + 'assets/img/atlas/t', site = fs.existsSync(OUT + 'atlas/index.html') ? new Set(fs.existsSync(live) ? fs.readdirSync(live) : []) : pics;
 for (const id of new Set([...D.ROBOTS.map(r => 'r' + r.id), ...Object.values(D.SECTORS).flat().map(x => 't' + x.shape), ...D.COMPS.map(c => 'c' + c.id), ...D.HANDS.map(h => 'h' + h.id)])) if (!pics.has(id + '.webp')) err(`no small picture ${id}.webp: run src/pics/thumbs.js, then build-site.sh`); else if (!site.has(id + '.webp')) err(`${id}.webp is not on the site yet: run build-site.sh`);
@@ -72,6 +89,10 @@ if (fs.existsSync(page)) {
   if (!m) err('no counts on the atlas page');
   else { const h = rd(OUT + 'index.html').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); for (const [v, t] of [[m[1], 'robots'], [m[2], 'companies'], [m[3], 'deployments']]) if (!new RegExp(`${v}[^\\d]{0,24}${t}`, 'i').test(h)) err(`robotics/index.html: write ${v} ${t}`); }
   for (const f of ['atlas-data.js', 'atlas.js']) if (CY.test(rd(OUT + 'assets/js/' + f))) err(`${f}: Cyrillic on the English site`);
+  const root = OUT + '../', sm = fs.existsSync(root + 'sitemap.xml') ? rd(root + 'sitemap.xml') : '';
+  for (const p of ['', 'robotics/', 'robotics/atlas/', 'global/']) if (!sm.includes(`<loc>https://raisable.vc/${p}</loc>`)) err(`sitemap.xml: no ${p || 'home page'}`);
+  if (!/Sitemap: https:\/\/raisable\.vc\/sitemap\.xml/.test(fs.existsSync(root + 'robots.txt') ? rd(root + 'robots.txt') : '')) err('robots.txt does not name the sitemap');
+  if (!rd(root + 'index.html').includes('href="/robotics/atlas/"')) err('the home page has no link to the atlas');
   if (!rd(page).includes(D.NEWS[0].t[1].replace(/&/g, '&amp;'))) err('the site is older than the news: run build-site.sh');
 }
 
