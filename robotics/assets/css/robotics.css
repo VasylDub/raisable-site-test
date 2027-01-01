@@ -296,6 +296,9 @@
 .atlas-for > div { display: flex; flex-direction: column; align-items: flex-start; }
 .atlas-for p { color: var(--soft); max-width: 40ch; margin-bottom: 14px; }
 .atlas-for .link-ink { margin-top: auto; }
+.atlas-lists { flex-basis: 100%; margin: 4px 0 0; font-size: 0.98rem; line-height: 2; color: var(--ink-soft, #4E6058); }
+.atlas-lists a { color: inherit; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(28, 89, 78, 0.4); }
+.atlas-lists a:hover { text-decoration-color: currentColor; }
 .atlas-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: clamp(28px, 3.4vw, 40px); }
 @media (max-width: 760px) { .atlas-for { grid-template-columns: 1fr; gap: 30px; } }
 @media (max-width: 560px) { .atlas-cta .btn, .ev-more .btn { width: 100%; } }

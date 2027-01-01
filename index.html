@@ -83,6 +83,16 @@
           "https://www.linkedin.com/company/raisable-global/",
           "https://www.youtube.com/@RaisableFounders",
           "https://luma.com/raisable"
+        ],
+        "legalName": "Raisable Founders Hub LLC",
+        "description": "Raisable connects founders with Silicon Valley's VCs, corporate venture teams, and operators. Raisable Global runs programs for founders from anywhere; Raisable Robotics hosts curated events for robotics and Physical AI and publishes the free Robotics Industry Atlas.",
+        "email": "ops@raisable.vc",
+        "knowsAbout": [
+          "Robotics",
+          "Physical AI",
+          "Startup fundraising",
+          "Venture capital",
+          "US market entry"
         ]
       },
       {
@@ -90,11 +100,25 @@
         "@id": "https://raisable.vc/#website",
         "url": "https://raisable.vc/",
         "name": "Raisable",
-        "publisher": { "@id": "https://raisable.vc/#organization" },
+        "publisher": {
+          "@id": "https://raisable.vc/#organization"
+        },
         "hasPart": [
-          { "@type": "WebPage", "name": "Raisable Global", "url": "https://raisable.vc/global/" },
-          { "@type": "WebPage", "name": "Raisable Robotics", "url": "https://raisable.vc/robotics/" },
-          { "@type": "WebPage", "name": "Robotics Industry Atlas", "url": "https://raisable.vc/robotics/atlas/" }
+          {
+            "@type": "WebPage",
+            "name": "Raisable Global",
+            "url": "https://raisable.vc/global/"
+          },
+          {
+            "@type": "WebPage",
+            "name": "Raisable Robotics",
+            "url": "https://raisable.vc/robotics/"
+          },
+          {
+            "@type": "WebPage",
+            "name": "Robotics Industry Atlas",
+            "url": "https://raisable.vc/robotics/atlas/"
+          }
         ]
       }
     ]
@@ -112,7 +136,7 @@
       --font-display: 'Alexandria', system-ui, sans-serif;
       --font-body: 'Inter', system-ui, sans-serif;
       --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-      --pad: clamp(20px, 4.5vw, 56px);
+      --pad: clamp(18px, 4.4vw, 64px);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     *, *::before, *::after { box-sizing: border-box; }
@@ -133,29 +157,14 @@
     .gw {
       position: relative;
       isolation: isolate;
-      min-height: 100svh;
-      max-width: 1440px;
+      min-height: calc(100svh - 60px);
+      max-width: 1400px;
       margin: 0 auto;
       padding: 0 var(--pad);
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-
-    /* ---------- top bar ---------- */
-    .gw-top { display: flex; align-items: center; justify-content: space-between; padding: 26px 0 0; }
-    .gw-top img { display: block; height: 28px; width: auto; }
-    .gw-top-link {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--soft);
-      border-bottom: 1px solid transparent;
-      padding-bottom: 2px;
-      transition: color 0.2s ease, border-color 0.2s ease;
-    }
-    .gw-top-link:hover { color: var(--paper); border-bottom-color: var(--teal); }
 
     /* ---------- banner message + Golden Gate line art ---------- */
     .gw-hero { position: relative; padding: clamp(28px, 6.5vh, 80px) 0 0; }
@@ -337,7 +346,6 @@
     }
 
     /* ---------- the free atlas: one line under the doors ---------- */
-    .gw-top-links { display: flex; align-items: center; gap: 26px; }
     .gw-atlas {
       display: flex;
       align-items: center;
@@ -386,8 +394,6 @@
       .gw-door { min-height: 440px; }
       .gw-door-go { top: 16px; right: 16px; width: 40px; height: 40px; }
       .gw-foot { flex-direction: column; align-items: flex-start; }
-      .gw-top-links { gap: 18px; }
-      .gw-wide { display: none; }
       .gw-atlas { flex-direction: column; align-items: flex-start; padding: 22px; }
       .gw-atlas-go { margin: 6px 0 0; }
     }
@@ -398,17 +404,13 @@
       .gw-doors li, .gw-door-more, .gw-door-img, .gw-door video, .gw-door-go { transition: none; }
     }
   </style>
+<link rel="stylesheet" href="/assets/css/sitebar.css?v=4b0caf25">
 </head>
 <body>
+<!-- site bar: written by sitebar.cjs -->
+<header class="sbar"><div class="sbar-in"><a href="/" aria-label="Raisable, home page" data-carry><img src="/assets/img/logo.png" alt="Raisable" width="122" height="28"></a><nav aria-label="Raisable"><a href="/global/" data-carry>Global</a><a href="/robotics/" data-carry>Robotics</a><a href="/robotics/atlas/" data-carry><span class="sbar-l">Robotics Atlas</span><span class="sbar-s">Atlas</span></a><a class="sbar-w" href="https://luma.com/raisable" target="_blank" rel="noopener">Events ↗</a></nav></div></header>
+<!-- /site bar -->
   <div class="gw">
-    <header class="gw-top">
-      <a href="/" aria-label="Raisable — home"><img src="/assets/img/logo.png" alt="Raisable" width="122" height="28"></a>
-      <div class="gw-top-links">
-        <a class="gw-top-link" href="/robotics/atlas/" data-carry><span class="gw-wide">Robotics </span>Atlas</a>
-        <a class="gw-top-link" href="https://luma.com/raisable" target="_blank" rel="noopener">Events ↗</a>
-      </div>
-    </header>
-
     <main id="main">
       <section class="gw-hero" aria-labelledby="gw-title">
         <svg class="gw-bridge" viewBox="0 0 1200 400" fill="none" aria-hidden="true" focusable="false" preserveAspectRatio="xMaxYMid meet">

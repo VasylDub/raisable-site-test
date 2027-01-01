@@ -186,15 +186,18 @@
     .compare .node, .compare .track-pill { opacity: 1; }
     .track-warm .track-nodes::before { transform: none; }
   </style></noscript>
+<link rel="stylesheet" href="/assets/css/sitebar.css?v=4b0caf25">
 </head>
 <body>
 
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="nav" id="nav">
+<!-- site bar: written by sitebar.cjs -->
+<header class="sbar"><div class="sbar-in"><a href="/" aria-label="Raisable, home page" data-carry><img src="/assets/img/logo.png" alt="Raisable" width="122" height="28"></a><nav aria-label="Raisable"><a href="/global/" aria-current="page" data-carry>Global</a><a href="/robotics/" data-carry>Robotics</a><a href="/robotics/atlas/" data-carry><span class="sbar-l">Robotics Atlas</span><span class="sbar-s">Atlas</span></a><a class="sbar-w" href="https://luma.com/raisable" target="_blank" rel="noopener">Events ↗</a></nav></div></header>
+<!-- /site bar -->
+  <div class="nav" id="nav">
     <div class="nav-inner">
       <a class="nav-logo" href="#top" aria-label="Raisable Global — top of page">
-        <img src="/assets/img/logo.png" alt="Raisable" width="122" height="28">
         <span class="nav-tag">Global</span>
       </a>
       <nav class="nav-links" id="nav-menu" aria-label="Page sections">
@@ -202,14 +205,13 @@
         <a href="#community">Community</a>
         <a href="#media">Media</a>
         <a href="#about">About</a>
-        <a href="/robotics/">Robotics</a>
       </nav>
       <button class="btn btn-nav" type="button" data-open-apply>Apply&nbsp;<span class="arr">→</span></button>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu">
         <span></span><span></span>
       </button>
     </div>
-  </header>
+  </div>
 
   <main id="main">
 

@@ -498,18 +498,18 @@ a{text-decoration:underline}a.btn,.tabs a,.brand,.rows a.r,.mx a,.subs a,.ped,.w
    From the shell: --hd is the height of the sticky header, --off the page y of the top of this module at scroll 0,
    --g the side gutter of the new pages. Each has a fallback so the module also stands without them. */
 
-/* 1. tokens: white page, mint bands, the greens, lines and type of the new pages */
+/* 1. tokens: paper page, mint bands, the greens, lines and type of the new pages */
 &{
   --edge:max(var(--g,clamp(18px,4.4vw,64px)),calc((100% - 1400px)/2 + var(--g,clamp(18px,4.4vw,64px))));
   --bar:var(--hd,70px);
-  --bg:#fff;--card:#fff;--ink:#0A2621;--mut:#465B53;--line:#C9DAD2;--soft:#F1F7F4;--field:#E9F3EE;--acc:#00BD97;--on:#0A2621;--lnk:#0B6B57;
-  --mint:#E9F3EE;--mint2:#D3E7DD;--sel:#0D4034;--rim:#9DB9AD;--al:var(--ink);--ul:#8FC4B2;
+  --bg:#F8F9F6;--card:#fff;--ink:#0A2621;--mut:#4E6058;--line:#D3DCD5;--soft:#EEF3EE;--field:#E7F5EE;--acc:#00BD97;--on:#0A2621;--lnk:#1C594E;
+  --mint:#E7F5EE;--mint2:#D3EADF;--sel:#0A2621;--rim:#9DB9AD;--al:var(--ink);--ul:#8FC4B2;
   --body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--disp:Alexandria,"Avenir Next","Segoe UI",system-ui,sans-serif;
 }
 /* the shell moves the focus to the module after the skip link or a menu click: no ring around the whole module.
    Controls inside keep theirs, in the colour of the new pages */
 &:focus,&:focus-visible{outline:0}
-:focus-visible{outline:3px solid #0B6B57;outline-offset:2px}
+:focus-visible{outline:3px solid #00BD97;outline-offset:2px}
 .fl.you :focus-visible{outline-color:#FFC700}
 /* over the map the ground is dark water or pale land: a ring that lies on the map itself takes a green that shows on both (3.5:1 or more),
    and the white buttons on the map carry the usual ring inside their own edge, where the map cannot hide or cut it */
@@ -536,9 +536,9 @@ a{text-decoration:underline}a.btn,.tabs a,.brand,.rows a.r,.mx a,.subs a,.ped,.w
 @media(max-width:699px){.cat-l{top:auto}}
 
 /* 5. type scale of the new pages */
-h1,.head h1{font-size:clamp(30px,3.1vw,44px);line-height:1.1;letter-spacing:-.034em}
-h2,.lays-h h2{font-size:clamp(23px,2.05vw,29px);line-height:1.18;letter-spacing:-.03em}
-.h1{letter-spacing:-.034em}
+h1,.head h1{font-size:clamp(30px,3.1vw,44px);line-height:1.1;letter-spacing:-.025em}
+h2,.lays-h h2{font-size:clamp(23px,2.05vw,29px);line-height:1.18;letter-spacing:-.02em}
+.h1{letter-spacing:-.025em}
 .lead{color:var(--mut)}
 
 /* 6. links: ink with the pale green line under them; the line is a shade deeper where the ground is tinted */
@@ -553,16 +553,16 @@ a:hover{text-decoration-color:currentColor}
 .lnk,.chips a.more,.jump button{text-decoration-thickness:1.5px;text-underline-offset:4px;text-decoration-color:var(--ul)}
 .lnk:hover,.chips a.more:hover,.jump button:hover{text-decoration-color:currentColor}
 
-/* 7. buttons: 46 px, radius 10, ink outline; the quiet one 44 px with a thin outline */
-.btn,.panel .btn{min-height:46px;padding:6px 20px;border:2px solid var(--ink);border-radius:10px;background:none;color:var(--ink);font:600 16px/1.2 var(--body);text-align:center;transition:background .16s ease-out,color .16s ease-out,border-color .16s ease-out}
-.btn:hover{background:var(--ink);color:#fff;opacity:1}.btn:active{transform:translateY(1px)}
-.btn.alt,.panel .btn.alt{min-height:44px;padding:5px 15px;border:1.5px solid var(--rim);background:none;font-size:15px}
+/* 7. buttons: 46 px, radius 4 as on the whole site, green outline; the quiet one 44 px with a thin outline */
+.btn,.panel .btn{min-height:46px;padding:6px 22px;border:1px solid var(--lnk);border-radius:4px;background:none;color:var(--lnk);font:600 15.5px/1.2 var(--body);text-align:center;transition:background .16s ease-out,color .16s ease-out,border-color .16s ease-out}
+.btn:hover{background:var(--lnk);color:#F8F9F6;opacity:1}.btn:active{transform:scale(.97)}
+.btn.alt,.panel .btn.alt{min-height:44px;padding:5px 15px;border:1px solid var(--rim);background:none;font-size:15px}
 .btn.alt:hover{border-color:var(--ink)}
 .btns{gap:10px}
 
-/* 8. chips: 44 px, radius 9, mint; white on a mint band */
+/* 8. chips: 44 px, round, mint; white on a mint band */
 .chips:not(.tight){gap:7px}
-.chips:not(.tight)>*{min-height:44px;padding:4px 13px;border-radius:9px;background:var(--mint);font-weight:500}
+.chips:not(.tight)>*{min-height:44px;padding:4px 15px;border-radius:999px;background:var(--mint);font-weight:500}
 .chips>button:hover,.chips>a:hover{background:var(--mint2)}
 .band .chips>button,.band .chips>a{background:#fff}.band .chips>button:hover,.band .chips>a:hover{background:var(--mint2)}
 .band :is(.tour,.fl,.kits section) .chips>:is(button,a){background:var(--mint)}
@@ -583,7 +583,7 @@ a:hover{text-decoration-color:currentColor}
 .seg button[aria-pressed=true],.cats button[aria-pressed=true],.grasps button[aria-pressed=true],.ftypes>div [aria-current],.seg button[aria-pressed=true]:hover,.cats button[aria-pressed=true]:hover,.grasps button[aria-pressed=true]:hover,.ftypes>div [aria-current]:hover{background:var(--sel);color:#fff}
 /* a row of chips that scrolls sideways */
 .strip{gap:8px}
-.strip button{min-height:46px;padding:0 15px;border:1.5px solid transparent;border-radius:10px;background:var(--mint);font-size:15px}
+.strip button{min-height:46px;padding:0 16px;border:1px solid transparent;border-radius:999px;background:var(--mint);font-size:15px}
 .band .strip button:not([aria-pressed=true]){background:#fff}
 .strip button:hover{border-color:var(--acc)}
 .strip button[aria-pressed=true]{background:var(--sel);color:#fff;border-color:var(--sel)}
@@ -624,6 +624,6 @@ a:hover{text-decoration-color:currentColor}
 }
 
 /* the line above the table of layers on Startup budget: what the table is */
-.pedc{margin:26px 0 6px;font-size:15px;line-height:1.45;color:var(--mu,#465B53);max-width:640px}
+.pedc{margin:26px 0 6px;font-size:15px;line-height:1.45;color:var(--mu,#4E6058);max-width:640px}
 .pedc b{display:block;font-size:17px;font-weight:600;color:var(--nt,#0B2620)}
 }

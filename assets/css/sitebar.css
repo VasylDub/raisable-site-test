@@ -1,0 +1,24 @@
+/* The bar of raisable.vc: one and the same on every page of the site. Written by hand here, copied to the site by sitebar.cjs.
+   It scrolls away with the page; the menu of a section (.nav on Robotics and Global, .hd in the atlas) stands under it and stays. */
+.sbar{box-sizing:border-box;position:relative;z-index:60;background:#0A2621;color:#F8F9F6;font:500 15px/1.2 Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.sbar *{box-sizing:border-box}
+.sbar-in{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1400px;height:60px;margin:0 auto;padding:0 clamp(18px,4.4vw,64px)}
+.sbar a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;white-space:nowrap}
+.sbar img{display:block;width:auto;height:28px}
+.sbar nav{display:flex;align-items:center;gap:30px}
+.sbar nav a{border:0;border-top:2px solid transparent;border-bottom:2px solid transparent;color:rgba(248,249,246,.82);transition:color .16s ease-out}
+.sbar nav a:hover{color:#fff}
+.sbar nav a[aria-current]{color:#fff;border-bottom-color:#00BD97}
+.sbar a:focus-visible{outline:3px solid #FFC700;outline-offset:2px;border-radius:4px}
+.sbar-s{display:none}
+@media(max-width:640px){.sbar{font-size:14px}.sbar-in{height:54px;gap:12px}.sbar img{height:22px}.sbar nav{gap:18px}.sbar-l{display:none}.sbar-s{display:inline}.sbar nav a.sbar-w{display:none}}
+@media(max-width:350px){.sbar-in{padding:0 14px}.sbar img{height:18px}.sbar nav{gap:13px}}
+@media print{.sbar nav{display:none}}
+
+/* the section menu of /robotics/ and /global/: the second row, over the picture, at the top of the window once the bar is gone */
+.sbar~.nav{position:sticky;top:0;left:auto;right:auto;height:64px;margin-bottom:-64px}
+.sbar~.nav .nav-inner{max-width:1400px;height:64px;padding:0 clamp(18px,4.4vw,64px)}
+.sbar~.nav .nav-logo .nav-tag{display:block;padding-left:0;border-left:0;font-size:.78rem}
+.sbar~.nav~main .hero{min-height:calc(100vh - 60px);min-height:calc(100svh - 60px)}
+@media(max-width:640px){.sbar~.nav~main .hero{min-height:calc(100vh - 54px);min-height:calc(100svh - 54px)}}
+.sbar~.legal-main{padding-top:clamp(40px,6vw,72px)}

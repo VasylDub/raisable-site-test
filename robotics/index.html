@@ -134,27 +134,29 @@
   }
   </script>
   <link rel="stylesheet" href="assets/css/style.css?v=r4">
-  <link rel="stylesheet" href="assets/css/robotics.css?v=r5">
+  <link rel="stylesheet" href="assets/css/robotics.css?v=lists1">
   <noscript><style>
     .load { animation: none; opacity: 1; transform: none; }
     .reveal { opacity: 1; transform: none; visibility: visible; transition: none; }
   </style></noscript>
+<link rel="stylesheet" href="/assets/css/sitebar.css?v=4b0caf25">
 </head>
 <body>
 
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="nav" id="nav">
+<!-- site bar: written by sitebar.cjs -->
+<header class="sbar"><div class="sbar-in"><a href="/" aria-label="Raisable, home page" data-carry><img src="/assets/img/logo.png" alt="Raisable" width="122" height="28"></a><nav aria-label="Raisable"><a href="/global/" data-carry>Global</a><a href="/robotics/" aria-current="page" data-carry>Robotics</a><a href="/robotics/atlas/" data-carry><span class="sbar-l">Robotics Atlas</span><span class="sbar-s">Atlas</span></a><a class="sbar-w" href="https://luma.com/raisable" target="_blank" rel="noopener">Events ↗</a></nav></div></header>
+<!-- /site bar -->
+  <div class="nav" id="nav">
     <div class="nav-inner">
       <a class="nav-logo" href="#top" aria-label="Raisable Robotics — top of page">
-        <img src="assets/img/logo.png" alt="Raisable" width="122" height="28">
         <span class="nav-tag">Robotics</span>
       </a>
       <nav class="nav-links" id="nav-menu" aria-label="Page sections">
         <a href="#corporates">Corporates</a>
         <a href="#events">Events</a>
         <a href="#investors">Investors</a>
-        <a href="atlas/">Industry Atlas</a>
         <a href="#about">About</a>
       </nav>
       <button class="btn btn-nav" type="button" data-open-apply data-cta="nav">Get in touch&nbsp;<span class="arr">→</span></button>
@@ -162,7 +164,7 @@
         <span></span><span></span>
       </button>
     </div>
-  </header>
+  </div>
 
   <main id="main">
 
@@ -460,6 +462,7 @@
         </div>
         <div class="atlas-cta reveal">
           <a class="btn btn-primary" href="atlas/" data-cta="atlas-open">Open the atlas&nbsp;<span class="arr">→</span></a>
+          <p class="atlas-lists">Or read it as plain lists: <a href="atlas/companies/">Companies</a>, <a href="atlas/bay-area/">Bay Area</a>, <a href="atlas/investors/">Investors</a>, <a href="atlas/funding/">Funding rounds</a>, <a href="atlas/deployments/">Pilots and deployments</a>, <a href="atlas/events/">Events</a></p>
         </div>
       </div>
     </section>

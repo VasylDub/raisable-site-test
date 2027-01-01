@@ -44,17 +44,13 @@
       if (_gaNext && Date.now() - _gaNext.t < 60000) gtag('event', _gaNext.name, _gaNext.params);
     } catch (e) {}
   </script>
+<link rel="stylesheet" href="/assets/css/sitebar.css?v=4b0caf25">
 </head>
 <body>
 
-  <header class="nav is-solid">
-    <div class="nav-inner">
-      <a class="nav-logo" href="index.html" aria-label="Raisable — home">
-        <img src="assets/img/logo.png" alt="Raisable" width="122" height="28">
-      </a>
-      <a class="btn btn-nav" style="margin-left:auto" href="index.html">← Back to site</a>
-    </div>
-  </header>
+<!-- site bar: written by sitebar.cjs -->
+<header class="sbar"><div class="sbar-in"><a href="/" aria-label="Raisable, home page" data-carry><img src="/assets/img/logo.png" alt="Raisable" width="122" height="28"></a><nav aria-label="Raisable"><a href="/global/" data-carry>Global</a><a href="/robotics/" data-carry>Robotics</a><a href="/robotics/atlas/" data-carry><span class="sbar-l">Robotics Atlas</span><span class="sbar-s">Atlas</span></a><a class="sbar-w" href="https://luma.com/raisable" target="_blank" rel="noopener">Events ↗</a></nav></div></header>
+<!-- /site bar -->
 
   <main class="legal-main">
     <h1>Terms of Use</h1>

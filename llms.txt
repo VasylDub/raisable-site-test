@@ -1,0 +1,36 @@
+# Raisable
+
+> Raisable connects founders with Silicon Valley's VCs, corporate venture teams, and operators. Raisable Global runs programs for founders from anywhere; Raisable Robotics hosts curated events for robotics and Physical AI and publishes the free Robotics Industry Atlas.
+
+Contact: ops@raisable.vc
+
+## Main pages
+
+- [Raisable](https://raisable.vc/): what Raisable does
+- [Raisable Global](https://raisable.vc/global/): programs for founders from anywhere who want to enter Silicon Valley
+- [Raisable Robotics](https://raisable.vc/robotics/): curated events for robotics and Physical AI founders, corporate teams and investors
+- [Robotics Industry Atlas](https://raisable.vc/robotics/atlas/): a free interactive atlas of the robotics industry, which needs JavaScript. Its lists are also plain pages, below
+
+## Robotics Industry Atlas as plain pages
+
+Data collected from public pages up to 29 Dec 2026. Each record links to its source.
+
+- [Robotics companies](https://raisable.vc/robotics/atlas/companies/): 608 robotics companies in 13 layers, from chips and sensors to humanoids and warehouse robots: what each one makes, where it is based, its last round and its named customers, with sources.
+- [Bay Area robotics companies](https://raisable.vc/robotics/atlas/bay-area/): 238 robotics companies with a base in the San Francisco Bay Area, by city: San Francisco, San Jose, Santa Clara, Mountain View, Fremont and 23 more. 164 of them have their head office there.
+- [Companies by robot type and task](https://raisable.vc/robotics/atlas/topics/): Lists of robotics companies by what they make (humanoid robots, legged robots, robot arms, collaborative robots) and by the task their robots do (palletizing, picking, inspection, cleaning and more).
+- [Robots by place of work](https://raisable.vc/robotics/atlas/robots/): 127 robots in seven places of work, with the maker, what each robot does and, where it is public, the price. The atlas shows them in 3D.
+- [Corporations and their robotics suppliers](https://raisable.vc/robotics/atlas/corporations/): 243 corporations by industry, such as DHL Group, Amazon, BMW Group, and the robotics companies they test, buy from or work with, with a source.
+- [Pilots and deployments](https://raisable.vc/robotics/atlas/deployments/): 548 public records of pilots, deployments, contracts and joint work between robotics companies and their customers, in 17 industries, with status, date and source.
+- [Who supplies robot makers](https://raisable.vc/robotics/atlas/suppliers/): 269 public links between robot makers and their suppliers of computers, sensors, motors, batteries and software, each with its proof and source.
+- [Robot parts and prices](https://raisable.vc/robotics/atlas/parts/): 233 parts, software and services that robot makers buy, in 14 categories: sensors, motors and joints, batteries, hands and grippers, software and 9 more. Public prices and sources.
+- [Robot hands compared](https://raisable.vc/robotics/atlas/robot-hands/): 26 robot hands side by side: fingers, degrees of freedom, motors, weight, load and price, with sources. Prices from $99 to $55,000.
+- [AI models for robots](https://raisable.vc/robotics/atlas/ai-models/): 14 AI models that control robots, such as Helix, Optimus network, Gemini Robotics, π (pi) and 10 more: the maker, what sets each one apart, how open it is and which companies run it.
+- [Robotics investors](https://raisable.vc/robotics/atlas/investors/): 399 investors in robotics with the companies they backed. The most public deals we know: Y Combinator, Andreessen Horowitz, NVIDIA (NVentures), Tiger Global, Khosla Ventures and 394 more.
+- [Funding rounds](https://raisable.vc/robotics/atlas/funding/): 302 public funding rounds of robotics companies, newest first, with the amount, the investors named and a source. Newest: Baseten, Mecka and Physical Intelligence.
+- [Acquisitions](https://raisable.vc/robotics/atlas/acquisitions/): 120 acquisitions in robotics with the buyer, the reason it gave, the price when it is public and a source. Newest: Robotec.ai (buyer: AMD), mimic (buyer: Black Forest Labs), Elite Automated…
+- [Robotics events](https://raisable.vc/robotics/atlas/events/): 121 robotics events ahead with dates, places and ticket prices. Next: CES 2027, Robotics Summit @ Stanford 2027 and Boston Robot Hackers monthly meeting (next: January 2027).
+- [Robotics news](https://raisable.vc/robotics/atlas/news/): 80 robotics news items with sources, newest first. Newest: Robbyant raises about $840M for robot models. 1X delivers its first NEO home robots.
+- [The 13 layers of the industry](https://raisable.vc/robotics/atlas/layers/): The robotics industry in 13 layers, from training cloud, chips, sensors and motors to humanoids, warehouse robots and integration: what each layer does, who buys there and the main companies.
+- [Glossary](https://raisable.vc/robotics/atlas/glossary/): 93 robotics and physical AI terms in plain words: VLA model, world model, teleoperation, sim-to-real, strain wave gear and more.
+
+All addresses: https://raisable.vc/robotics/atlas/sitemap.xml
