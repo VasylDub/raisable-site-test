@@ -37,7 +37,10 @@
       if (_gaDebug) sessionStorage.setItem('ga_debug', '1');
     } catch (e) {}
     gtag('js', new Date());
+    /* The link of an email (#confirm-, #stop-, #hold-) carries its token after the #, and the tag reports the whole address of the page.
+       On such a page it is handed the address without the token, so the token stays out of the statistics. */
     gtag('config', window.GA_MEASUREMENT_ID, Object.assign({ content_group: 'robotics_atlas' },
+      /#(confirm|stop|hold)-/.test(location.hash) ? { page_location: location.href.replace(/#(confirm|stop|hold)-.*$/, '#$1') } : {},
       _gaDebug ? { debug_mode: true, traffic_type: 'internal' } : {}));
   }
 </script>
@@ -113,6 +116,6 @@ if (!('CSSScopeRule' in window)) { document.documentElement.classList.add('nosco
 </div></footer>
 </div>
 <script src="host.js?v=a6face19"></script>
-<script src="app.js?v=bd2f3b1b"></script>
+<script src="app.js?v=184b23bd"></script>
 </body>
 </html>

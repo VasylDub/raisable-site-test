@@ -325,7 +325,7 @@ function typical(c) {
 }
 const P = {
   company(c) {
-    const dp = depsOf(c.id), sp = supOf.get(c.id) || [], sb = supBy.get(c.id) || [], rb = robOf.get(c.id) || [], pt = partOf.get(c.id) || [], hr = hireOf.get(c.id) || [], nw = feed.filter(n => n.co.includes(c.id) && !['deployment', 'pilot', 'contract', 'hire'].includes(n.k)).slice(0, 6), mb = maB.get(c.id) || [], mt = maT.get(c.id) || [];
+    const dp = depsOf(c.id), sp = supOf.get(c.id) || [], sb = supBy.get(c.id) || [], rb = robOf.get(c.id) || [], pt = partOf.get(c.id) || [], hr = hireOf.get(c.id) || [], nw = feed.filter(n => n.co.includes(c.id) && (n.dk || !['deployment', 'pilot', 'contract', 'hire'].includes(n.k))).slice(0, 6), mb = maB.get(c.id) || [], mt = maT.get(c.id) || [];
     const pw = new Set(words((c.p || '') + ' ' + (c.d || '')).map(a => a[0])), te = new Set(c.te || []);
     const sim = D.cos.filter(x => x !== c && x.full && LS(x).some(l => LS(c).includes(l))).map(x => [x, (x.te || []).filter(t => te.has(t)).length * 3 + (x.ta || []).filter(t => (c.ta || []).includes(t)).length * 3 + words((x.p || '') + ' ' + (x.d || '')).filter(a => pw.has(a[0])).length * 2 + (x.l === c.l ? 2 : 0) + (x.un[0] === c.un[0] ? 1 : 0) + Math.min(2, custN(x.id))]).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]);
     const nc = custN(c.id), ro = sellTo(c), dl = dealOf.get(c.id) || [], bigD = dp.find(d => d.n && /\$|€|£/.test(d.n));
@@ -399,29 +399,58 @@ function toggle(id) { compare = compare.includes(id) ? compare.filter(x => x !==
 
 /* ---------- forms ---------- */
 /* the address of the Atlas desk (desk/README.md). Empty = preview, nothing is sent */
-const DESK = '';
+const DESK = 'https://script.google.com/macros/s/AKfycbwPrFhGbb0l9gzHdwYqbuAGYdDOdKfe4Ur_Dw22B4AKChIGIckBG5Uwfqv1Q40fLGg0Tg/exec';
 /* Until the desk is connected, the live site passes a sent form on to the team inbox: the release build (release.cjs) writes the
    address of that inbox here. Empty = preview, nothing is sent. A reader is then told what is true: the request is with us */
 const INBOX = 'https://formspree.io/f/mrewovpk';
 const SUBJ = d => 'Atlas, ' + (d.type === 'atlas_follow' ? `newsletter, ${d.freq === 'month' ? 'monthly' : 'weekly'}` : d.type === 'atlas_event_submit' ? `event: ${d.ename}` : `edit: ${d.about || d.what}`);
 const inbox = d => { const fd = new FormData(); for (const [k, v] of Object.entries(d)) fd.append(k, [v].flat().join('; ')); fd.append('email', d.mail || ''); fd.append('_subject', (d.filled_by_a_program ? '[check] ' : '') + SUBJ(d).slice(0, 150)); fd.append('sent_from', location.href.slice(0, 300));
   return fetch(INBOX, { method: 'POST', body: fd, headers: { Accept: 'application/json' } }).then(r => { if (!r.ok) throw new Error(''); }); };
-const post = d => fetch(DESK, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) }).then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.error || ''); return r; });
-/* approved events and the marks of the desk join the data of the atlas; without an answer the atlas shows what it has */
+/* only a refusal of the desk carries the mark `desk`; any other failure has the browser's own words (Safari: "Load failed"), which no reader should see */
+const post = d => fetch(DESK, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) }).then(r => r.json()).then(r => { if (!r.ok) throw Object.assign(new Error(r.error || ''), { desk: 1 }); return r; });
+/* approved events, approved news and the marks of the desk join the data of the atlas; without an answer the atlas shows what it has.
+   The answer is the number of news items that joined */
 async function deskFeed() {
-  if (!DESK) return; try {
-    const f = await (await fetch(DESK + '?feed=1')).json(), hid = new Set(f.hidden), hl = new Set(f.highlight), en = x => typeof x === 'string' ? x : '';
+  if (!DESK) return 0; let f = null; try {
+    f = await (await fetch(DESK + '?feed=1')).json(); const hid = new Set(f.hidden), hl = new Set(f.highlight), en = x => typeof x === 'string' ? x : '';
     D.evs = D.evs.filter(e => !hid.has('ev:' + e.id)); for (const e of D.evs) if (hl.has('ev:' + e.id)) e.hl = 1; for (const n of D.news) if (hl.has('nw:' + n.u)) n.hl = 1;
     for (const e of f.events || []) if (e.id && e.n && /^https?:/.test(e.url) && (e.e || e.s) >= new Date().toLocaleDateString('en-CA') && !D.evs.some(x => x.url === e.url)) D.evs.push({ id: en(e.id), n: en(e.n), url: e.url, src: e.url, s: en(e.s), e: en(e.e), mode: en(e.mode), type: en(e.type).toLowerCase(), top: (e.top || []).filter(t => TP[t]), f: (e.f || []).filter(t => FOR[t]), min: e.min, max: e.max, free: e.min === 0, city: en(e.place), cc: '', rg: e.mode === 'online' ? 'Online' : /\b(USA?|United States)\b/.test(e.place) ? 'US' : null, w: en(e.w), ap: e.ap ? e.url : null, hl: e.hl ? 1 : 0 });
     D.evs.sort((a, b) => (a.s || '9').localeCompare(b.s || '9'));
   } catch (e) { console.warn('desk', e); }
+  try { return deskNews(f && f.news); } catch (e) { console.warn('desk news', e); return 0; }
 }
-/* The two pages a link in an email opens. #confirm-<token> subscribes an address, or switches the rhythm of one that is subscribed.
-   #stop-<token> holds back a planned issue: it is the link of the preview email the owner gets. Opening either page sends nothing,
-   because a mail scanner opens links and may run their scripts, and it must not subscribe anybody or stop an issue. Only the press
-   of the button posts. The token stays after the #, which a browser sends to no server, and TOK keeps it out of the view names that
-   go to the statistics and to the desk. Neither page is in the menu, the search or any link of the atlas. */
-const TOK = h => h.replace(/^(confirm|stop)-.*$/, '$1');
+/* News the owner approved in the desk (docs/mailing/design-2.md, part A) joins the one feed of the atlas: the News list, "Latest news" on
+   the start page and the pages of its companies. The answer of the desk is text from outside. Every field is checked before it is kept,
+   and the page writes it through esc() like all its other text, so markup in a headline is shown as the letters it is.
+   Left out whole: an item whose date, kind, headline or text is not what the batch format allows, whose source is not an https address,
+   or whose source or id the atlas has already (in its news, rounds, deployments, hires or acquisitions), so nothing is shown twice.
+   A company id that is not a company of the atlas is dropped and the item stays, without that link.
+   "Top story" stays on the three newest items that carry it, so a new week's headlines take the place of the ones before */
+const DKK = ['round', 'deployment', 'pilot', 'product', 'acquisition', 'hire', 'rule'];
+function deskNews(a) {
+  if (!Array.isArray(a)) return 0;
+  const tx = (x, max) => typeof x === 'string' && x.length <= max ? x.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim() : null, key = u => u.replace(/#.*$/, '').replace(/\/+$/, '').toLowerCase();
+  const day = d => { try { return typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) === d; } catch (e) { return false; } }, web = u => { try { return /^https:\/\/[^\s"'<>\\]+$/.test(u) && new URL(u).protocol === 'https:'; } catch (e) { return false; } };
+  const us = new Set([D.news, D.rounds, D.deps, D.hires, D.ma].flat().map(x => x.u && key(x.u)).filter(Boolean)), ids = new Set(D.news.map(n => n.id).filter(Boolean)), soon = new Date(Date.now() + 864e5).toISOString().slice(0, 10); let n = 0;
+  for (const x of a.slice(0, 60)) {
+    if (!x || typeof x !== 'object') continue;
+    const t = tx(x.t, 200), w = tx(x.w ?? '', 600), y = tx(x.y ?? '', 500), u = tx(x.u, 600), id = tx(x.id ?? '', 200);
+    if (!t || w == null || y == null || id == null || !u || !web(u) || !DKK.includes(x.k) || !day(x.d) || x.d > soon || !ago(x.d, 12)) continue;
+    const k = key(u); if (us.has(k) || id && ids.has(id)) continue; us.add(k); if (id) ids.add(id);
+    feed.push({ id, d: x.d, k: x.k, t, w, y, u, co: Array.isArray(x.co) ? [...new Set(x.co.filter(c => typeof c === 'string' && kind(c) === 'co'))].slice(0, 8) : [], usd: typeof x.usd === 'number' && isFinite(x.usd) && x.usd > 0 ? x.usd : null, top: x.top === true, dk: 1 }); n++;
+  }
+  if (n) { feed.sort((p, q) => q.d.localeCompare(p.d)); let tp = 0; for (const x of feed) if (x.top && ++tp > 3) x.top = false; }
+  return n;
+}
+/* The three pages a link in an email opens. #confirm-<token> subscribes an address, or switches the rhythm of one that is subscribed.
+   #stop-<token> holds back a planned issue: it is the link of the preview email the owner gets. #hold-<token> puts the news items of
+   one alert email on hold, so they do not go live by themselves after 24 hours: it is the "Hold them all" link of that email
+   (docs/mailing/design-2.md). Opening any of them sends nothing, because a mail scanner opens links and may run their scripts, and
+   it must not subscribe anybody, stop an issue or hold news. Only the press of the button posts. The token stays after the #, which
+   a browser sends to no server, and TOK keeps it out of the view names that go to the statistics and to the desk; the page address that
+   the analytics tag of the live build reports is cleaned of it in release.cjs. None of the pages
+   is in the menu, the search or any link of the atlas. */
+const TOK = h => h.replace(/^(confirm|stop|hold)-.*$/, '$1');
 /* the day of sending is a setting of the desk, and this page cannot read it: whoever changes the day there changes it here */
 const NLDAY = 'Tuesday';
 const LINKP = {
@@ -429,7 +458,12 @@ const LINKP = {
     /* "planned for", not "comes on": a week with too little news has no email (docs/mailing/design.md) */
     ok: r => { const f = r.freq === 'month' ? 'monthly' : 'weekly'; return ['You are subscribed', [`${r.changed ? `You switched to the ${f} email. The ${f === 'monthly' ? 'weekly' : 'monthly'} one stops.` : `You get the ${f} email.`}${r.next ? ` The next one is planned for ${esc(r.next)}.` : ''}`, 'Every email has a link to unsubscribe.']]; } },
   stop: { t: 'Stop this issue?', p: 'Press the button and the issue from the preview email does not go out to the readers.', b: 'Stop this issue', no: 'No issue was stopped.', bad: 'Nothing was stopped',
-    ok: r => ['This issue will not go out', [[r.subject && `“${esc(r.subject)}”`, r.day && `planned for ${esc(r.day)}`].filter(Boolean).join(', ') + (r.subject || r.day ? ', was stopped.' : 'It was stopped.'), 'The next issue is built and sent as usual. To send this one after all, press “Put it back” in the desk before its sending hours end, then “Send now” if less than an hour of them is left.']] } };
+    ok: r => ['This issue will not go out', [[r.subject && `“${esc(r.subject)}”`, r.day && `planned for ${esc(r.day)}`].filter(Boolean).join(', ') + (r.subject || r.day ? ', was stopped.' : 'It was stopped.'), 'The next issue is built and sent as usual. To send this one after all, press “Put it back” in the desk before its sending hours end, then “Send now” if less than an hour of them is left.']] },
+  /* count: how many items are on hold now; day: when they would have gone live, in the words of the desk. A count of 0 means that
+     none of them was still waiting */
+  hold: { t: 'Hold these news items?', p: 'Press the button and the news items from the alert email do not go live by themselves. You can release them in the desk.', b: 'Hold them all', no: 'No news item was put on hold.', bad: 'Nothing was put on hold',
+    ok: r => { const n = Number.isInteger(r.count) && r.count >= 0 ? r.count : null, d = typeof r.day === 'string' && r.day.trim() ? esc(r.day.trim()) : '';
+      return n === 0 ? ['No news item is on hold', ['None of the news items from the alert email was still waiting. You can see them in the desk.']] : [n === 1 ? 'The news item is on hold' : 'The news items are on hold', [`${n ? pl(n, 'news item is', 'news items are') : 'They are'} on hold.${d ? ` ${n === 1 ? 'It' : 'They'} would have gone live on ${d}.` : ''}`, `${n === 1 ? 'It stays' : 'They stay'} on hold until you approve, decline or release ${n === 1 ? 'it' : 'them'} in the desk.`]]; } } };
 function linkPage(k, t) {
   const c = LINKP[k], m = (h, ps, b, say, form) => { $('main').innerHTML = `<div class="in"><div class="ph"><h1 tabindex="-1">${h}</h1>${ps.map(p => `<p class="ld">${p}</p>`).join('')}</div><p class="lk">${b ? `<button class="b y" id="lk">${b}</button>` : form ? '<a class="b y" href="#follow">Open the form</a>' : '<a class="b" href="#start">Open the atlas</a>'}</p></div>`; if (b) $('#lk').onclick = go; if (say) $('main h1').focus({ preventScroll: true }); };
   const go = () => {
@@ -437,12 +471,12 @@ function linkPage(k, t) {
     /* A refusal of the desk is shown in its own words, without the words of the headline it may start with. The button comes back
        only when another press can help: no answer came, or the desk said to try or to press again, or that something went wrong on
        its side. A link that is dead for good gets no button; when the desk says to fill in the form again, the page leads to the form */
-    post({ type: k, token: t }).then(r => m(...c.ok(r), '', 1), x => { const w = x.message && !/fetch|JSON|network/i.test(x.message) ? x.message.replace(/^That did not work\.\s*/, '').replace(/[^.!?]$/, '$&.') : ''; m(c.bad, [w ? esc(w) : 'It did not go through. Try again in a few minutes, or write to ops@raisable.vc.'], !w || /try again|press the link again|went wrong/i.test(w) ? 'Try again' : '', 1, /form again/i.test(w)); });
+    post({ type: k, token: t }).then(r => m(...c.ok(r), '', 1), x => { const w = x.desk && x.message ? x.message.replace(/^That did not work\.\s*/, '').replace(/[^.!?]$/, '$&.') : ''; m(c.bad, [w ? esc(w) : 'It did not go through. Try again in a few minutes, or write to ops@raisable.vc.'], !w || /try again|press the link again|went wrong/i.test(w) ? 'Try again' : '', 1, /form again/i.test(w)); });
   };
   !DESK && INBOX ? m('This link does not work yet', [c.no]) : /^[\w-]{1,200}$/.test(t) ? m(c.t, [c.p], c.b) : m('This link is not complete', ['Open the link in the email again.']);
 }
 const CONS = w => `<div class="w"><label class="cs"><input type="checkbox" id="fc" name="consent" required aria-describedby="e-fc"><span>${w} ${ext('https://raisable.vc/privacy.html', 'Privacy policy')}</span></label><span class="er" id="e-fc"></span></div>`;
-const NEWSB = '<div class="w"><label class="cs"><input type="checkbox" id="fn" name="programs"><span>Also tell me about Raisable programs and events.</span></label></div>';
+const NEWSB = (w = 'Also tell me about Raisable programs and events.') => `<div class="w"><label class="cs"><input type="checkbox" id="fn" name="programs"><span>${w}</span></label></div>`;
 const opt = ' <span class="op1">(optional)</span>';
 const inp = (id, l, a = '', w = '') => `<div class="${w}"><label class="f" for="${id}">${l}<input id="${id}" name="${id}" aria-describedby="e-${id}" ${a}></label><span class="er" id="e-${id}"></span></div>`;
 const sel = (id, l, o, on, w = '') => `<div class="${w}"><label class="f" for="${id}">${l}<select id="${id}" name="${id}" required aria-describedby="e-${id}"><option value="">Choose</option>${o.map(x => `<option${x === on ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label><span class="er" id="e-${id}"></span></div>`;
@@ -455,11 +489,11 @@ let F = null;
 const NL = 'One email with what changed in robotics: funding rounds, pilots and deployments, new robots, acquisitions and key hires, and the events ahead.';
 function follow() {
   F ||= {};
-  $('main').innerHTML = `<div class="in"><div class="ph"><h1>Email me updates</h1><p class="ld">${NL} Every item links to its source.</p><p class="ld">It is one newsletter for the whole atlas, so it does not matter where you pressed the button. The weekly email ${DESK ? 'goes' : 'will go'} out on ${NLDAY} morning, Pacific time, the monthly one on the first ${NLDAY} of the month. When there is too little news, that email is skipped. It is free and every email has a link to unsubscribe.</p>${!DESK && INBOX ? '<p class="ld">The newsletter is about to start. Leave your address now, and before the first issue you get one email with a link to confirm.</p>' : ''}</div><div class="fw"><form class="fm" id="fm" novalidate>
+  $('main').innerHTML = `<div class="in"><div class="ph"><h1>Email me updates</h1><p class="ld">${NL} Every item links to its source.</p><p class="ld">It is one newsletter for the whole atlas, so it does not matter where you pressed the button. The weekly email is planned for ${NLDAY} mornings, Pacific time, the monthly one for the first ${NLDAY} of the month. When there is too little news, that email is skipped. It is free and every email has a link to unsubscribe.</p>${!DESK && INBOX ? '<p class="ld">The newsletter is about to start. Leave your address now, and before the first issue you get one email with a link to confirm.</p>' : ''}</div><div class="fw"><form class="fm" id="fm" novalidate>
   ${chips('freq', 'How often?', [['week', 'Every week'], ['month', 'Once a month']], ['week'], 'radio')}
   ${inp('mail', 'Email', 'type="email" inputmode="email" autocomplete="email" placeholder="name@company.com" required')}${inp('name', 'Name' + opt, 'autocomplete="name"')}
   <div><label class="f" for="role">I am${opt}<select id="role" name="role"><option value="">Choose</option>${WHO.map(x => `<option${x === role() ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label></div>
-  ${hide({ page: F.h || '' })}${CONS('Email me robotics updates. I can unsubscribe anytime.')}${NEWSB}<div class="w"><button class="b y">Email me updates</button></div></form></div></div>`;
+  ${hide({ page: F.h || '' })}${CONS('Email me robotics updates. I can unsubscribe anytime.')}${NEWSB()}<div class="w"><button class="b y">Email me updates</button></div></form></div></div>`;
   wireForm('fm', 'atlas_follow', d => DESK ? `<h2 class="h2" tabindex="-1">You chose the ${d.freq === 'month' ? 'monthly' : 'weekly'} email</h2><p class="ld">One more step: press the link in the email we send to this address. Nothing changes until the link is pressed: a new address gets no emails, and an address that is already subscribed keeps the rhythm it has.</p><p class="ld">An address that asked already today may get no second email.</p>` : INBOX ? `<h2 class="h2" tabindex="-1">Your address is on the list for the ${d.freq === 'month' ? 'monthly' : 'weekly'} email</h2><p class="ld">The newsletter is about to start. Before the first issue you get one email with a link to confirm, and no issue is sent to you until you press it.</p>` : `<h2 class="h2" tabindex="-1">This is a preview, so nothing was sent</h2><p class="ld">Nobody was subscribed. Your choice was the ${d.freq === 'month' ? 'monthly' : 'weekly'} email.</p>`);
 }
 function submitEvent() {
@@ -469,11 +503,12 @@ function submitEvent() {
   ${chips('topic', 'Topics', Object.entries(TP))}${chips('for', 'Who is it for?', Object.entries(FOR))}
   ${inp('emin', 'Lowest ticket price, USD', 'type="number" min="0" inputmode="decimal" placeholder="0 if entry is free" required')}${inp('emax', 'Highest ticket price, USD' + opt, 'type="number" min="0" inputmode="decimal"')}
   ${chips('apply', 'Can startups apply to pitch or show?', [['yes', 'Yes'], ['no', 'No']], [], 'radio', 0)}${inp('name', 'Your name', 'autocomplete="name" required')}${inp('mail', 'Your email', 'type="email" inputmode="email" autocomplete="email" placeholder="name@company.com" required')}
-  ${CONS('Raisable may email me about this event.')}${NEWSB}<div class="w"><button class="b y">Send for review</button></div></form></div></div>`;
+  ${CONS('Raisable may email me about this event.')}${NEWSB('Also send me the weekly robotics email. I confirm it with a link in an email.')}<div class="w"><button class="b y">Send for review</button></div></form></div></div>`;
   wireForm('fm', 'atlas_event_submit', d => `${DESK || INBOX ? `<h2 class="h2" tabindex="-1">“${esc(d.ename)}” is ready for review</h2><p class="ld">We compare the date and the price with the event’s own page before it appears in the list.</p>` : `<h2 class="h2" tabindex="-1">This is a preview, so nothing was sent</h2><p class="ld">“${esc(d.ename)}” was not passed on for review and will not appear in the list.</p>`}<a class="b s" href="#events">Back to events</a>`);
   const c = $('#ecity'); $$('[name=mode]').forEach(m => m.addEventListener('change', () => { const on = $('[name=mode]:checked').value === 'online'; c.required = !on; c.closest('div').hidden = on; }));
 }
-const WHAT = ['A company', 'A pilot or deployment', 'A supplier', 'A round or an investor', 'A key hire', 'A price', 'A job link', 'Something else'];
+const WHAT = ['A company', 'A pilot or deployment', 'A supplier', 'A round or an investor', 'A key hire', 'A price', 'A job link', 'Something else', 'A message to the team'];
+const MSG = WHAT.at(-1);   /* the desk knows these words too: a message needs no public page */
 /* what a button of the classic module asks to add → the choice in "What is it about?" */
 const ADD = { company: 'A company', contract: 'A pilot or deployment', supplier: 'A supplier', news: 'Something else' };
 /* id: the record the edit is for. Without one, SG holds the classic view the reader came from (HOST.suggest, or a link of the shell
@@ -482,7 +517,9 @@ const ADD = { company: 'A company', contract: 'A pilot or deployment', supplier:
 function suggest(id) {
   const e = byId.get(id), x = !e && SG || null;
   $('main').innerHTML = `<div class="in"><div class="ph"><h1>${e ? `Suggest an edit for ${esc(e.n)}` : 'Tell us what is missing'}</h1><p class="ld">Every record needs a public page that shows it. For a young company we also need a public page that names its round and an investor.</p></div><div class="fw"><form class="fm" id="fm" novalidate>${x && x.where ? `<p class="w">You are looking at: ${esc(x.where)}.</p>` : ''}${sel('what', 'What is it about?', WHAT, x ? ADD[x.kind] : '')}${inp('link', 'Public page that shows it', 'type="url" inputmode="url" placeholder="https://" required').replace('name="link"', 'name="page"')}<div class="w"><label class="f" for="msg">What should change?<textarea id="msg" name="msg" required aria-describedby="e-msg"></textarea></label><span class="er" id="e-msg"></span></div>${inp('mail', 'Your email', 'type="email" inputmode="email" autocomplete="email" placeholder="name@company.com" required')}${sel('role', 'I am', WHO, role())}${hide({ about: e ? e.n : x ? x.where.slice(0, 120) : '' })}<input type="hidden" id="at" name="at" value="${esc(e ? href(id).slice(1) : x ? x.at : '')}">${CONS('Raisable may email me about this request.')}<div class="w"><button class="b y">Send the edit</button></div></form></div></div>`;
-  wireForm('fm', 'atlas_suggest_submit', () => DESK || INBOX ? '<h2 class="h2" tabindex="-1">Your edit is ready for review</h2><p class="ld">We open the page you added. If it confirms the change, the atlas is updated.</p>' : '<h2 class="h2" tabindex="-1">This is a preview, so nothing was sent</h2><p class="ld">Your edit was not passed on, and no record was changed.</p>');
+  const w = $('#what'), l = $('#link'), note = () => { const on = w.value === MSG; l.required = !on; l.closest('div').hidden = on; if (on) l.value = ''; $('label[for=msg]').firstChild.textContent = on ? 'Your message' : 'What should change?'; $('#fm button.b.y').textContent = on ? 'Send the message' : 'Send the edit'; };
+  w.addEventListener('change', note); note();
+  wireForm('fm', 'atlas_suggest_submit', d => (DESK || INBOX) && d.what === MSG ? '<h2 class="h2" tabindex="-1">Your message is with the team</h2><p class="ld">If it needs an answer, we write to the address you gave.</p>' : DESK || INBOX ? '<h2 class="h2" tabindex="-1">Your edit is ready for review</h2><p class="ld">We open the page you added. If it confirms the change, the atlas is updated.</p>' : '<h2 class="h2" tabindex="-1">This is a preview, so nothing was sent</h2><p class="ld">Your edit was not passed on, and no record was changed.</p>');
 }
 function wireForm(id, ev, ok) {
   const f = document.getElementById(id), all = () => { const o = {}; for (const [k, v] of new FormData(f)) if (k !== 'rb_site') o[k] = k in o ? [o[k], v].flat() : v; return o; };
@@ -509,8 +546,8 @@ function wireForm(id, ev, ok) {
     if (wrong.length) { wrong[0].focus(); return; }
     const d = all(); track(ev, { role: d.role, follows: d.follows, filters: d.filters });
     const done = () => { const b = document.createElement('div'); b.className = 'ok'; b.innerHTML = ok(d); f.replaceWith(b); $('h2', b).focus(); b.scrollIntoView({ block: 'center' }); };
-    if (!DESK && !INBOX) return done(); const trap = !DESK && f.elements.rb_site && f.elements.rb_site.value ? 1 : 0; const btn = $('button.b:not(.s)', f), er = $('#fe') || btn.parentNode.appendChild(Object.assign(document.createElement('p'), { id: 'fe', className: 'er', role: 'alert' })); btn.disabled = true; er.textContent = '';
-    (DESK ? post : inbox)({ ...d, type: ev, ...(trap ? { filled_by_a_program: 'perhaps: the field people do not see was filled' } : {}) }).then(done, x => { er.textContent = x.message && !/fetch|JSON|network/i.test(x.message) ? x.message : 'It did not go through. Your text is still here, so try again, or write to ops@raisable.vc.'; btn.disabled = false; });
+    if (!DESK && !INBOX) return done(); const trap = !DESK && f.elements.rb_site && f.elements.rb_site.value ? 1 : 0; const btn = $('button.b:not(.s)', f), er = $('#fe') || btn.parentNode.appendChild(Object.assign(document.createElement('p'), { id: 'fe', className: 'er', role: 'alert' })); const was = btn.textContent; btn.disabled = true; btn.textContent = 'One moment'; er.textContent = '';
+    (DESK ? post : inbox)({ ...d, type: ev, ...(trap ? { filled_by_a_program: 'perhaps: the field people do not see was filled' } : {}) }).then(done, x => { btn.textContent = was; er.textContent = x.desk && x.message ? x.message : 'It did not go through. Your text is still here, so try again, or write to ops@raisable.vc.'; btn.disabled = false; });
   });
 }
 const startFollow = () => {
@@ -902,7 +939,7 @@ function route() {
   const m = /^(company|corporate|investor)-(.+)$/.exec(v), e = m && byId.get(m[2]); let t = '', dv = m ? m[1] : v, on = v;
   if (has(L, v)) { setS(v, o, r); t = L[v].h; list(); }
   else if (e && e._k === KIND[m[1]]) { t = e.n; $('main').innerHTML = `<div class="in">${P[m[1]](e)}</div>`; const jb = $('[data-jobs]'); if (jb) loadJobs().then(a => { const x = a.filter(j => j.c === e.id); jb.innerHTML = x.slice(0, 6).map(j => `<div class="r g3"><div><b>${esc(j.t)}</b></div><div class="sm">${esc([j.l, j.f, j.d && 'posted ' + fd(j.d)].filter(Boolean).join(', '))}</div><div>${ext(jobU(j.u), 'Apply', 'b s x', ` data-ev="job_apply_click" data-n="${esc(j.t)}" data-c="${j.c}"`)}</div></div>`).join('') + (x.length > 6 ? `<div class="more"><a class="b s" href="#jobs--q-${slug(e.n)}">All ${x.length} jobs</a></div>` : ''); }); }
-  else if (v === 'compare') { t = 'Compare'; comparePage(r); } else if (v === 'follow') { t = 'Email me updates'; follow(); } else if (v === 'submit-event') { t = 'Submit an event'; submitEvent(); } else if (v === 'suggest') { t = 'Suggest an edit'; suggest(r[0]); } else if (/^(confirm|stop)-/.test(v)) { dv = TOK(v); t = dv === 'stop' ? 'Stop this issue' : 'Confirm your address'; linkPage(dv, h.slice(dv.length + 1)); } else if (v === 'why') { t = 'How we check it'; why(); }
+  else if (v === 'compare') { t = 'Compare'; comparePage(r); } else if (v === 'follow') { t = 'Email me updates'; follow(); } else if (v === 'submit-event') { t = 'Submit an event'; submitEvent(); } else if (v === 'suggest') { t = 'Suggest an edit'; suggest(r[0]); } else if (/^(confirm|stop|hold)-/.test(v)) { dv = TOK(v); t = { confirm: 'Confirm your address', stop: 'Stop this issue', hold: 'Hold these news items' }[dv]; linkPage(dv, h.slice(dv.length + 1)); } else if (v === 'why') { t = 'How we check it'; why(); }
   else if (v === 'start' || /^start-/.test(v) && has(SAY, v.slice(6))) { on = ''; start(v.slice(6)); }
   else return lostView();
   menu((H.group(on) || {}).k); named(dv, t); crumb(!on ? null : has(L, v) ? trailOf(v) : m || v === 'compare' ? trailOf(v, t) : [[t, null]]); measure();
@@ -967,5 +1004,5 @@ function boot(d) {
   if (d && d.h === location.hash) for (const [id, v] of Object.entries(d.v || {})) { const e = document.getElementById(id); if (e) typeof v === 'boolean' ? (e.checked = v) : (e.value = v); }
   window.claude?.hot?.snapshot?.(() => ({ h: location.hash, F, c: compare, v: Object.fromEntries($$('#fm input[id],#fm select[id],#fm textarea[id]').map(e => [e.id, /checkbox|radio/.test(e.type) ? e.checked : e.value])) }));
 }
-fetch('data/core.json').then(r => r.json()).then(d => { D = d; index(); $('#ds').innerHTML = sbox('dq'); wireSearch($('#ds')); $('#dt').textContent = fd(D.date); hints(); addEventListener('hashchange', route); /* the old page opened a form for ?add=company and ?ask=corporate */ if (!location.hash && /[?&](add|ask)=/.test(location.search)) history.replaceState(null, '', location.pathname + '#suggest'); const hot = window.claude?.hot; hot?.ready ? hot.ready(boot) : boot(hot?.data); window.atlasReady = 1; if (DESK) deskFeed().then(() => { IX = null; if (/^#?(events|start|$)/.test(location.hash) && document.documentElement.scrollTop < 60 && !document.activeElement.matches('input')) { const l = last; last = null; route(); last = l; } window.deskReady = 1; }); }).catch(e => { $('main').innerHTML = '<div class="in ph"><h1>The data did not load</h1><p class="ld">Reload the page. If it does not help, write to ops@raisable.vc.</p></div>'; console.error(e); });
+fetch('data/core.json').then(r => r.json()).then(d => { D = d; index(); $('#ds').innerHTML = sbox('dq'); wireSearch($('#ds')); $('#dt').textContent = fd(D.date); hints(); addEventListener('hashchange', route); /* the old page opened a form for ?add=company and ?ask=corporate */ if (!location.hash && /[?&](add|ask)=/.test(location.search)) history.replaceState(null, '', location.pathname + '#suggest'); const hot = window.claude?.hot; hot?.ready ? hot.ready(boot) : boot(hot?.data); window.atlasReady = 1; /* when the desk has answered, the page that shows its events or its news is drawn again: the News list in place (the filters, the words and the place on the page stay), the others only while the reader is still at the top */ if (DESK) deskFeed().then(nw => { IX = null; const h = location.hash; if (nw && /^#news(--|$)/.test(h) && S.v === 'news' && $('#rows')) fill(); else if ((/^#?(events|start|$)/.test(h) || nw && /^#company-/.test(h)) && document.documentElement.scrollTop < 60 && !document.activeElement.matches('input')) { const l = last; last = null; route(); last = l; } window.deskReady = 1; }); }).catch(e => { $('main').innerHTML = '<div class="in ph"><h1>The data did not load</h1><p class="ld">Reload the page. If it does not help, write to ops@raisable.vc.</p></div>'; console.error(e); });
 }
